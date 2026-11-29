@@ -6,8 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 import { saveHotelProfile } from "./actions";
 import { addRequest, updateRequestStatus } from "./request-actions";
 import { HotelAssistant } from "./hotel-assistant";
+import { saveDailyFigures } from "./daily-actions";
 
-export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string }> }) {
+export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
 
@@ -34,13 +35,15 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   if (workspaceError) throw new Error("Unable to load workspace");
   if (!workspace) notFound();
 
-  const [status, profileResult, requestsResult] = await Promise.all([
+  const [status, profileResult, requestsResult, figuresResult] = await Promise.all([
     searchParams,
     supabase.from("hotel_profiles").select("city, room_count").eq("workspace_id", id).maybeSingle(),
     supabase.from("hotel_requests").select("id, title, status, created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
+    supabase.from("hotel_daily_figures").select("figure_date,occupied_rooms,total_rooms,arrivals,departures").eq("workspace_id", id).order("figure_date", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const { data: profile, error: profileError } = profileResult;
   const { data: requests, error: requestsError } = requestsResult;
+  const { data: figures, error: figuresError } = figuresResult;
   const canEdit = ["owner", "admin"].includes(membership.role);
   const openRequests = requests?.filter((item) => item.status === "open") ?? [];
   const completedRequests = requests?.filter((item) => item.status === "completed") ?? [];
@@ -59,24 +62,44 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           <p>Your hotel, at a glance. {profileError ? "Location unavailable." : profile?.city ? `Based in ${profile.city}.` : "Add a location to complete your hotel details."}</p>
         </div><a className="hotel-dashboard-primary" href="#hotel-requests"><span aria-hidden="true">＋</span> Add request</a></div>
         <nav className="hotel-dashboard-nav" aria-label="Workspace tools">
-          <a href="#hotel-overview">Overview</a><a href="#hotel-requests">Requests</a><a href="#hotel-details">Hotel details</a><Link href={`/workspace/${id}/agents`}>AI agents</Link><Link href="/index.html">View demo</Link>
+          <a href="#hotel-overview">Overview</a><a href="#daily-figures">Daily figures</a><a href="#hotel-requests">Requests</a><a href="#hotel-details">Hotel details</a><Link href={`/workspace/${id}/agents`}>AI agents</Link><Link href="/index.html">View demo</Link>
         </nav>
         <section id="hotel-overview" aria-labelledby="hotel-overview-title">
-          <div className="hotel-dashboard-section-heading"><div><p className="hotel-dashboard-overline">OVERVIEW</p><h2 id="hotel-overview-title">Your hotel today</h2></div><span className="hotel-data-badge">YOUR WORKSPACE</span></div>
+          <div className="hotel-dashboard-section-heading"><div><p className="hotel-dashboard-overline">OVERVIEW</p><h2 id="hotel-overview-title">Your hotel at a glance</h2></div><span className="hotel-data-badge">YOUR WORKSPACE</span></div>
           <div className="hotel-metrics">
-            <article className="hotel-metric"><div className="hotel-metric-top"><span>OCCUPANCY</span><span className="hotel-metric-icon is-violet" aria-hidden="true">◔</span></div><strong className="hotel-metric-unavailable">Not connected</strong><p>Connect hotel data in a future update</p></article>
-            <article className="hotel-metric"><div className="hotel-metric-top"><span>ARRIVALS TODAY</span><span className="hotel-metric-icon is-blue" aria-hidden="true">↘</span></div><strong className="hotel-metric-unavailable">Not connected</strong><p>Connect hotel data in a future update</p></article>
+            <article className="hotel-metric"><div className="hotel-metric-top"><span>OCCUPANCY</span><span className="hotel-metric-icon is-violet" aria-hidden="true">◔</span></div>{figures && !figuresError ? <><strong>{Math.round(figures.occupied_rooms / figures.total_rooms * 100)}%</strong><p>{figures.occupied_rooms} of {figures.total_rooms} rooms · Manual · {figures.figure_date}</p></> : <><strong className="hotel-metric-unavailable">{figuresError ? "Unavailable" : "Not entered"}</strong><p>{figuresError ? "Daily figures need setup" : "Add your daily figures below"}</p></>}</article>
+            <article className="hotel-metric"><div className="hotel-metric-top"><span>ARRIVALS</span><span className="hotel-metric-icon is-blue" aria-hidden="true">↘</span></div>{figures && !figuresError ? <><strong>{figures.arrivals}</strong><p>Manual · {figures.figure_date}{figures.departures != null ? ` · ${figures.departures} departures` : ""}</p></> : <><strong className="hotel-metric-unavailable">{figuresError ? "Unavailable" : "Not entered"}</strong><p>{figuresError ? "Daily figures need setup" : "Add your daily figures below"}</p></>}</article>
             <article className="hotel-metric"><div className="hotel-metric-top"><span>OPEN REQUESTS</span><span className="hotel-metric-icon is-amber" aria-hidden="true">≡</span></div><strong>{requestsError ? "Unavailable" : openRequests.length}</strong><p>{requestsError ? "Couldn’t load requests" : `${completedRequests.length} completed`}</p></article>
             <article className="hotel-metric"><div className="hotel-metric-top"><span>GUEST SATISFACTION</span><span className="hotel-metric-icon" aria-hidden="true">☆</span></div><strong className="hotel-metric-unavailable">Not connected</strong><p>Guest feedback isn’t connected yet</p></article>
           </div>
         </section>
         <div className="hotel-dashboard-panels">
-          <HotelAssistant workspaceId={id} roomCount={profile?.room_count ?? null} roomsAvailable={!profileError} requestTitles={openRequests.map(item => item.title)} requestsAvailable={!requestsError} />
+          <HotelAssistant workspaceId={id} roomCount={profile?.room_count ?? null} roomsAvailable={!profileError} requestTitles={openRequests.map(item => item.title)} requestsAvailable={!requestsError} figures={figuresError ? null : figures} figuresAvailable={!figuresError} />
           <section className="hotel-dashboard-panel" aria-labelledby="hotel-attention-title"><div className="hotel-panel-heading"><span className="hotel-panel-icon is-amber" aria-hidden="true">!</span><div><h2 id="hotel-attention-title">Needs your attention</h2><p>Open requests for this hotel</p></div></div>
             {requestsError ? <p className="hotel-panel-message">Requests couldn’t be loaded right now.</p> : openRequests.length ? <ul className="hotel-attention-list">{openRequests.slice(0, 3).map(item => <li key={item.id}><span aria-hidden="true">◉</span><strong>{item.title}</strong><span>Open</span></li>)}</ul> : <p className="hotel-panel-message">No open requests. You’re all caught up.</p>}
             <a className="hotel-panel-link" href="#hotel-requests">Manage requests <span aria-hidden="true">→</span></a>
           </section>
         </div>
+        <section id="daily-figures" className="hotel-detail-section" aria-labelledby="daily-figures-title">
+          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">◔</span><div><p className="hotel-section-overline">MANUAL HOTEL DATA</p><h2 id="daily-figures-title">Daily figures</h2><p>Enter your hotel’s figures for a specific date. The dashboard shows the latest date saved.</p></div><span className="hotel-section-badge">MANUAL ENTRY</span></div>
+          {figuresError ? <p className="hotel-section-message">Daily figures need to be set up in this test workspace.</p> : <>
+            {figures && <p className="hotel-section-message">Latest saved date: <strong>{figures.figure_date}</strong>. Saving the same date updates its figures.</p>}
+            {status.figures === "saved" && <p className="workspace-notice" role="status">Daily figures saved.</p>}
+            {status.figures === "rooms" && <p className="workspace-error" role="alert">First add a room count greater than zero in Hotel details.</p>}
+            {status.figures === "occupied" && <p className="workspace-error" role="alert">Occupied rooms cannot be more than your total room count.</p>}
+            {(status.figures === "invalid" || status.figures === "error") && <p className="workspace-error" role="alert">Couldn’t save daily figures. Check the date and numbers, then try again.</p>}
+            {canEdit ? <form action={saveDailyFigures} className="hotel-detail-form">
+              <input type="hidden" name="workspace_id" value={id} />
+              <div className="hotel-detail-fields hotel-figure-fields">
+                <div><label htmlFor="figure-date">Date</label><input id="figure-date" name="figure_date" type="date" min="2000-01-01" max="2100-12-31" defaultValue={figures?.figure_date ?? undefined} required /></div>
+                <div><label htmlFor="occupied-rooms">Occupied rooms</label><input id="occupied-rooms" name="occupied_rooms" type="number" min="0" max="100000" defaultValue={figures?.occupied_rooms ?? undefined} required placeholder="e.g. 32" /></div>
+                <div><label htmlFor="arrival-count">Expected arrivals</label><input id="arrival-count" name="arrivals" type="number" min="0" max="100000" defaultValue={figures?.arrivals ?? undefined} required placeholder="e.g. 8" /></div>
+                <div><label htmlFor="departure-count">Expected departures <span className="hotel-field-optional">(optional)</span></label><input id="departure-count" name="departures" type="number" min="0" max="100000" defaultValue={figures?.departures ?? undefined} placeholder="e.g. 5" /></div>
+              </div>
+              <div className="hotel-form-footer"><p>Uses the room count saved in Hotel details. These figures are not live.</p><button className="hotel-form-save" type="submit">Save daily figures <span aria-hidden="true">→</span></button></div>
+            </form> : <p className="hotel-section-message">Only workspace owners and admins can edit these figures.</p>}
+          </>}
+        </section>
         <section id="hotel-details" className="hotel-detail-section" aria-labelledby="hotel-details-title">
           <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">⌂</span><div><p className="hotel-section-overline">YOUR PROPERTY</p><h2 id="hotel-details-title">Hotel details</h2><p>Keep the essentials for {workspace.name} up to date.</p></div><span className="hotel-section-badge">YOUR WORKSPACE</span></div>
           {profileError ? (

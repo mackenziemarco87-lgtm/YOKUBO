@@ -53,6 +53,7 @@ export function WorkspaceNavigation() {
           {hotelPath && <div className="platform-hotel-menu">
             <p>THIS HOTEL</p>
             <Link href={hotelPath} className={`platform-hotel-link${pathname === hotelPath ? " is-active" : ""}`} onClick={() => setOpen(false)}><span aria-hidden="true">▦</span> Overview</Link>
+            <Link href={`${hotelPath}#daily-figures`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">◔</span> Daily figures</Link>
             <Link href={`${hotelPath}#hotel-requests`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">≡</span> Requests</Link>
             <Link href={`${hotelPath}#hotel-details`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">⌂</span> Hotel details</Link>
             {["Guest experience", "Housekeeping", "Front desk", "Maintenance", "Reports"].map(name => <div className="platform-hotel-link platform-hotel-upcoming" key={name}><span aria-hidden="true">◇</span>{name}<small> Soon</small></div>)}

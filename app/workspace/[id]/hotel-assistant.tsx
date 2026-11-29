@@ -3,8 +3,9 @@ import { useState } from "react";
 import Link from "next/link";
 
 type ChatMessage = { role: "assistant" | "user"; text: string };
-export function HotelAssistant({ workspaceId, roomCount, roomsAvailable, requestTitles, requestsAvailable }: {
-  workspaceId: string; roomCount: number | null; roomsAvailable: boolean; requestTitles: string[]; requestsAvailable: boolean;
+type ManualFigures = { figure_date: string; occupied_rooms: number; total_rooms: number; arrivals: number; departures: number | null };
+export function HotelAssistant({ workspaceId, roomCount, roomsAvailable, requestTitles, requestsAvailable, figures, figuresAvailable }: {
+  workspaceId: string; roomCount: number | null; roomsAvailable: boolean; requestTitles: string[]; requestsAvailable: boolean; figures: ManualFigures | null; figuresAvailable: boolean;
 }) {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([{ role: "assistant", text: "Hello! I can show your saved room count and open requests. This is a free demo, not live AI." }]);
@@ -16,10 +17,14 @@ export function HotelAssistant({ workspaceId, roomCount, roomsAvailable, request
       reply = !requestsAvailable ? "Your requests could not be loaded right now." : requestTitles.length ? `You have ${requestTitles.length} open ${requestTitles.length === 1 ? "request" : "requests"}: ${requestTitles.slice(0, 3).join("; ")}${requestTitles.length > 3 ? "; and more" : ""}. You can manage them in Hotel requests.` : "There are no open requests in this workspace.";
     } else if (/room count|number of rooms|how many rooms|total rooms/.test(text)) {
       reply = !roomsAvailable ? "Your hotel details could not be loaded right now." : roomCount == null ? "A room count hasn't been added yet. You can add it under Hotel details." : `Your hotel has ${roomCount} rooms saved in this workspace.`;
-    } else if (/occupancy|arrival|booking|reservation|guest satisfaction/.test(text)) {
+    } else if (/occupancy/.test(text)) {
+      reply = !figuresAvailable ? "Daily figures could not be loaded right now." : figures ? `For ${figures.figure_date}, manually entered occupancy is ${Math.round(figures.occupied_rooms / figures.total_rooms * 100)}% (${figures.occupied_rooms} of ${figures.total_rooms} rooms). This is not live data.` : "No occupancy has been entered yet. An owner or admin can add daily figures.";
+    } else if (/arrival/.test(text)) {
+      reply = !figuresAvailable ? "Daily figures could not be loaded right now." : figures ? `For ${figures.figure_date}, ${figures.arrivals} arrivals were entered manually. A booking system is not connected.` : "No arrivals have been entered yet. A booking system is not connected.";
+    } else if (/booking|reservation|guest satisfaction/.test(text)) {
       reply = "That information isn't connected yet. The dashboard will show it when a hotel data source is connected.";
     } else {
-      reply = "This free demo can only answer about your saved room count, open requests, and whether occupancy or arrivals are connected. It isn't live AI and can't take actions.";
+      reply = "This free demo can only answer about your saved room count, open requests, and manually entered occupancy or arrivals. It isn't live AI and can't take actions.";
     }
     const additions: ChatMessage[] = [{ role: "user", text: question }, { role: "assistant", text: reply }];
     setMessages(previous => [...previous, ...additions].slice(-11));

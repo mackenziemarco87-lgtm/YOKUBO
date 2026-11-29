@@ -373,7 +373,8 @@ body { background: #0b1220; color: #e6edf7; }
 .hotel-attention-list li > span:first-child { color:#eabf80; font-size:10px; }
 .hotel-attention-list li strong { flex:1; color:#e2eef7; font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
 .hotel-attention-list li > span:last-child { color:#a9c0d0; font-size:10px; }
-.hotel-dashboard #hotel-details,.hotel-dashboard #hotel-requests { scroll-margin-top:20px; }
+.hotel-dashboard #hotel-details,.hotel-dashboard #hotel-requests,.hotel-dashboard #daily-figures { scroll-margin-top:20px; }
+.hotel-field-optional { color:#92aabd; font-weight:400; }
 .platform-hotel-menu { margin:0 0 22px; padding:12px 9px; border:1px solid #25465a; border-radius:12px; background:linear-gradient(145deg,#153449,#10283b); }
 .platform-hotel-menu > p { margin:0 8px 8px; color:#7fc6d2; font-size:9px; font-weight:800; letter-spacing:1.4px; }
 .platform-hotel-link { display:flex; align-items:center; gap:10px; padding:9px 8px; border-radius:8px; color:#c0d6e4; font-size:12px; font-weight:700; text-decoration:none; }
