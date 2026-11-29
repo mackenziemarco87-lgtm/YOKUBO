@@ -182,7 +182,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
               <label>Type<select name="movement_type" defaultValue="arrival"><option value="arrival">Arrival / check-in</option><option value="departure">Departure / check-out</option></select></label>
               <button type="submit">Add record</button>
             </form>
-            <p className="housekeeping-hint">These records are entered manually and do not change your daily figures or room cleaning status.</p>
+            <p className="housekeeping-hint">Completing a departure marks that room as needing cleaning. These records do not change your daily figures.</p>
             <div className="hotel-request-list-heading"><h3>Arrivals and departures</h3><span>{movements?.length ?? 0} records</span></div>
             {movements?.length ? movements.map(item => <div className="hotel-request-item" key={item.id}>
               <span className={`hotel-request-icon${item.status === "completed" ? " is-done" : ""}`} aria-hidden="true">{item.status === "completed" ? "✓" : "↗"}</span>

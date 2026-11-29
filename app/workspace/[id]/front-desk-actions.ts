@@ -28,8 +28,10 @@ export async function updateMovement(formData: FormData) {
   const movementId = String(formData.get("movement_id") || "");
   const status = String(formData.get("status") || "");
   if (!uuid.test(movementId) || !["expected", "completed"].includes(status)) redirect(path + "?frontdesk=invalid#front-desk");
-  const { data, error } = await supabase.from("front_desk_movements").update({ status }).eq("workspace_id", id).eq("id", movementId).select("id").maybeSingle();
-  if (error || !data) redirect(path + "?frontdesk=error#front-desk");
+  const { error } = await supabase.rpc("update_front_desk_status", {
+    target_workspace: id, target_movement: movementId, new_status: status,
+  });
+  if (error) redirect(path + "?frontdesk=error#front-desk");
   revalidatePath(path);
   redirect(path + "?frontdesk=updated#front-desk");
 }
