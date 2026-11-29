@@ -38,14 +38,14 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   const [status, profileResult, requestsResult, figuresResult] = await Promise.all([
     searchParams,
     supabase.from("hotel_profiles").select("city, room_count").eq("workspace_id", id).maybeSingle(),
-    supabase.from("hotel_requests").select("id, title, status, created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
+    supabase.from("hotel_requests").select("id, title, room, status, created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
     supabase.from("hotel_daily_figures").select("figure_date,occupied_rooms,total_rooms,arrivals,departures").eq("workspace_id", id).order("figure_date", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const { data: profile, error: profileError } = profileResult;
   const { data: requests, error: requestsError } = requestsResult;
   const { data: figures, error: figuresError } = figuresResult;
   const canEdit = ["owner", "admin"].includes(membership.role);
-  const openRequests = requests?.filter((item) => item.status === "open") ?? [];
+  const openRequests = requests?.filter((item) => item.status !== "completed") ?? [];
   const completedRequests = requests?.filter((item) => item.status === "completed") ?? [];
 
   return (
@@ -76,7 +76,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
         <div className="hotel-dashboard-panels">
           <HotelAssistant workspaceId={id} roomCount={profile?.room_count ?? null} roomsAvailable={!profileError} requestTitles={openRequests.map(item => item.title)} requestsAvailable={!requestsError} figures={figuresError ? null : figures} figuresAvailable={!figuresError} />
           <section className="hotel-dashboard-panel" aria-labelledby="hotel-attention-title"><div className="hotel-panel-heading"><span className="hotel-panel-icon is-amber" aria-hidden="true">!</span><div><h2 id="hotel-attention-title">Needs your attention</h2><p>Open requests for this hotel</p></div></div>
-            {requestsError ? <p className="hotel-panel-message">Requests couldn’t be loaded right now.</p> : openRequests.length ? <ul className="hotel-attention-list">{openRequests.slice(0, 3).map(item => <li key={item.id}><span aria-hidden="true">◉</span><strong>{item.title}</strong><span>Open</span></li>)}</ul> : <p className="hotel-panel-message">No open requests. You’re all caught up.</p>}
+            {requestsError ? <p className="hotel-panel-message">Requests couldn’t be loaded right now.</p> : openRequests.length ? <ul className="hotel-attention-list">{openRequests.slice(0, 3).map(item => <li key={item.id}><span aria-hidden="true">◉</span><strong>{item.title}</strong><span>{item.status === "in_progress" ? "In progress" : "Open"}</span></li>)}</ul> : <p className="hotel-panel-message">No open requests. You’re all caught up.</p>}
             <a className="hotel-panel-link" href="#hotel-requests">Manage requests <span aria-hidden="true">→</span></a>
           </section>
         </div>
@@ -126,19 +126,19 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
             {status.request === "updated" && <p className="workspace-notice" role="status">Request updated.</p>}
             <form action={addRequest} className="hotel-request-add">
               <input type="hidden" name="workspace_id" value={id} />
-              <label htmlFor="request-title">Add a request</label>
-              <div><input id="request-title" name="title" maxLength={200} required placeholder="e.g. Extra towels for room 215" /><button type="submit"><span aria-hidden="true">＋</span> Add request</button></div>
+              <label htmlFor="request-title">What does the guest need?</label>
+              <div className="hotel-request-fields"><input id="request-title" name="title" maxLength={200} required placeholder="e.g. Extra towels" /><label htmlFor="request-room">Room (optional)<input id="request-room" name="room" maxLength={40} placeholder="e.g. 215" /></label><button type="submit"><span aria-hidden="true">＋</span> Add request</button></div>
             </form>
             <div className="hotel-request-list-heading"><h3>All requests</h3><span>{requests?.length ?? 0} total</span></div>
             <div className="hotel-request-list">
               {requests?.length ? requests.map((item) => <div className="hotel-request-item" key={item.id}>
                 <span className={`hotel-request-icon${item.status === "completed" ? " is-done" : ""}`} aria-hidden="true">{item.status === "completed" ? "✓" : "!"}</span>
-                <div className="hotel-request-copy"><strong>{item.title}</strong><span className={item.status === "completed" ? "is-done" : ""}>{item.status === "completed" ? "Completed" : "Open"}</span></div>
+                <div className="hotel-request-copy"><strong>{item.title}</strong><span className={item.status === "completed" ? "is-done" : ""}>{item.room ? `Room ${item.room} · ` : ""}{item.status === "completed" ? "Completed" : item.status === "in_progress" ? "In progress" : "Open"}</span></div>
                 <form action={updateRequestStatus}>
                   <input type="hidden" name="workspace_id" value={id} />
                   <input type="hidden" name="request_id" value={item.id} />
-                  <input type="hidden" name="status" value={item.status === "open" ? "completed" : "open"} />
-                  <button className="hotel-request-action" type="submit">{item.status === "open" ? "Mark completed" : "Reopen"}</button>
+                  <label className="hotel-request-status-label">Status <select name="status" defaultValue={item.status} aria-label={`Status for ${item.title}`}><option value="open">Open</option><option value="in_progress">In progress</option><option value="completed">Completed</option></select></label>
+                  <button className="hotel-request-action" type="submit">Update</button>
                 </form>
               </div>) : <div className="hotel-request-empty"><span aria-hidden="true">✓</span><strong>No requests yet</strong><p>Add a request above to keep your team on track.</p></div>}
             </div>
@@ -151,4 +151,3 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
     </main>
   );
 }
-

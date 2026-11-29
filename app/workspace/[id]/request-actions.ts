@@ -18,8 +18,9 @@ async function context(formData: FormData) {
 export async function addRequest(formData: FormData) {
   const { id, user, supabase, path } = await context(formData);
   const title = String(formData.get("title") || "").trim();
-  if (!title || title.length > 200) redirect(path + "?request=invalid");
-  const { error } = await supabase.from("hotel_requests").insert({ workspace_id: id, title, created_by: user.id });
+  const room = String(formData.get("room") || "").trim();
+  if (!title || title.length > 200 || room.length > 40) redirect(path + "?request=invalid");
+  const { error } = await supabase.from("hotel_requests").insert({ workspace_id: id, title, room: room || null, created_by: user.id });
   if (error) redirect(path + "?request=error");
   revalidatePath(path);
   redirect(path + "?request=added");
@@ -28,7 +29,7 @@ export async function updateRequestStatus(formData: FormData) {
   const { id, supabase, path } = await context(formData);
   const requestId = String(formData.get("request_id") || "");
   const status = String(formData.get("status") || "");
-  if (!uuid.test(requestId) || !["open", "completed"].includes(status)) redirect(path + "?request=invalid");
+  if (!uuid.test(requestId) || !["open", "in_progress", "completed"].includes(status)) redirect(path + "?request=invalid");
   const { data, error } = await supabase.from("hotel_requests").update({ status })
     .eq("workspace_id", id).eq("id", requestId).select("id").maybeSingle();
   if (error || !data) redirect(path + "?request=error");
