@@ -10,7 +10,7 @@ const sections: Array<{ label: string; items: Array<{ name: string; description:
     { name: "Hotel demo", description: "Explore sample operations", href: "/index.html" },
   ] },
   { label: "BUILD", items: [
-    { name: "AI agents", description: "Create and configure agents" },
+    { name: "AI agents", description: "Choose a hotel to create agents", href: "/workspace" },
     { name: "Test agents", description: "Try conversations" },
     { name: "Deploy", description: "Connect your channels" },
     { name: "Branding", description: "Your brand and identity" },
@@ -51,7 +51,7 @@ export function WorkspaceNavigation() {
           {sections.map((section) => <div className="platform-nav-section" key={section.label}>
             <h2>{section.label}</h2>
             {section.items.map((item) => item.href ? (
-              <Link className={`platform-nav-item${item.href === "/workspace" && pathname.startsWith("/workspace") ? " is-active" : ""}`} href={item.href} key={item.name} onClick={() => setOpen(false)}>
+              <Link className={`platform-nav-item${item.name === "Workspaces" && pathname.startsWith("/workspace") ? " is-active" : ""}`} href={item.href} key={item.name} onClick={() => setOpen(false)}>
                 <span className="platform-nav-symbol" aria-hidden="true">◈</span><span><strong>{item.name}</strong><small>{item.description}</small></span>
               </Link>
             ) : (

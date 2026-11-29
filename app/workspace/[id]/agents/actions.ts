@@ -1,0 +1,24 @@
+"use server";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+export async function createAgent(formData: FormData) {
+  const id = String(formData.get("workspace_id") || "");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) redirect("/workspace");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/sign-in");
+  const { error } = await supabase.rpc("create_hotel_agent", {
+    target_workspace_id: id,
+    agent_name: String(formData.get("name") || "").trim(),
+    agent_job: String(formData.get("job") || "").trim(),
+    agent_instructions: String(formData.get("instructions") || "").trim(),
+  });
+  if (error) {
+    if (error.message === "Your agent limit has been reached.") redirect(`/workspace/${id}/agents?status=limit`);
+    if (error.message === "An active sandbox trial or subscription is required.") redirect(`/workspace/${id}/agents?status=plan`);
+    redirect(`/workspace/${id}/agents?status=error`);
+  }
+  redirect(`/workspace/${id}/agents?status=created`);
+}
+

@@ -54,7 +54,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           <a href="#hotel-details">Hotel details</a>
           <a href="#hotel-requests">Requests</a>
           <Link href="/index.html">AI assistant demo</Link>
-          <Link href="/builder.html">Agent Studio demo</Link>
+          <Link href={`/workspace/${id}/agents`}>AI agents</Link>
         </nav>
         <section id="hotel-overview" className="workspace-create-card">
           <h2>Hotel overview</h2>
@@ -122,3 +122,4 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
     </main>
   );
 }
+
