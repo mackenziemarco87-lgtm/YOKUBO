@@ -172,6 +172,14 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
         </section>
         <section id="front-desk" className="hotel-detail-section" aria-labelledby="front-desk-title">
           <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">↗</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="front-desk-title">Front desk</h2><p>Manually record arrivals and departures by room and date.</p></div></div>
+          <div className="frontdesk-room-overview" aria-labelledby="frontdesk-rooms-title">
+            <div className="frontdesk-room-heading"><div><p className="hotel-section-overline">HOUSEKEEPING STATUS</p><h3 id="frontdesk-rooms-title">Room overview</h3><p>Cleaning status for rooms tracked in this hotel.</p></div><a href="#housekeeping">Manage rooms →</a></div>
+            {housekeepingError ? <p className="housekeeping-hint" role="status">Room statuses could not be loaded.</p> : rooms?.length ? <>
+              <div className="frontdesk-room-summary" aria-label="Room cleaning totals"><span>{rooms.filter(room => room.status === "clean").length} clean</span><span>{rooms.filter(room => room.status === "in_progress").length} in progress</span><span>{rooms.filter(room => room.status === "needs_cleaning").length} need cleaning</span></div>
+              <ul className="frontdesk-room-grid">{rooms.map(room => <li key={room.room}><strong>Room {room.room}</strong><span className={`frontdesk-room-status is-${room.status}`}>{room.status === "clean" ? "Clean" : room.status === "in_progress" ? "In progress" : "Needs cleaning"}</span></li>)}</ul>
+            </> : <p className="housekeeping-hint">No rooms are tracked yet. Add rooms under Housekeeping to see them here.</p>}
+            <p className="housekeeping-hint">Only rooms added to housekeeping appear here. Cleaning status does not show whether a room is occupied.</p>
+          </div>
           {frontDeskError ? <p className="hotel-section-message">Front desk records could not be loaded. Please try again later.</p> : <>
             {(status.frontdesk === "added" || status.frontdesk === "updated") && <p className="workspace-notice" role="status">Front desk record saved.</p>}
             {(status.frontdesk === "invalid" || status.frontdesk === "error") && <p className="workspace-error" role="alert">Couldn’t save the record. Check the room and date, then try again.</p>}
