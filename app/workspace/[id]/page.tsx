@@ -7,8 +7,9 @@ import { saveHotelProfile } from "./actions";
 import { addRequest, updateRequestStatus } from "./request-actions";
 import { HotelAssistant } from "./hotel-assistant";
 import { saveDailyFigures } from "./daily-actions";
+import { saveRoomStatus } from "./housekeeping-actions";
 
-export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string }> }) {
+export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
 
@@ -35,15 +36,17 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   if (workspaceError) throw new Error("Unable to load workspace");
   if (!workspace) notFound();
 
-  const [status, profileResult, requestsResult, figuresResult] = await Promise.all([
+  const [status, profileResult, requestsResult, figuresResult, housekeepingResult] = await Promise.all([
     searchParams,
     supabase.from("hotel_profiles").select("city, room_count").eq("workspace_id", id).maybeSingle(),
     supabase.from("hotel_requests").select("id, title, room, status, created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
     supabase.from("hotel_daily_figures").select("figure_date,occupied_rooms,total_rooms,arrivals,departures").eq("workspace_id", id).order("figure_date", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("housekeeping_rooms").select("room,status,updated_at").eq("workspace_id", id).order("room"),
   ]);
   const { data: profile, error: profileError } = profileResult;
   const { data: requests, error: requestsError } = requestsResult;
   const { data: figures, error: figuresError } = figuresResult;
+  const { data: rooms, error: housekeepingError } = housekeepingResult;
   const canEdit = ["owner", "admin"].includes(membership.role);
   const openRequests = requests?.filter((item) => item.status !== "completed") ?? [];
   const completedRequests = requests?.filter((item) => item.status === "completed") ?? [];
@@ -62,7 +65,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           <p>Your hotel, at a glance. {profileError ? "Location unavailable." : profile?.city ? `Based in ${profile.city}.` : "Add a location to complete your hotel details."}</p>
         </div><a className="hotel-dashboard-primary" href="#hotel-requests"><span aria-hidden="true">＋</span> Add request</a></div>
         <nav className="hotel-dashboard-nav" aria-label="Workspace tools">
-          <a href="#hotel-overview">Overview</a><a href="#daily-figures">Daily figures</a><a href="#hotel-requests">Requests</a><a href="#hotel-details">Hotel details</a><Link href={`/workspace/${id}/agents`}>AI agents</Link><Link href="/index.html">View demo</Link>
+          <a href="#hotel-overview">Overview</a><a href="#daily-figures">Daily figures</a><a href="#hotel-requests">Requests</a><a href="#housekeeping">Housekeeping</a><a href="#hotel-details">Hotel details</a><Link href={`/workspace/${id}/agents`}>AI agents</Link><Link href="/index.html">View demo</Link>
         </nav>
         <section id="hotel-overview" aria-labelledby="hotel-overview-title">
           <div className="hotel-dashboard-section-heading"><div><p className="hotel-dashboard-overline">OVERVIEW</p><h2 id="hotel-overview-title">Your hotel at a glance</h2></div><span className="hotel-data-badge">YOUR WORKSPACE</span></div>
@@ -142,6 +145,26 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
                 </form>
               </div>) : <div className="hotel-request-empty"><span aria-hidden="true">✓</span><strong>No requests yet</strong><p>Add a request above to keep your team on track.</p></div>}
             </div>
+          </>}
+        </section>
+        <section id="housekeeping" className="hotel-detail-section" aria-labelledby="housekeeping-title">
+          <div className="hotel-section-title"><span className="hotel-section-emblem">◇</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="housekeeping-title">Housekeeping</h2><p>Keep track of each room’s cleaning status. Rooms are added and updated manually.</p></div><span className="hotel-section-badge">{rooms?.filter(room => room.status === "needs_cleaning").length ?? 0} NEED CLEANING</span></div>
+          {housekeepingError ? <p className="hotel-section-message">Housekeeping could not be loaded. Please try again later.</p> : <>
+            {status.housekeeping === "saved" && <p className="workspace-notice" role="status">Room status saved.</p>}
+            {(status.housekeeping === "invalid" || status.housekeeping === "error") && <p className="workspace-error" role="alert">Couldn’t save the room. Check the room number and try again.</p>}
+            <form action={saveRoomStatus} className="housekeeping-add">
+              <input type="hidden" name="workspace_id" value={id} />
+              <label>Room number<input name="room" maxLength={40} required placeholder="e.g. 205" /></label>
+              <label>Cleaning status<select name="status" defaultValue="needs_cleaning"><option value="needs_cleaning">Needs cleaning</option><option value="in_progress">In progress</option><option value="clean">Clean</option></select></label>
+              <button type="submit">Save room</button>
+            </form>
+            <p className="housekeeping-hint">Enter the same room number to update its status. Cleaning status is separate from occupancy.</p>
+            <div className="hotel-request-list-heading"><h3>Rooms tracked</h3><span>{rooms?.length ?? 0} rooms</span></div>
+            {rooms?.length ? rooms.map(room => <div className="hotel-request-item" key={room.room}>
+              <span className={`hotel-request-icon${room.status === "clean" ? " is-done" : ""}`} aria-hidden="true">{room.status === "clean" ? "✓" : "◇"}</span>
+              <div className="hotel-request-copy"><strong>Room {room.room}</strong><span className={room.status === "clean" ? "is-done" : ""}>{room.status === "clean" ? "Clean" : room.status === "in_progress" ? "In progress" : "Needs cleaning"}</span></div>
+              <form action={saveRoomStatus}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="room" value={room.room} /><label className="hotel-request-status-label">Status<select name="status" defaultValue={room.status} aria-label={`Cleaning status for room ${room.room}`}><option value="needs_cleaning">Needs cleaning</option><option value="in_progress">In progress</option><option value="clean">Clean</option></select></label><button className="hotel-request-action" type="submit">Update</button></form>
+            </div>) : <div className="hotel-request-empty"><strong>No rooms tracked yet</strong><p>Add a room above to get started.</p></div>}
           </>}
         </section>
         <section className="hotel-demo-banner" aria-labelledby="hotel-demo-title">

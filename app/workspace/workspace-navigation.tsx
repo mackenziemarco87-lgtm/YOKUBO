@@ -55,8 +55,9 @@ export function WorkspaceNavigation() {
             <Link href={hotelPath} className={`platform-hotel-link${pathname === hotelPath ? " is-active" : ""}`} onClick={() => setOpen(false)}><span aria-hidden="true">▦</span> Overview</Link>
             <Link href={`${hotelPath}#daily-figures`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">◔</span> Daily figures</Link>
             <Link href={`${hotelPath}#hotel-requests`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">≡</span> Requests</Link>
+            <Link href={`${hotelPath}#housekeeping`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">◇</span> Housekeeping</Link>
             <Link href={`${hotelPath}#hotel-details`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">⌂</span> Hotel details</Link>
-            {["Guest experience", "Housekeeping", "Front desk", "Maintenance", "Reports"].map(name => <div className="platform-hotel-link platform-hotel-upcoming" key={name}><span aria-hidden="true">◇</span>{name}<small> Soon</small></div>)}
+            {["Guest experience", "Front desk", "Maintenance", "Reports"].map(name => <div className="platform-hotel-link platform-hotel-upcoming" key={name}><span aria-hidden="true">◇</span>{name}<small> Soon</small></div>)}
             <Link href={`${hotelPath}/agents`} className={`platform-hotel-link${pathname === `${hotelPath}/agents` ? " is-active" : ""}`} onClick={() => setOpen(false)}><span aria-hidden="true">✦</span> AI agents</Link>
           </div>}
           {sections.map((section) => <div className="platform-nav-section" key={section.label}>
@@ -77,4 +78,3 @@ export function WorkspaceNavigation() {
     </>
   );
 }
-

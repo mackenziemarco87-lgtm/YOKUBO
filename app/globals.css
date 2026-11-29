@@ -430,6 +430,13 @@ body { background: #0b1220; color: #e6edf7; }
 .hotel-request-empty > span { display:grid; place-items:center; width:34px; height:34px; margin:0 auto 10px; border-radius:11px; color:#8fe4d6; background:#1a3b40; }
 .hotel-request-empty strong { font-size:13px; }
 .hotel-request-empty p { margin:7px 0 0; color:#91aabd; font-size:11px; }
+.hotel-dashboard #housekeeping { scroll-margin-top:20px; }
+.housekeeping-add { display:flex; align-items:end; gap:10px; margin-top:24px; }
+.housekeeping-add label { flex:1; color:#d6e6f1; font-size:12px; font-weight:700; }
+.housekeeping-add input, .housekeeping-add select { display:block; width:100%; min-width:0; height:46px; margin-top:9px; padding:0 13px; border:1px solid #35516a; border-radius:9px; color:#edf7ff; background:#0a1829; font:inherit; }
+.housekeeping-add button { min-height:46px; padding:0 18px; border:0; border-radius:9px; color:#082630; background:#75dce7; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
+.housekeeping-hint { color:#91aabd; font-size:11px; line-height:1.5; }
+@media(max-width:700px) { .housekeeping-add { flex-direction:column; align-items:stretch; } }
 .hotel-request-fields { align-items:end; }
 .hotel-request-fields > input { flex:1; }
 .hotel-request-fields > label { flex:0 1 140px; margin:0; }
