@@ -33,10 +33,18 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   if (workspaceError) throw new Error("Unable to load workspace");
   if (!workspace) notFound();
 
-  const status = await searchParams;
-  const { data: profile, error: profileError } = await supabase.from("hotel_profiles").select("city, room_count").eq("workspace_id", id).maybeSingle();
+  const [status, profileResult, requestsResult, agentsResult] = await Promise.all([
+    searchParams,
+    supabase.from("hotel_profiles").select("city, room_count").eq("workspace_id", id).maybeSingle(),
+    supabase.from("hotel_requests").select("id, title, status, created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
+    supabase.from("hotel_agents").select("id, name, job").eq("workspace_id", id).order("created_at", { ascending: false }),
+  ]);
+  const { data: profile, error: profileError } = profileResult;
+  const { data: requests, error: requestsError } = requestsResult;
+  const { data: agents, error: agentsError } = agentsResult;
   const canEdit = ["owner", "admin"].includes(membership.role);
-  const { data: requests, error: requestsError } = await supabase.from("hotel_requests").select("id, title, status, created_at").eq("workspace_id", id).order("created_at", { ascending: false });
+  const openRequests = requests?.filter((item) => item.status === "open") ?? [];
+  const completedRequests = requests?.filter((item) => item.status === "completed") ?? [];
 
   return (
     <main className="workspace-page">
@@ -44,27 +52,35 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
         <Link className="yokubo-brand" href="/workspace"><span className="yokubo-mark">y</span><span>YOKUBO</span></Link>
         <span className="workspace-account">{user.email}</span>
       </header>
-      <section className="workspace-content">
-        <Link className="workspace-back" href="/workspace">← All workspaces</Link>
-        <p className="eyebrow">HOTEL WORKSPACE · {membership.role}</p>
-        <h1>{workspace.name}</h1>
-        <p className="workspace-lede">Welcome to your hotel workspace. This is where your team and hotel operations will come together.</p>
-        <nav className="workspace-tools" aria-label="Workspace tools">
-          <a href="#hotel-overview">Overview</a>
-          <a href="#hotel-details">Hotel details</a>
-          <a href="#hotel-requests">Requests</a>
-          <Link href="/index.html">AI assistant demo</Link>
-          <Link href={`/workspace/${id}/agents`}>AI agents</Link>
+      <section className="workspace-content hotel-dashboard">
+        <Link className="hotel-dashboard-back" href="/workspace">← All workspaces</Link>
+        <div className="hotel-dashboard-heading"><div>
+          <p className="hotel-dashboard-overline"><span aria-hidden="true">●</span> YOUR HOTEL WORKSPACE</p>
+          <h1>{workspace.name}<span className="hotel-dashboard-dot">.</span></h1>
+          <p>Your hotel, at a glance. {profileError ? "Location unavailable." : profile?.city ? `Based in ${profile.city}.` : "Add a location to complete your hotel details."}</p>
+        </div><a className="hotel-dashboard-primary" href="#hotel-requests"><span aria-hidden="true">＋</span> Add request</a></div>
+        <nav className="hotel-dashboard-nav" aria-label="Workspace tools">
+          <a href="#hotel-overview">Overview</a><a href="#hotel-requests">Requests</a><a href="#hotel-details">Hotel details</a><Link href={`/workspace/${id}/agents`}>AI agents</Link><Link href="/index.html">View demo</Link>
         </nav>
-        <section id="hotel-overview" className="workspace-create-card">
-          <h2>Hotel overview</h2>
-          <div className="hotel-overview-grid">
-            <div className="hotel-overview-stat"><span>LOCATION</span><strong>{profileError ? "Unavailable" : profile?.city || "Not added"}</strong></div>
-            <div className="hotel-overview-stat"><span>ROOMS</span><strong>{profileError ? "Unavailable" : profile?.room_count ?? "Not added"}</strong></div>
-            <div className="hotel-overview-stat"><span>OPEN REQUESTS</span><strong>{requestsError ? "Unavailable" : requests?.filter((item) => item.status === "open").length ?? 0}</strong></div>
+        <section id="hotel-overview" aria-labelledby="hotel-overview-title">
+          <div className="hotel-dashboard-section-heading"><div><p className="hotel-dashboard-overline">OVERVIEW</p><h2 id="hotel-overview-title">Your hotel today</h2></div><span className="hotel-data-badge">YOUR WORKSPACE</span></div>
+          <div className="hotel-metrics">
+            <article className="hotel-metric"><div className="hotel-metric-top"><span>ROOMS</span><span className="hotel-metric-icon" aria-hidden="true">⌂</span></div><strong>{profileError ? "Unavailable" : profile?.room_count ?? "Not added"}</strong><p>{profileError ? "Couldn’t load hotel details" : profile?.room_count == null ? "Add your room count below" : "Rooms in your hotel"}</p></article>
+            <article className="hotel-metric"><div className="hotel-metric-top"><span>OPEN REQUESTS</span><span className="hotel-metric-icon is-amber" aria-hidden="true">≡</span></div><strong>{requestsError ? "Unavailable" : openRequests.length}</strong><p>{requestsError ? "Couldn’t load requests" : `${completedRequests.length} completed`}</p></article>
+            <article className="hotel-metric"><div className="hotel-metric-top"><span>OCCUPANCY</span><span className="hotel-metric-icon is-violet" aria-hidden="true">◔</span></div><strong className="hotel-metric-unavailable">Not connected</strong><p>Connect hotel data in a future update</p></article>
+            <article className="hotel-metric"><div className="hotel-metric-top"><span>ARRIVALS</span><span className="hotel-metric-icon is-blue" aria-hidden="true">↘</span></div><strong className="hotel-metric-unavailable">Not connected</strong><p>Connect hotel data in a future update</p></article>
           </div>
-          <p>These details and requests belong to {workspace.name}. The assistant and Agent Studio links open demos with sample data.</p>
         </section>
+        <div className="hotel-dashboard-panels">
+          <section className="hotel-dashboard-panel" aria-labelledby="hotel-agents-title"><div className="hotel-panel-heading"><span className="hotel-panel-icon" aria-hidden="true">✦</span><div><h2 id="hotel-agents-title">Your AI agents</h2><p>Assistants for this hotel</p></div><span className="hotel-panel-tag">DEMO CHAT</span></div>
+            {agentsError ? <p className="hotel-panel-message">Agents couldn’t be loaded right now.</p> : agents?.length ? <div className="hotel-agent-summary"><span className="hotel-agent-avatar" aria-hidden="true">{agents[0].name.trim().charAt(0).toUpperCase() || "✦"}</span><div><strong>{agents[0].name}</strong><p>{agents[0].job}</p></div></div> : <p className="hotel-panel-message">You haven’t created an agent for this hotel yet.</p>}
+            <p className="hotel-panel-caption">Agent configurations are saved here. The free chat uses sample replies.</p><Link className="hotel-panel-link" href={`/workspace/${id}/agents`}>{agents?.length ? "View your agents" : "Create an agent"} <span aria-hidden="true">→</span></Link>
+          </section>
+          <section className="hotel-dashboard-panel" aria-labelledby="hotel-attention-title"><div className="hotel-panel-heading"><span className="hotel-panel-icon is-amber" aria-hidden="true">!</span><div><h2 id="hotel-attention-title">Needs your attention</h2><p>Open requests for this hotel</p></div></div>
+            {requestsError ? <p className="hotel-panel-message">Requests couldn’t be loaded right now.</p> : openRequests.length ? <ul className="hotel-attention-list">{openRequests.slice(0, 3).map(item => <li key={item.id}><span aria-hidden="true">◉</span><strong>{item.title}</strong><span>Open</span></li>)}</ul> : <p className="hotel-panel-message">No open requests. You’re all caught up.</p>}
+            <a className="hotel-panel-link" href="#hotel-requests">Manage requests <span aria-hidden="true">→</span></a>
+          </section>
+        </div>
         <section id="hotel-details" className="workspace-create-card">
           <h2>Hotel details</h2>
           {profileError ? (
