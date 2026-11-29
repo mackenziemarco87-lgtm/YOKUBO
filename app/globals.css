@@ -229,6 +229,12 @@ body { background: #0b1220; color: #e6edf7; }
 .platform-menu-toggle { display:none; }
 .workspace-create-form textarea { width:100%; padding:12px 14px; border:1px solid #34516b; border-radius:8px; color:#eaf2fc; background:#0a1628; font:inherit; line-height:1.5; resize:vertical; }
 .workspace-create-form textarea:focus { outline:2px solid #63cce0; outline-offset:2px; }
+.agent-saved-card { padding:18px; border:1px solid #2b4059; border-radius:12px; background:#101f32; }
+.agent-saved-card > p,.agent-test > p,.agent-test-reply p { color:#a8bad0; font-size:13px; line-height:1.6; }
+.agent-test { margin-top:14px; }
+.agent-test summary { color:#6ad5e9; font-weight:700; font-size:13px; cursor:pointer; }
+.agent-test summary:focus-visible { outline:2px solid #68d4e8; outline-offset:4px; }
+.agent-test-reply { margin-top:18px; padding:16px; border:1px solid #294259; border-radius:10px; background:#0b1829; overflow-wrap:anywhere; }
 @media (max-width:800px) {
   .platform-main { margin-left:0; }
   .platform-menu-toggle { display:block; position:relative; z-index:22; width:100%; padding:13px 20px; border:0; border-bottom:1px solid #294259; background:#0c1728; color:#e6f5ff; text-align:left; font:inherit; font-weight:700; cursor:pointer; }

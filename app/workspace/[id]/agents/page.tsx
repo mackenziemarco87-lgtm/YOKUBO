@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAgent } from "./actions";
+import { AgentTest } from "./agent-test";
 
 export default async function HotelAgents({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ status?: string }> }) {
   const { id } = await params;
@@ -25,14 +26,14 @@ export default async function HotelAgents({ params, searchParams }: { params: Pr
       <Link className="workspace-back" href={`/workspace/${id}`}>← {workspace.name}</Link>
       <p className="eyebrow">AGENT STUDIO · TEST PREVIEW</p>
       <h1>Your AI agents</h1>
-      <p className="workspace-lede">Create an agent for {workspace.name}. These are saved configurations; chat and channel connections are coming later.</p>
+      <p className="workspace-lede">Create an agent for {workspace.name} and try a private test question. Channel connections are coming later.</p>
       {state.status === "created" && <p className="workspace-notice" role="status">Agent configuration saved.</p>}
       {state.status === "limit" && <p className="workspace-error" role="alert">You have reached the agent limit for your plan.</p>}
       {state.status === "plan" && <p className="workspace-error" role="alert">An active test trial or subscription is needed to create agents.</p>}
       {state.status === "error" && <p className="workspace-error" role="alert">Couldn’t save the agent. Check your details and try again.</p>}
       {error ? <p className="workspace-error" role="alert">Agent Studio is not set up in this test database yet.</p> : <>
         <section className="workspace-create-card"><h2>Saved agents</h2><div className="workspace-list">
-          {agents?.length ? agents.map(agent => <div className="workspace-card" key={agent.id}><div><h2>{agent.name}</h2><p>{agent.job}</p></div></div>) : <p>No agents yet. Create your first agent below.</p>}
+          {agents?.length ? agents.map(agent => <div className="agent-saved-card" key={agent.id}><h2>{agent.name}</h2><p>{agent.job}</p><AgentTest agentId={agent.id} agentName={agent.name} /></div>) : <p>No agents yet. Create your first agent below.</p>}
         </div></section>
         {editable ? <section className="workspace-create-card"><h2>Create an agent</h2>
           <form action={createAgent} className="workspace-create-form">
