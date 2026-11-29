@@ -26,7 +26,7 @@ export default async function HotelAgents({ params, searchParams }: { params: Pr
       <Link className="workspace-back" href={`/workspace/${id}`}>← {workspace.name}</Link>
       <p className="eyebrow">AGENT STUDIO · TEST PREVIEW</p>
       <h1>Your AI agents</h1>
-      <p className="workspace-lede">Create an agent for {workspace.name} and try a private test question. Channel connections are coming later.</p>
+      <p className="workspace-lede">Create an agent for {workspace.name} and try the free sample chat. Live AI replies and channel connections are coming later.</p>
       {state.status === "created" && <p className="workspace-notice" role="status">Agent configuration saved.</p>}
       {state.status === "limit" && <p className="workspace-error" role="alert">You have reached the agent limit for your plan.</p>}
       {state.status === "plan" && <p className="workspace-error" role="alert">An active test trial or subscription is needed to create agents.</p>}
