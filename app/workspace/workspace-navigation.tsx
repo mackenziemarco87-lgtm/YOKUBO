@@ -39,6 +39,8 @@ const sections: Array<{ label: string; items: Array<{ name: string; description:
 export function WorkspaceNavigation() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const workspaceId = pathname.match(/^\/workspace\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i)?.[1];
+  const hotelPath = workspaceId ? `/workspace/${workspaceId}` : null;
   return (
     <>
       <button className="platform-menu-toggle" type="button" aria-expanded={open} aria-controls="platform-sidebar" onClick={() => setOpen(!open)}>
@@ -48,10 +50,17 @@ export function WorkspaceNavigation() {
         <Link href="/workspace" className="platform-sidebar-brand" onClick={() => setOpen(false)}><span>y</span> YOKUBO</Link>
         <p className="platform-sidebar-caption">YOUR OPERATIONS PLATFORM</p>
         <nav aria-label="Platform menu">
+          {hotelPath && <div className="platform-hotel-menu">
+            <p>THIS HOTEL</p>
+            <Link href={hotelPath} className={`platform-hotel-link${pathname === hotelPath ? " is-active" : ""}`} onClick={() => setOpen(false)}><span aria-hidden="true">▦</span> Overview</Link>
+            <Link href={`${hotelPath}#hotel-requests`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">≡</span> Requests</Link>
+            <Link href={`${hotelPath}#hotel-details`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">⌂</span> Hotel details</Link>
+            <Link href={`${hotelPath}/agents`} className={`platform-hotel-link${pathname === `${hotelPath}/agents` ? " is-active" : ""}`} onClick={() => setOpen(false)}><span aria-hidden="true">✦</span> AI agents</Link>
+          </div>}
           {sections.map((section) => <div className="platform-nav-section" key={section.label}>
             <h2>{section.label}</h2>
             {section.items.map((item) => item.href ? (
-              <Link className={`platform-nav-item${item.name === "Workspaces" && pathname.startsWith("/workspace") ? " is-active" : ""}`} href={item.href} key={item.name} onClick={() => setOpen(false)}>
+              <Link className={`platform-nav-item${item.name === "Workspaces" && pathname === "/workspace" ? " is-active" : ""}`} href={item.name === "AI agents" && hotelPath ? `${hotelPath}/agents` : item.href} key={item.name} onClick={() => setOpen(false)}>
                 <span className="platform-nav-symbol" aria-hidden="true">◈</span><span><strong>{item.name}</strong><small>{item.description}</small></span>
               </Link>
             ) : (

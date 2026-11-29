@@ -81,58 +81,52 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
             <a className="hotel-panel-link" href="#hotel-requests">Manage requests <span aria-hidden="true">→</span></a>
           </section>
         </div>
-        <section id="hotel-details" className="workspace-create-card">
-          <h2>Hotel details</h2>
+        <section id="hotel-details" className="hotel-detail-section" aria-labelledby="hotel-details-title">
+          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">⌂</span><div><p className="hotel-section-overline">YOUR PROPERTY</p><h2 id="hotel-details-title">Hotel details</h2><p>Keep the essentials for {workspace.name} up to date.</p></div><span className="hotel-section-badge">YOUR WORKSPACE</span></div>
           {profileError ? (
-            <p>Hotel details need database setup. Please ask your administrator to complete the hotel profile setup.</p>
+            <p className="hotel-section-message">Hotel details could not be loaded. Please try again later.</p>
           ) : (
             <>
-              <p>Location: {profile?.city || "Not added yet"}</p>
-              <p>Rooms: {profile?.room_count ?? "Not added yet"}</p>
+              <div className="hotel-detail-summary"><div><span>LOCATION</span><strong>{profile?.city || "Not added yet"}</strong></div><div><span>NUMBER OF ROOMS</span><strong>{profile?.room_count ?? "Not added yet"}</strong></div></div>
               {status.profile === "saved" && <p className="workspace-notice" role="status">Hotel details saved.</p>}
               {status.profile === "invalid" && <p className="workspace-error" role="alert">Check the location and room count, then try again.</p>}
               {status.profile === "error" && <p className="workspace-error" role="alert">Couldn’t save hotel details. Please try again.</p>}
-              {canEdit && <form action={saveHotelProfile} className="workspace-create-form">
+              {canEdit && <form action={saveHotelProfile} className="hotel-detail-form">
                 <input type="hidden" name="workspace_id" value={id} />
-                <label htmlFor="city">City or location</label>
-                <input id="city" name="city" maxLength={120} defaultValue={profile?.city ?? ""} placeholder="For example, Barcelona" />
-                <label htmlFor="room_count">Number of rooms</label>
-                <input id="room_count" name="room_count" type="number" min="0" max="100000" defaultValue={profile?.room_count ?? ""} placeholder="For example, 40" />
-                <button className="workspace-action" type="submit">Save hotel details</button>
+                <div className="hotel-detail-fields"><div><label htmlFor="city">City or location</label><input id="city" name="city" maxLength={120} defaultValue={profile?.city ?? ""} placeholder="e.g. Barcelona" /></div><div><label htmlFor="room_count">Number of rooms</label><input id="room_count" name="room_count" type="number" min="0" max="100000" defaultValue={profile?.room_count ?? ""} placeholder="e.g. 40" /></div></div>
+                <div className="hotel-form-footer"><p>These details are saved to this hotel workspace.</p><button className="hotel-form-save" type="submit">Save hotel details <span aria-hidden="true">→</span></button></div>
               </form>}
             </>
           )}
         </section>
-        <section id="hotel-requests" className="workspace-create-card">
-          <h2>Hotel requests</h2>
-          {requestsError ? <p>Requests need database setup or could not be loaded.</p> : <>
-            <p>Keep track of guest and team requests for this hotel.</p>
+        <section id="hotel-requests" className="hotel-detail-section hotel-requests-section" aria-labelledby="hotel-requests-title">
+          <div className="hotel-section-title"><span className="hotel-section-emblem is-amber" aria-hidden="true">≡</span><div><p className="hotel-section-overline">YOUR TEAM’S WORK</p><h2 id="hotel-requests-title">Hotel requests</h2><p>Track what needs attention at your hotel.</p></div>{!requestsError && <span className="hotel-section-badge">{openRequests.length} OPEN</span>}</div>
+          {requestsError ? <p className="hotel-section-message">Requests could not be loaded. Please try again later.</p> : <>
             {(status.request === "error" || status.request === "invalid") && <p className="workspace-error" role="alert">Couldn’t save the request. Check your entry and try again.</p>}
             {status.request === "added" && <p className="workspace-notice" role="status">Request added.</p>}
             {status.request === "updated" && <p className="workspace-notice" role="status">Request updated.</p>}
-            <form action={addRequest} className="workspace-create-form">
+            <form action={addRequest} className="hotel-request-add">
               <input type="hidden" name="workspace_id" value={id} />
-              <label htmlFor="request-title">New request</label>
-              <input id="request-title" name="title" maxLength={200} required placeholder="For example, extra towels for room 215" />
-              <button className="workspace-action" type="submit">Add request</button>
+              <label htmlFor="request-title">Add a request</label>
+              <div><input id="request-title" name="title" maxLength={200} required placeholder="e.g. Extra towels for room 215" /><button type="submit"><span aria-hidden="true">＋</span> Add request</button></div>
             </form>
-            <div className="workspace-list">
-              {requests?.length ? requests.map((item) => <div className="workspace-card" key={item.id}>
-                <div><h2>{item.title}</h2><p>{item.status === "completed" ? "Completed" : "Open"}</p></div>
-                <form action={updateRequestStatus} style={{ marginLeft: "auto" }}>
+            <div className="hotel-request-list-heading"><h3>All requests</h3><span>{requests?.length ?? 0} total</span></div>
+            <div className="hotel-request-list">
+              {requests?.length ? requests.map((item) => <div className="hotel-request-item" key={item.id}>
+                <span className={`hotel-request-icon${item.status === "completed" ? " is-done" : ""}`} aria-hidden="true">{item.status === "completed" ? "✓" : "!"}</span>
+                <div className="hotel-request-copy"><strong>{item.title}</strong><span className={item.status === "completed" ? "is-done" : ""}>{item.status === "completed" ? "Completed" : "Open"}</span></div>
+                <form action={updateRequestStatus}>
                   <input type="hidden" name="workspace_id" value={id} />
                   <input type="hidden" name="request_id" value={item.id} />
                   <input type="hidden" name="status" value={item.status === "open" ? "completed" : "open"} />
-                  <button className="workspace-action" type="submit">{item.status === "open" ? "Mark completed" : "Reopen"}</button>
+                  <button className="hotel-request-action" type="submit">{item.status === "open" ? "Mark completed" : "Reopen"}</button>
                 </form>
-              </div>) : <p>No requests yet. Add one above to get started.</p>}
+              </div>) : <div className="hotel-request-empty"><span aria-hidden="true">✓</span><strong>No requests yet</strong><p>Add a request above to keep your team on track.</p></div>}
             </div>
           </>}
         </section>
-        <section className="workspace-create-card">
-          <h2>Explore the hotel demo</h2>
-          <p>See an example dashboard with sample data.</p>
-          <Link className="workspace-action" href="/index.html">Open demo</Link>
+        <section className="hotel-demo-banner" aria-labelledby="hotel-demo-title">
+          <span className="hotel-demo-emblem" aria-hidden="true">✧</span><div><p className="hotel-section-overline">TAKE A LOOK AROUND</p><h2 id="hotel-demo-title">Explore the hotel demo</h2><p>See what’s possible with an example hotel and sample data.</p></div><Link href="/index.html">Open demo <span aria-hidden="true">↗</span></Link>
         </section>
       </section>
     </main>
