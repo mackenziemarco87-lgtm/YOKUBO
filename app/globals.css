@@ -330,6 +330,32 @@ body { background: #0b1220; color: #e6edf7; }
 .hotel-metric > strong.hotel-metric-unavailable { margin-top:5px; color:#b8c9d8; font-size:16px; letter-spacing:0; }
 .hotel-metric > p { margin:9px 0 0; color:#91a8bd; font-size:11px; line-height:1.45; }
 .hotel-dashboard-panels { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0 34px; }
+.hotel-dashboard-panels { grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); align-items:stretch; }
+.hotel-assistant { display:flex; flex-direction:column; min-width:0; min-height:370px; overflow:hidden; border:1px solid #2b4258; border-radius:15px; background:#112136; box-shadow:0 15px 38px #02091435; }
+.hotel-assistant-heading { display:flex; align-items:center; gap:11px; padding:19px 20px; border-bottom:1px solid #2a4055; }
+.hotel-assistant-heading h2 { margin:0; color:#eff7ff; font-size:16px; letter-spacing:-.4px; }
+.hotel-assistant-heading p { margin:5px 0 0; color:#8fa6b9; font-size:11px; }
+.hotel-assistant-conversation { display:flex; flex:1; flex-direction:column; gap:15px; max-height:430px; overflow-y:auto; padding:20px; }
+.hotel-chat-message { display:flex; align-items:flex-start; gap:10px; min-width:0; }
+.hotel-chat-message > div { flex:1; min-width:0; }
+.hotel-chat-avatar { display:grid; place-items:center; flex:none; width:30px; height:30px; border-radius:9px; color:#9be8ed; background:#1a4657; font-size:13px; font-weight:800; }
+.hotel-chat-message.user .hotel-chat-avatar { color:#d3e7ff; background:#314563; }
+.hotel-chat-meta { margin:2px 0 7px; color:#b9cedd; font-size:11px; font-weight:800; }
+.hotel-chat-message p { margin:0; padding:12px 13px; border-radius:3px 11px 11px 11px; color:#d7e5f0; background:#1b3046; font-size:12px; line-height:1.6; overflow-wrap:anywhere; white-space:pre-wrap; }
+.hotel-chat-message.user p { background:#193b49; }
+.hotel-chat-prompts { display:flex; flex-wrap:wrap; gap:7px; margin-left:40px; }
+.hotel-chat-prompts button { padding:7px 9px; border:1px solid #36546a; border-radius:20px; color:#a9d7df; background:#102236; font:inherit; font-size:10px; cursor:pointer; }
+.hotel-chat-prompts button:hover { border-color:#72cbd6; color:#e5fcff; }
+.hotel-chat-form { padding:0 20px; }
+.hotel-chat-label { display:block; margin-bottom:7px; color:#9eb4c7; font-size:11px; font-weight:700; }
+.hotel-chat-form > div { display:flex; align-items:center; gap:8px; padding:5px; border:1px solid #365168; border-radius:10px; background:#0b1a2a; }
+.hotel-chat-form input { flex:1; min-width:0; height:34px; padding:0 8px; border:0; outline:none; color:#edf7ff; background:transparent; font:inherit; font-size:12px; }
+.hotel-chat-form input::placeholder { color:#839bb0; opacity:1; }
+.hotel-chat-form button { display:grid; place-items:center; flex:none; width:35px; height:35px; border:0; border-radius:8px; color:#05252d; background:#6bd6e3; font-size:22px; cursor:pointer; }
+.hotel-chat-form button:focus-visible,.hotel-chat-prompts button:focus-visible,.hotel-chat-footnote a:focus-visible { outline:2px solid #a4eef4; outline-offset:3px; }
+.hotel-chat-form:focus-within > div { border-color:#79dce7; box-shadow:0 0 0 3px #50bfd32b; }
+.hotel-chat-footnote { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:10px 20px 18px; color:#8ca4b8; font-size:10px; line-height:1.5; }
+.hotel-chat-footnote a { color:#78dce9; font-weight:700; text-decoration:none; }
 .hotel-dashboard-panel { min-width:0; padding:22px; border:1px solid #2b4258; border-radius:15px; background:#112136; box-shadow:0 15px 38px #02091435; }
 .hotel-panel-heading { display:flex; align-items:center; gap:11px; }
 .hotel-panel-heading h2 { font-size:16px; }
@@ -353,6 +379,10 @@ body { background: #0b1220; color: #e6edf7; }
 .platform-hotel-link { display:flex; align-items:center; gap:10px; padding:9px 8px; border-radius:8px; color:#c0d6e4; font-size:12px; font-weight:700; text-decoration:none; }
 .platform-hotel-link > span { width:18px; color:#72d9e5; font-size:15px; text-align:center; }
 .platform-hotel-link:hover,.platform-hotel-link.is-active { color:#effcff; background:#275065; }
+.platform-hotel-upcoming { color:#9eb4c4; }
+.platform-hotel-upcoming > span { color:#7599a9; }
+.platform-hotel-upcoming small { margin-left:auto; color:#9eb3c1; font-size:9px; font-weight:600; }
+.platform-hotel-upcoming:hover { color:#9eb4c4; background:transparent; }
 .platform-hotel-link:focus-visible { outline:2px solid #8cecf5; outline-offset:2px; }
 .hotel-detail-section { scroll-margin-top:20px; margin-top:20px; padding:25px; border:1px solid #2b435a; border-radius:16px; background:linear-gradient(145deg,#14283d,#101f32); box-shadow:0 15px 38px #02091435; }
 .hotel-section-title { display:flex; align-items:center; gap:13px; min-width:0; }
@@ -417,6 +447,11 @@ body { background: #0b1220; color: #e6edf7; }
   .hotel-metric > strong { font-size:23px; }
   .hotel-metric > strong.hotel-metric-unavailable { font-size:13px; }
   .hotel-dashboard-panels { grid-template-columns:1fr; }
+  .hotel-assistant { min-height:340px; }
+  .hotel-assistant-heading { padding:16px; }
+  .hotel-assistant-conversation { padding:16px; }
+  .hotel-chat-form { padding:0 16px; }
+  .hotel-chat-footnote { padding:10px 16px 16px; }
   .hotel-dashboard-panel { padding:19px; }
   .hotel-detail-section { padding:19px; }
   .hotel-section-title { align-items:flex-start; flex-wrap:wrap; }

@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { saveHotelProfile } from "./actions";
 import { addRequest, updateRequestStatus } from "./request-actions";
+import { HotelAssistant } from "./hotel-assistant";
 
 export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string }> }) {
   const { id } = await params;
@@ -33,15 +34,13 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   if (workspaceError) throw new Error("Unable to load workspace");
   if (!workspace) notFound();
 
-  const [status, profileResult, requestsResult, agentsResult] = await Promise.all([
+  const [status, profileResult, requestsResult] = await Promise.all([
     searchParams,
     supabase.from("hotel_profiles").select("city, room_count").eq("workspace_id", id).maybeSingle(),
     supabase.from("hotel_requests").select("id, title, status, created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
-    supabase.from("hotel_agents").select("id, name, job").eq("workspace_id", id).order("created_at", { ascending: false }),
   ]);
   const { data: profile, error: profileError } = profileResult;
   const { data: requests, error: requestsError } = requestsResult;
-  const { data: agents, error: agentsError } = agentsResult;
   const canEdit = ["owner", "admin"].includes(membership.role);
   const openRequests = requests?.filter((item) => item.status === "open") ?? [];
   const completedRequests = requests?.filter((item) => item.status === "completed") ?? [];
@@ -65,17 +64,14 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
         <section id="hotel-overview" aria-labelledby="hotel-overview-title">
           <div className="hotel-dashboard-section-heading"><div><p className="hotel-dashboard-overline">OVERVIEW</p><h2 id="hotel-overview-title">Your hotel today</h2></div><span className="hotel-data-badge">YOUR WORKSPACE</span></div>
           <div className="hotel-metrics">
-            <article className="hotel-metric"><div className="hotel-metric-top"><span>ROOMS</span><span className="hotel-metric-icon" aria-hidden="true">⌂</span></div><strong>{profileError ? "Unavailable" : profile?.room_count ?? "Not added"}</strong><p>{profileError ? "Couldn’t load hotel details" : profile?.room_count == null ? "Add your room count below" : "Rooms in your hotel"}</p></article>
-            <article className="hotel-metric"><div className="hotel-metric-top"><span>OPEN REQUESTS</span><span className="hotel-metric-icon is-amber" aria-hidden="true">≡</span></div><strong>{requestsError ? "Unavailable" : openRequests.length}</strong><p>{requestsError ? "Couldn’t load requests" : `${completedRequests.length} completed`}</p></article>
             <article className="hotel-metric"><div className="hotel-metric-top"><span>OCCUPANCY</span><span className="hotel-metric-icon is-violet" aria-hidden="true">◔</span></div><strong className="hotel-metric-unavailable">Not connected</strong><p>Connect hotel data in a future update</p></article>
-            <article className="hotel-metric"><div className="hotel-metric-top"><span>ARRIVALS</span><span className="hotel-metric-icon is-blue" aria-hidden="true">↘</span></div><strong className="hotel-metric-unavailable">Not connected</strong><p>Connect hotel data in a future update</p></article>
+            <article className="hotel-metric"><div className="hotel-metric-top"><span>ARRIVALS TODAY</span><span className="hotel-metric-icon is-blue" aria-hidden="true">↘</span></div><strong className="hotel-metric-unavailable">Not connected</strong><p>Connect hotel data in a future update</p></article>
+            <article className="hotel-metric"><div className="hotel-metric-top"><span>OPEN REQUESTS</span><span className="hotel-metric-icon is-amber" aria-hidden="true">≡</span></div><strong>{requestsError ? "Unavailable" : openRequests.length}</strong><p>{requestsError ? "Couldn’t load requests" : `${completedRequests.length} completed`}</p></article>
+            <article className="hotel-metric"><div className="hotel-metric-top"><span>GUEST SATISFACTION</span><span className="hotel-metric-icon" aria-hidden="true">☆</span></div><strong className="hotel-metric-unavailable">Not connected</strong><p>Guest feedback isn’t connected yet</p></article>
           </div>
         </section>
         <div className="hotel-dashboard-panels">
-          <section className="hotel-dashboard-panel" aria-labelledby="hotel-agents-title"><div className="hotel-panel-heading"><span className="hotel-panel-icon" aria-hidden="true">✦</span><div><h2 id="hotel-agents-title">Your AI agents</h2><p>Assistants for this hotel</p></div><span className="hotel-panel-tag">DEMO CHAT</span></div>
-            {agentsError ? <p className="hotel-panel-message">Agents couldn’t be loaded right now.</p> : agents?.length ? <div className="hotel-agent-summary"><span className="hotel-agent-avatar" aria-hidden="true">{agents[0].name.trim().charAt(0).toUpperCase() || "✦"}</span><div><strong>{agents[0].name}</strong><p>{agents[0].job}</p></div></div> : <p className="hotel-panel-message">You haven’t created an agent for this hotel yet.</p>}
-            <p className="hotel-panel-caption">Agent configurations are saved here. The free chat uses sample replies.</p><Link className="hotel-panel-link" href={`/workspace/${id}/agents`}>{agents?.length ? "View your agents" : "Create an agent"} <span aria-hidden="true">→</span></Link>
-          </section>
+          <HotelAssistant workspaceId={id} roomCount={profile?.room_count ?? null} roomsAvailable={!profileError} requestTitles={openRequests.map(item => item.title)} requestsAvailable={!requestsError} />
           <section className="hotel-dashboard-panel" aria-labelledby="hotel-attention-title"><div className="hotel-panel-heading"><span className="hotel-panel-icon is-amber" aria-hidden="true">!</span><div><h2 id="hotel-attention-title">Needs your attention</h2><p>Open requests for this hotel</p></div></div>
             {requestsError ? <p className="hotel-panel-message">Requests couldn’t be loaded right now.</p> : openRequests.length ? <ul className="hotel-attention-list">{openRequests.slice(0, 3).map(item => <li key={item.id}><span aria-hidden="true">◉</span><strong>{item.title}</strong><span>Open</span></li>)}</ul> : <p className="hotel-panel-message">No open requests. You’re all caught up.</p>}
             <a className="hotel-panel-link" href="#hotel-requests">Manage requests <span aria-hidden="true">→</span></a>
