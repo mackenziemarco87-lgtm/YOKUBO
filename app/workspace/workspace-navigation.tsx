@@ -1,0 +1,69 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { usePathname } from "next/navigation";
+
+const sections: Array<{ label: string; items: Array<{ name: string; description: string; href?: string }> }> = [
+  { label: "YOUR HOTEL", items: [
+    { name: "Workspaces", description: "Your hotels and teams", href: "/workspace" },
+    { name: "Hotel demo", description: "Explore sample operations", href: "/index.html" },
+  ] },
+  { label: "BUILD", items: [
+    { name: "AI agents", description: "Create and configure agents" },
+    { name: "Test agents", description: "Try conversations" },
+    { name: "Deploy", description: "Connect your channels" },
+    { name: "Branding", description: "Your brand and identity" },
+  ] },
+  { label: "OPERATE", items: [
+    { name: "Conversations", description: "Chat history" },
+    { name: "Tasks", description: "Scheduled actions" },
+    { name: "Performance", description: "Reports and insights" },
+    { name: "Integrations", description: "Connect your tools" },
+  ] },
+  { label: "ACCOUNT", items: [
+    { name: "Plans & billing", description: "View your test plan", href: "/plans" },
+    { name: "Usage", description: "Credits and activity" },
+    { name: "Team", description: "Manage collaborators" },
+    { name: "Affiliates", description: "Partner referrals" },
+    { name: "AI connections", description: "Connect AI providers" },
+    { name: "Settings", description: "Account preferences" },
+  ] },
+  { label: "HELP", items: [
+    { name: "Tutorials", description: "Guides and videos" },
+    { name: "Feedback", description: "Share your ideas" },
+    { name: "Support", description: "Get help" },
+  ] },
+];
+
+export function WorkspaceNavigation() {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  return (
+    <>
+      <button className="platform-menu-toggle" type="button" aria-expanded={open} aria-controls="platform-sidebar" onClick={() => setOpen(!open)}>
+        {open ? "Close menu" : "☰  Menu"}
+      </button>
+      <aside id="platform-sidebar" className={`platform-sidebar${open ? " is-open" : ""}`} aria-label="YOKUBO navigation">
+        <Link href="/workspace" className="platform-sidebar-brand" onClick={() => setOpen(false)}><span>y</span> YOKUBO</Link>
+        <p className="platform-sidebar-caption">YOUR OPERATIONS PLATFORM</p>
+        <nav aria-label="Platform menu">
+          {sections.map((section) => <div className="platform-nav-section" key={section.label}>
+            <h2>{section.label}</h2>
+            {section.items.map((item) => item.href ? (
+              <Link className={`platform-nav-item${item.href === "/workspace" && pathname.startsWith("/workspace") ? " is-active" : ""}`} href={item.href} key={item.name} onClick={() => setOpen(false)}>
+                <span className="platform-nav-symbol" aria-hidden="true">◈</span><span><strong>{item.name}</strong><small>{item.description}</small></span>
+              </Link>
+            ) : (
+              <div className="platform-nav-item platform-nav-upcoming" key={item.name}>
+                <span className="platform-nav-symbol" aria-hidden="true">◇</span><span><strong>{item.name}</strong><small>{item.description}</small></span><span className="platform-soon">Soon</span>
+              </div>
+            ))}
+          </div>)}
+        </nav>
+        <div className="platform-credits"><strong>AI credits</strong><p>Usage tracking is coming soon.</p><Link href="/plans">View plans →</Link></div>
+      </aside>
+    </>
+  );
+}
+

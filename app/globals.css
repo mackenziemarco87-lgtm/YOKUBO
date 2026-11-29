@@ -203,3 +203,34 @@ body { background: #0b1220; color: #e6edf7; }
 .hotel-overview-stat { display:flex; flex-direction:column; gap:10px; background:#0c1828; border:1px solid #2a3c54; border-radius:10px; padding:18px; }
 .hotel-overview-stat span { color:#a5b6ca; font-size:11px; letter-spacing:1px; font-weight:700; }
 .hotel-overview-stat strong { color:#eaf2fc; font-size:21px; overflow-wrap:anywhere; }
+
+/* Workspace navigation */
+.platform-shell { min-height:100vh; }
+.platform-main { margin-left:270px; min-width:0; }
+.platform-sidebar { position:fixed; z-index:20; inset:0 auto 0 0; width:270px; overflow-y:auto; padding:24px 16px; background:#0c1728; border-right:1px solid #263c53; scrollbar-color:#34536c transparent; }
+.platform-sidebar-brand { display:flex; align-items:center; gap:10px; padding:0 7px; color:#edf6ff; font-weight:800; font-size:19px; letter-spacing:-.5px; text-decoration:none; }
+.platform-sidebar-brand span { display:grid; place-items:center; width:36px; height:36px; border-radius:11px; background:linear-gradient(145deg,#17324b,#12657c); color:white; font-size:22px; }
+.platform-sidebar-caption { margin:13px 8px 28px; color:#8299af; font-size:10px; font-weight:700; letter-spacing:1.3px; }
+.platform-nav-section { margin:0 0 23px; }
+.platform-nav-section h2 { margin:0 9px 9px; color:#8299af; font-size:10px; letter-spacing:1.3px; }
+.platform-nav-item { display:flex; align-items:center; gap:11px; padding:10px 9px; border:1px solid transparent; border-radius:9px; color:#b9cada; text-decoration:none; }
+.platform-nav-item strong,.platform-nav-item small { display:block; }
+.platform-nav-item strong { font-size:13px; font-weight:700; }
+.platform-nav-item small { margin-top:3px; color:#8fa3b9; font-size:11px; line-height:1.3; }
+.platform-nav-item[href]:hover,.platform-nav-item.is-active { color:#dffaff; background:#143347; border-color:#24546a; }
+.platform-nav-item[href]:focus-visible,.platform-menu-toggle:focus-visible,.platform-credits a:focus-visible { outline:2px solid #68d4e8; outline-offset:2px; }
+.platform-nav-symbol { width:20px; color:#56c9dd; font-size:17px; text-align:center; }
+.platform-nav-upcoming { color:#a2b1c2; }
+.platform-soon { margin-left:auto; padding:3px 5px; border-radius:5px; color:#9db0c1; background:#1d2b3e; font-size:9px; }
+.platform-credits { margin:20px 2px 0; padding:16px; border:1px solid #294259; border-radius:12px; background:#101f32; }
+.platform-credits strong { color:#e4f0fb; font-size:13px; }
+.platform-credits p { color:#9aadc2; font-size:12px; line-height:1.5; }
+.platform-credits a { color:#6ad5e9; font-size:12px; text-decoration:none; }
+.platform-menu-toggle { display:none; }
+@media (max-width:800px) {
+  .platform-main { margin-left:0; }
+  .platform-menu-toggle { display:block; position:relative; z-index:22; width:100%; padding:13px 20px; border:0; border-bottom:1px solid #294259; background:#0c1728; color:#e6f5ff; text-align:left; font:inherit; font-weight:700; cursor:pointer; }
+  .platform-sidebar { display:none; top:47px; width:min(310px, 90vw); box-shadow:14px 0 38px #0008; }
+  .platform-sidebar.is-open { display:block; }
+}
+
