@@ -43,13 +43,19 @@ export default async function HotelAgents({ params, searchParams }: { params: Pr
         <section className="agent-list-section" aria-labelledby="saved-agents-title"><div className="agent-section-heading"><div><h2 id="saved-agents-title">Your agents</h2><p>Manage and try your hotel assistants.</p></div><span className="agent-count">{agents?.length ?? 0} saved</span></div><div className="agent-card-grid">
           {agents?.length ? agents.map(agent => <article className="agent-saved-card" key={agent.id}><div className="agent-card-top"><span className="agent-avatar" aria-hidden="true">{agent.name.trim().charAt(0).toUpperCase() || "✦"}</span><span className="agent-status"><span aria-hidden="true">●</span> Demo</span></div><h3>{agent.name}</h3><p>{agent.job}</p><div className="agent-card-divider"/><AgentTest agentId={agent.id} agentName={agent.name} /></article>) : <div className="agent-empty"><strong>Your first agent starts here</strong><p>Give your assistant a name and a job below.</p></div>}
         </div></section>
-        {editable ? <section id="create-agent" className="agent-create-section"><div className="agent-section-heading"><div><p className="agent-overline">GET STARTED</p><h2>Create an agent</h2><p>Give your assistant a name, role and instructions.</p></div></div>
-          <form action={createAgent} className="workspace-create-form">
+        {editable ? <section id="create-agent" className="agent-create-section" aria-labelledby="create-agent-title">
+          <div className="agent-form-intro">
+            <span className="agent-form-emblem" aria-hidden="true">✦</span>
+            <div><p className="agent-overline">YOUR NEXT ASSISTANT</p><h2 id="create-agent-title">Create an agent</h2><p>Start with the basics. Give your assistant a name and a purpose.</p></div>
+          </div>
+          <form action={createAgent} className="agent-builder-form">
             <input type="hidden" name="workspace_id" value={id} />
-            <label htmlFor="agent-name">Agent name</label><input id="agent-name" name="name" maxLength={80} required placeholder="For example, Guest Assistant" />
-            <label htmlFor="agent-job">What will it do?</label><input id="agent-job" name="job" maxLength={120} required placeholder="For example, answer guest questions" />
-            <label htmlFor="agent-instructions">Instructions</label><textarea id="agent-instructions" name="instructions" maxLength={4000} required rows={5} placeholder="For example, be friendly and direct guests to staff when unsure." />
-            <button className="workspace-action" type="submit">Save agent</button>
+            <div className="agent-builder-row">
+              <div className="agent-field"><label htmlFor="agent-name"><span aria-hidden="true">01</span> Agent name</label><p id="agent-name-help">What should your team call it?</p><input id="agent-name" name="name" maxLength={80} required placeholder="e.g. Guest Assistant" aria-describedby="agent-name-help" /></div>
+              <div className="agent-field"><label htmlFor="agent-job"><span aria-hidden="true">02</span> Its role</label><p id="agent-job-help">What will this agent help with?</p><input id="agent-job" name="job" maxLength={120} required placeholder="e.g. Answer guest questions" aria-describedby="agent-job-help" /></div>
+            </div>
+            <div className="agent-field agent-instructions-field"><label htmlFor="agent-instructions"><span aria-hidden="true">03</span> Instructions</label><p id="agent-instructions-help">Describe how it should speak and when it should direct someone to staff.</p><textarea id="agent-instructions" name="instructions" maxLength={4000} required rows={5} placeholder="e.g. Be friendly, keep answers clear and refer urgent requests to the front desk." aria-describedby="agent-instructions-help" /><span className="agent-field-limit">Up to 4,000 characters</span></div>
+            <div className="agent-form-footer"><button className="agent-save-button" type="submit"><span aria-hidden="true">✦</span> Save agent <span aria-hidden="true">→</span></button><p>Saved to {workspace.name}. The free demo uses sample replies.</p></div>
           </form></section> : <p>Only workspace owners and admins can create agents.</p>}
       </>}
     </section>

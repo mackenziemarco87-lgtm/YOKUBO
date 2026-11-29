@@ -274,6 +274,30 @@ body { background: #0b1220; color: #e6edf7; }
 .agent-create-section { scroll-margin-top:24px; margin-top:38px; padding:24px; border:1px solid #283e55; border-radius:15px; background:#101d2e; }
 .agent-create-section .workspace-create-form { margin-top:19px; }
 .agent-create-section .workspace-action { align-self:flex-start; padding:0 22px; }
+.agent-create-section { padding:0; overflow:hidden; background:linear-gradient(145deg,#14283d,#0e1d2f); border-color:#2e4962; }
+.agent-form-intro { display:flex; align-items:flex-start; gap:16px; padding:25px 26px 23px; border-bottom:1px solid #294159; background:linear-gradient(110deg,#17334a,#13263b); }
+.agent-form-emblem { display:grid; place-items:center; flex:none; width:46px; height:46px; border:1px solid #367386; border-radius:14px; color:#96eff6; background:linear-gradient(145deg,#20546b,#163649); font-size:22px; box-shadow:0 8px 25px #020d1a55; }
+.agent-form-intro .agent-overline { margin:1px 0 7px; font-size:9px; }
+.agent-studio .agent-form-intro h2 { margin:0; color:#eff7ff; font-size:21px; letter-spacing:-.5px; }
+.agent-form-intro > div > p:not(.agent-overline) { margin:7px 0 0; color:#a4bbcd; font-size:12px; line-height:1.55; }
+.agent-builder-form { padding:25px 26px 26px; }
+.agent-builder-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.agent-field { min-width:0; }
+.agent-field label { display:flex; align-items:center; gap:8px; color:#e4f1fa; font-size:13px; font-weight:700; }
+.agent-field label > span { display:grid; place-items:center; width:23px; height:23px; border:1px solid #31566c; border-radius:7px; color:#83dce7; background:#17374a; font-size:9px; letter-spacing:.3px; }
+.agent-field > p { margin:7px 0 10px 31px; color:#8fa8bd; font-size:11px; line-height:1.5; }
+.agent-field input,.agent-field textarea { display:block; width:100%; border:1px solid #344e66; border-radius:10px; color:#edf7ff; background:#0a1829; font:inherit; font-size:13px; outline:none; transition:border-color .15s,box-shadow .15s; }
+.agent-field input { min-height:48px; padding:0 14px; }
+.agent-field textarea { min-height:130px; padding:13px 14px; line-height:1.6; resize:vertical; }
+.agent-field input::placeholder,.agent-field textarea::placeholder { color:#748da6; opacity:1; }
+.agent-field input:focus,.agent-field textarea:focus { border-color:#69d7e5; box-shadow:0 0 0 3px #50bfd32b; }
+.agent-instructions-field { margin-top:22px; }
+.agent-field-limit { display:block; margin-top:7px; color:#829ab0; font-size:10px; text-align:right; }
+.agent-form-footer { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-top:20px; padding-top:20px; border-top:1px solid #294159; }
+.agent-save-button { display:inline-flex; align-items:center; justify-content:center; gap:11px; min-height:46px; padding:0 18px; border:0; border-radius:10px; color:#06212a; background:linear-gradient(100deg,#68d7e5,#84e3ea); font:inherit; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 8px 24px #43c8d82a; }
+.agent-save-button:hover { background:#a4eef4; }
+.agent-save-button:focus-visible { outline:2px solid #a4eef4; outline-offset:3px; }
+.agent-form-footer p { max-width:260px; margin:0; color:#91a9bc; font-size:11px; line-height:1.5; text-align:right; }
 @media (max-width:600px) {
   .agent-studio { width:calc(100% - 36px); margin:30px auto 60px; }
   .agent-breadcrumb { margin-bottom:26px; }
@@ -283,7 +307,14 @@ body { background: #0b1220; color: #e6edf7; }
   .agent-summary { grid-template-columns:repeat(2,minmax(0,1fr)); margin:24px 0 32px; }
   .agent-summary > div { padding:13px; }
   .agent-summary > div:last-child { grid-column:1 / -1; }
-  .agent-create-section { padding:19px; }
+  .agent-create-section { padding:0; }
+  .agent-form-intro { padding:21px 19px; gap:12px; }
+  .agent-form-emblem { width:40px; height:40px; border-radius:12px; }
+  .agent-builder-form { padding:21px 19px; }
+  .agent-builder-row { grid-template-columns:1fr; gap:18px; }
+  .agent-instructions-field { margin-top:19px; }
+  .agent-form-footer { align-items:stretch; flex-direction:column; gap:12px; }
+  .agent-form-footer p { max-width:none; text-align:left; }
 }
 @media (max-width:800px) {
   .platform-main { margin-left:0; }
