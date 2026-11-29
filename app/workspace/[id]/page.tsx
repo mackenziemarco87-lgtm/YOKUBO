@@ -8,8 +8,9 @@ import { addRequest, updateRequestStatus } from "./request-actions";
 import { HotelAssistant } from "./hotel-assistant";
 import { saveDailyFigures } from "./daily-actions";
 import { saveRoomStatus } from "./housekeeping-actions";
+import { addMovement, updateMovement } from "./front-desk-actions";
 
-export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string }> }) {
+export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
 
@@ -36,17 +37,19 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   if (workspaceError) throw new Error("Unable to load workspace");
   if (!workspace) notFound();
 
-  const [status, profileResult, requestsResult, figuresResult, housekeepingResult] = await Promise.all([
+  const [status, profileResult, requestsResult, figuresResult, housekeepingResult, frontDeskResult] = await Promise.all([
     searchParams,
     supabase.from("hotel_profiles").select("city, room_count").eq("workspace_id", id).maybeSingle(),
     supabase.from("hotel_requests").select("id, title, room, status, created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
     supabase.from("hotel_daily_figures").select("figure_date,occupied_rooms,total_rooms,arrivals,departures").eq("workspace_id", id).order("figure_date", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("housekeeping_rooms").select("room,status,updated_at").eq("workspace_id", id).order("room"),
+    supabase.from("front_desk_movements").select("id,room,movement_date,movement_type,status").eq("workspace_id", id).order("movement_date", { ascending: false }).order("created_at", { ascending: false }),
   ]);
   const { data: profile, error: profileError } = profileResult;
   const { data: requests, error: requestsError } = requestsResult;
   const { data: figures, error: figuresError } = figuresResult;
   const { data: rooms, error: housekeepingError } = housekeepingResult;
+  const { data: movements, error: frontDeskError } = frontDeskResult;
   const canEdit = ["owner", "admin"].includes(membership.role);
   const openRequests = requests?.filter((item) => item.status !== "completed") ?? [];
   const completedRequests = requests?.filter((item) => item.status === "completed") ?? [];
@@ -65,7 +68,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           <p>Your hotel, at a glance. {profileError ? "Location unavailable." : profile?.city ? `Based in ${profile.city}.` : "Add a location to complete your hotel details."}</p>
         </div><a className="hotel-dashboard-primary" href="#hotel-requests"><span aria-hidden="true">＋</span> Add request</a></div>
         <nav className="hotel-dashboard-nav" aria-label="Workspace tools">
-          <a href="#hotel-overview">Overview</a><a href="#daily-figures">Daily figures</a><a href="#hotel-requests">Requests</a><a href="#housekeeping">Housekeeping</a><a href="#hotel-details">Hotel details</a><Link href={`/workspace/${id}/agents`}>AI agents</Link><Link href="/index.html">View demo</Link>
+          <a href="#hotel-overview">Overview</a><a href="#daily-figures">Daily figures</a><a href="#hotel-requests">Requests</a><a href="#housekeeping">Housekeeping</a><a href="#front-desk">Front desk</a><a href="#hotel-details">Hotel details</a><Link href={`/workspace/${id}/agents`}>AI agents</Link><Link href="/index.html">View demo</Link>
         </nav>
         <section id="hotel-overview" aria-labelledby="hotel-overview-title">
           <div className="hotel-dashboard-section-heading"><div><p className="hotel-dashboard-overline">OVERVIEW</p><h2 id="hotel-overview-title">Your hotel at a glance</h2></div><span className="hotel-data-badge">YOUR WORKSPACE</span></div>
@@ -165,6 +168,27 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
               <div className="hotel-request-copy"><strong>Room {room.room}</strong><span className={room.status === "clean" ? "is-done" : ""}>{room.status === "clean" ? "Clean" : room.status === "in_progress" ? "In progress" : "Needs cleaning"}</span></div>
               <form action={saveRoomStatus}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="room" value={room.room} /><label className="hotel-request-status-label">Status<select name="status" defaultValue={room.status} aria-label={`Cleaning status for room ${room.room}`}><option value="needs_cleaning">Needs cleaning</option><option value="in_progress">In progress</option><option value="clean">Clean</option></select></label><button className="hotel-request-action" type="submit">Update</button></form>
             </div>) : <div className="hotel-request-empty"><strong>No rooms tracked yet</strong><p>Add a room above to get started.</p></div>}
+          </>}
+        </section>
+        <section id="front-desk" className="hotel-detail-section" aria-labelledby="front-desk-title">
+          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">↗</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="front-desk-title">Front desk</h2><p>Manually record arrivals and departures by room and date.</p></div></div>
+          {frontDeskError ? <p className="hotel-section-message">Front desk records could not be loaded. Please try again later.</p> : <>
+            {(status.frontdesk === "added" || status.frontdesk === "updated") && <p className="workspace-notice" role="status">Front desk record saved.</p>}
+            {(status.frontdesk === "invalid" || status.frontdesk === "error") && <p className="workspace-error" role="alert">Couldn’t save the record. Check the room and date, then try again.</p>}
+            <form action={addMovement} className="housekeeping-add frontdesk-add">
+              <input type="hidden" name="workspace_id" value={id} />
+              <label>Room number<input name="room" maxLength={40} required placeholder="e.g. 205" /></label>
+              <label>Date<input type="date" name="movement_date" min="2000-01-01" max="2100-12-31" required /></label>
+              <label>Type<select name="movement_type" defaultValue="arrival"><option value="arrival">Arrival / check-in</option><option value="departure">Departure / check-out</option></select></label>
+              <button type="submit">Add record</button>
+            </form>
+            <p className="housekeeping-hint">These records are entered manually and do not change your daily figures or room cleaning status.</p>
+            <div className="hotel-request-list-heading"><h3>Arrivals and departures</h3><span>{movements?.length ?? 0} records</span></div>
+            {movements?.length ? movements.map(item => <div className="hotel-request-item" key={item.id}>
+              <span className={`hotel-request-icon${item.status === "completed" ? " is-done" : ""}`} aria-hidden="true">{item.status === "completed" ? "✓" : "↗"}</span>
+              <div className="hotel-request-copy"><strong>Room {item.room} · {item.movement_type === "arrival" ? "Arrival" : "Departure"}</strong><span className={item.status === "completed" ? "is-done" : ""}>{item.movement_date} · {item.status === "completed" ? "Completed" : "Expected"}</span></div>
+              <form action={updateMovement}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="movement_id" value={item.id} /><input type="hidden" name="status" value={item.status === "expected" ? "completed" : "expected"} /><button className="hotel-request-action" type="submit">{item.status === "expected" ? "Mark completed" : "Reopen"}</button></form>
+            </div>) : <div className="hotel-request-empty"><strong>No arrivals or departures yet</strong><p>Add a room and date above to get started.</p></div>}
           </>}
         </section>
         <section className="hotel-demo-banner" aria-labelledby="hotel-demo-title">
