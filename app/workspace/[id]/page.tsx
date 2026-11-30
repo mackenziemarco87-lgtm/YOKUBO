@@ -14,8 +14,11 @@ import { addMaintenance, updateMaintenance } from "./maintenance-actions";
 import { inviteTeammate, revokeInvitation, removeTeammate } from "../team-actions";
 import { invitationRoles, teamRoleLabel } from "../team-roles";
 import { addFeedback, updateFeedback } from "./feedback-actions";
+import { saveReviewLink, removeReviewLink } from "./review-actions";
+import { googleReviewUrl } from "./review-link";
+import QRCode from "qrcode";
 
-export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string; maintenance?: string; team?: string; feedback?: string }> }) {
+export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string; maintenance?: string; team?: string; feedback?: string; review?: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
 
@@ -43,7 +46,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   if (workspaceError) throw new Error("Unable to load workspace");
   if (!workspace) notFound();
 
-  const [status, profileResult, requestsResult, figuresResult, housekeepingResult, frontDeskResult, maintenanceResult, feedbackResult] = await Promise.all([
+  const [status, profileResult, requestsResult, figuresResult, housekeepingResult, frontDeskResult, maintenanceResult, feedbackResult, reviewResult] = await Promise.all([
     searchParams,
     supabase.from("hotel_profiles").select("city, room_count").eq("workspace_id", id).maybeSingle(),
     supabase.from("hotel_requests").select("id, title, room, status, created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
@@ -52,6 +55,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
     supabase.from("front_desk_movements").select("id,room,movement_date,movement_type,status").eq("workspace_id", id).order("movement_date", { ascending: false }).order("created_at", { ascending: false }),
     supabase.from("hotel_maintenance").select("id,title,room,status,created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
     supabase.from("guest_feedback").select("id,feedback,room,status,created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
+    supabase.from("hotel_review_settings").select("review_url").eq("workspace_id", id).maybeSingle(),
   ]);
   const { data: profile, error: profileError } = profileResult;
   const { data: requests, error: requestsError } = requestsResult;
@@ -60,6 +64,13 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   const { data: movements, error: frontDeskError } = frontDeskResult;
   const { data: issues, error: maintenanceError } = maintenanceResult;
   const { data: feedbackItems, error: feedbackError } = feedbackResult;
+  const { data: reviewSettings, error: reviewError } = reviewResult;
+  const reviewUrl = reviewSettings?.review_url ? googleReviewUrl(reviewSettings.review_url) : null;
+  let reviewQr: string | null = null;
+  if (reviewUrl) {
+    try { reviewQr = await QRCode.toDataURL(reviewUrl, { errorCorrectionLevel: "M", margin: 4, width: 360 }); }
+    catch { reviewQr = null; }
+  }
   const canEdit = ["owner", "admin", "executive_housekeeper", "reception"].includes(membership.role);
   const [teamResult, inviteResult] = canEdit ? await Promise.all([
     supabase.rpc("list_workspace_team", { target_workspace: id }),
@@ -168,6 +179,22 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
         </section>
         <section id="guest-experience" className="hotel-detail-section" aria-labelledby="guest-experience-title">
           <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">☆</span><div><p className="hotel-section-overline">YOUR GUESTS</p><h2 id="guest-experience-title">Guest experience</h2><p>Record guest feedback and follow up with your team.</p></div>{!feedbackError && <span className="hotel-section-badge">{feedbackItems?.filter(item => item.status !== "resolved").length ?? 0} ACTIVE</span>}</div>
+          <div className="google-review-panel" aria-labelledby="google-review-title">
+            <div className="google-review-copy"><p className="hotel-section-overline">GOOGLE REVIEWS</p><h3 id="google-review-title">Share your review link</h3><p>Guests can scan your QR code or open your link to write their own review on Google.</p>
+              {reviewError ? <p className="workspace-error">Google review link could not be loaded. Please try again later.</p> : <>
+                {status.review === "saved" && <p className="workspace-notice" role="status">Google review link saved.</p>}
+                {status.review === "removed" && <p className="workspace-notice" role="status">Google review link removed.</p>}
+                {status.review === "invalid" && <p className="workspace-error" role="alert">Enter a Google review link beginning with https://. Copy it from your Google Business Profile.</p>}
+                {status.review === "error" && <p className="workspace-error" role="alert">Couldn’t update the link. Please try again.</p>}
+                {reviewSettings?.review_url && !reviewUrl && <p className="workspace-error">The saved link isn’t a supported Google review link. A manager can replace it.</p>}
+                {canEdit && <form action={saveReviewLink} className="google-review-form"><input type="hidden" name="workspace_id" value={id} /><label htmlFor="google-review-url">Google review link</label><input id="google-review-url" name="review_url" type="url" required maxLength={2048} defaultValue={reviewUrl ?? ""} placeholder="https://g.page/..." /><button className="hotel-form-save" type="submit">Save review link</button></form>}
+                {!reviewUrl && !canEdit && <p className="housekeeping-hint">Ask a manager to add the hotel’s Google review link.</p>}
+                <a className="google-review-help" href="https://support.google.com/business/answer/16816815" target="_blank" rel="noopener noreferrer">How to find your Google review link ↗</a>
+                {reviewUrl && <div className="google-review-links"><a href={reviewUrl} target="_blank" rel="noopener noreferrer">Open Google review page ↗</a>{canEdit && <form action={removeReviewLink}><input type="hidden" name="workspace_id" value={id} /><button type="submit">Remove link</button></form>}</div>}
+              </>}
+            </div>
+            {reviewUrl && <div className="google-review-qr">{reviewQr ? <><img src={reviewQr} alt="QR code for the hotel’s Google review page" width={180} height={180} /><a href={reviewQr} download="google-review-qr.png">Download QR code</a></> : <p>QR code could not be generated. The review link is still available.</p>}</div>}
+          </div>
           {feedbackError ? <p className="hotel-section-message">Guest feedback could not be loaded. Please try again later.</p> : <>
             {(status.feedback === "added" || status.feedback === "updated") && <p className="workspace-notice" role="status">Guest feedback saved.</p>}
             {(status.feedback === "invalid" || status.feedback === "error") && <p className="workspace-error" role="alert">Couldn’t save the feedback. Check the details and try again.</p>}
