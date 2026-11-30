@@ -448,6 +448,12 @@ body { background: #0b1220; color: #e6edf7; }
 .frontdesk-room-status.is-in_progress { color:#89d9ea; }
 .frontdesk-room-occupancy { color:#bdd5e2; font-size:11px; font-weight:700; }
 .frontdesk-room-grid form { display:flex; flex-wrap:wrap; gap:6px; align-items:end; }
+.frontdesk-maintenance-alert { padding:9px; border:1px solid #896544; border-radius:8px; background:#3d3028; color:#ffdda5; font-size:11px; overflow-wrap:anywhere; }
+.frontdesk-maintenance-alert strong { color:#ffdda5; font-size:11px; }
+.frontdesk-room-grid .frontdesk-maintenance-alert ul { display:block; list-style:disc; margin:6px 0 6px 15px; padding:0; }
+.frontdesk-room-grid .frontdesk-maintenance-alert li { display:list-item; padding:0; border:0; border-radius:0; background:none; margin:3px 0; }
+.frontdesk-maintenance-alert a { color:#ffdda5; font-weight:700; }
+.frontdesk-maintenance-clear, .frontdesk-maintenance-unknown { color:#a9c2d0; font-size:11px; }
 @media(max-width:700px) { .frontdesk-room-heading { flex-direction:column; } }
 .hotel-request-copy span.frontdesk-cleaning-status { color:#a8c5d5; font-weight:600; }
 .housekeeping-add { display:flex; align-items:end; gap:10px; margin-top:24px; }
