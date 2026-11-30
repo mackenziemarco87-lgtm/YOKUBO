@@ -21,7 +21,7 @@ import { TaskBoard } from "./task-board";
 import { TeamMessages } from "./team-messages";
 import { saveTeammateName } from "./message-actions";
 
-export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string; maintenance?: string; team?: string; feedback?: string; review?: string; message?: string }> }) {
+export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string; maintenance?: string; team?: string; feedback?: string; review?: string; message?: string; assignment?: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
 
@@ -49,7 +49,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   if (workspaceError) throw new Error("Unable to load workspace");
   if (!workspace) notFound();
 
-  const [status, profileResult, requestsResult, figuresResult, housekeepingResult, frontDeskResult, maintenanceResult, feedbackResult, reviewResult] = await Promise.all([
+  const [status, profileResult, requestsResult, figuresResult, housekeepingResult, frontDeskResult, maintenanceResult, feedbackResult, reviewResult, assignmentResult] = await Promise.all([
     searchParams,
     supabase.from("hotel_profiles").select("city, room_count").eq("workspace_id", id).maybeSingle(),
     supabase.from("hotel_requests").select("id, title, room, status, created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
@@ -59,6 +59,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
     supabase.from("hotel_maintenance").select("id,title,room,status,created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
     supabase.from("guest_feedback").select("id,feedback,room,status,created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
     supabase.from("hotel_review_settings").select("review_url").eq("workspace_id", id).maybeSingle(),
+    supabase.from("task_assignments").select("task_type,task_key,assigned_to").eq("workspace_id", id),
   ]);
   const { data: profile, error: profileError } = profileResult;
   const { data: requests, error: requestsError } = requestsResult;
@@ -116,7 +117,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
             <a className="hotel-panel-link" href="#hotel-requests">Manage requests <span aria-hidden="true">→</span></a>
           </section>
         </div>
-        <TaskBoard id={id} requests={requests ?? []} rooms={rooms ?? []} issues={issues ?? []} requestError={!!requestsError} roomError={!!housekeepingError} issueError={!!maintenanceError} />
+        <TaskBoard id={id} userId={user.id} manager={canEdit} requests={requests ?? []} rooms={rooms ?? []} issues={issues ?? []} assignments={assignmentResult.data ?? []} people={team} requestError={!!requestsError} roomError={!!housekeepingError} issueError={!!maintenanceError} assignmentError={!!assignmentResult.error} peopleError={!!teamResult.error} status={status.assignment} />
         <TeamMessages id={id} userId={user.id} manager={canEdit} status={status.message} />
         <section id="daily-figures" className="hotel-detail-section" aria-labelledby="daily-figures-title">
           <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">◔</span><div><p className="hotel-section-overline">MANUAL HOTEL DATA</p><h2 id="daily-figures-title">Daily figures</h2><p>Enter your hotel’s figures for a specific date. The dashboard shows the latest date saved.</p></div><span className="hotel-section-badge">MANUAL ENTRY</span></div>

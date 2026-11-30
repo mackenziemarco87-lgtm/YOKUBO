@@ -12,17 +12,18 @@ export default async function MaintenancePage({ params, searchParams }: { params
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/sign-in");
-  const [{ data: membership }, { data: workspace }, { data: issues, error }, status] = await Promise.all([
+  const [{ data: membership }, { data: workspace }, { data: issues, error }, assignments, status] = await Promise.all([
     supabase.from("workspace_members").select("role").eq("workspace_id", id).eq("user_id", user.id).maybeSingle(),
     supabase.from("workspaces").select("name").eq("id", id).maybeSingle(),
     supabase.from("hotel_maintenance").select("id,title,room,status,created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
+    supabase.from("task_assignments").select("task_type,task_key,assigned_to").eq("workspace_id", id),
     searchParams,
   ]);
   if (!membership || !workspace) notFound();
   if (membership.role !== "maintenance") redirect(`/workspace/${id}#maintenance`);
   return <main className="workspace-page"><header className="workspace-topbar"><Link className="yokubo-brand" href="/workspace"><span className="yokubo-mark">y</span><span>YOKUBO</span></Link><span className="workspace-account">{user.email}</span></header>
     <section className="workspace-content hotel-dashboard"><Link className="hotel-dashboard-back" href="/workspace">← All workspaces</Link>
-      <TaskBoard id={id} requests={[]} rooms={[]} issues={issues ?? []} requestError={false} roomError={false} issueError={!!error} maintenanceOnly />
+      <TaskBoard id={id} userId={user.id} manager={false} requests={[]} rooms={[]} issues={issues ?? []} assignments={assignments.data ?? []} people={[]} requestError={false} roomError={false} issueError={!!error} assignmentError={!!assignments.error} peopleError={false} maintenanceOnly />
       <TeamMessages id={id} userId={user.id} manager={false} status={status.message} />
       <section id="maintenance" className="hotel-detail-section" aria-labelledby="maintenance-title">
         <div className="hotel-section-title"><span className="hotel-section-emblem is-amber" aria-hidden="true">◇</span><div><p className="hotel-section-overline">{workspace.name}</p><h1 id="maintenance-title">Maintenance</h1><p>Keep track of repairs and issues in your hotel.</p></div></div>

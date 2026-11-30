@@ -443,6 +443,12 @@ body { background: #0b1220; color: #e6edf7; }
 .tasks-list strong { color:#e9f3fa; font-size:13px; }
 .tasks-list span { margin-top:5px; color:#a5c1d0; font-size:11px; }
 .tasks-list a { flex:none; color:#80dce8; font-size:11px; font-weight:700; text-decoration:none; }
+.tasks-list .task-assignment-row { flex-wrap:wrap; align-items:start; }
+.task-assignment-row > div { flex:1 1 190px; min-width:0; }
+.task-assignment-row > div > a { display:inline-block; margin-top:7px; }
+.task-assignment-form { display:flex; flex-wrap:wrap; align-items:end; gap:7px; }
+.task-assignment-form label { display:grid; gap:5px; color:#a5c1d0; font-size:11px; font-weight:700; }
+.task-assignment-form select { min-width:150px; max-width:240px; min-height:34px; padding:0 8px; border:1px solid #35566b; border-radius:8px; color:#e7f2fa; background:#102438; font:inherit; }
 .message-form { display:grid; gap:8px; margin-top:22px; }
 .message-form label { color:#d6e6f1; font-size:12px; font-weight:700; }
 .message-form select,.message-form textarea,.team-member-row input { width:100%; min-width:0; padding:10px 12px; border:1px solid #35516a; border-radius:9px; color:#edf7ff; background:#0a1829; font:inherit; font-size:13px; }
