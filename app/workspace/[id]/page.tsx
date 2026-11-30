@@ -176,6 +176,10 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
         </section>
         <section id="front-desk" className="hotel-detail-section" aria-labelledby="front-desk-title">
           <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">↗</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="front-desk-title">Front desk</h2><p>Manually record arrivals and departures by room and date.</p></div></div>
+          <div className="frontdesk-maintenance-overview" aria-labelledby="frontdesk-maintenance-title">
+            <div className="frontdesk-room-heading"><div><p className="hotel-section-overline">REPAIRS TO WATCH</p><h3 id="frontdesk-maintenance-title">Active maintenance</h3><p>Open and in-progress issues from this hotel.</p></div><a href="#maintenance">Manage issues →</a></div>
+            {maintenanceError ? <p className="housekeeping-hint" role="status">Maintenance issues could not be loaded.</p> : (issues?.filter(issue => issue.status !== "resolved").length ?? 0) > 0 ? <ul className="frontdesk-issue-list">{issues?.filter(issue => issue.status !== "resolved").map(issue => <li key={issue.id}><span aria-hidden="true">!</span><div><strong>{issue.room ? `Room ${issue.room} · ` : "Hotel · "}{issue.title}</strong><small>{issue.status === "in_progress" ? "In progress" : "Open"}</small></div></li>)}</ul> : <p className="housekeeping-hint">No open or in-progress maintenance issues.</p>}
+          </div>
           <div className="frontdesk-room-overview" aria-labelledby="frontdesk-rooms-title">
             <div className="frontdesk-room-heading"><div><p className="hotel-section-overline">YOUR HOTEL ROOMS</p><h3 id="frontdesk-rooms-title">Room overview</h3><p>Cleaning, occupancy and active maintenance for rooms tracked in this hotel.</p></div><a href="#housekeeping">Manage rooms →</a></div>
             {status.occupancy === "saved" && <p className="workspace-notice" role="status">Room occupancy saved.</p>}
