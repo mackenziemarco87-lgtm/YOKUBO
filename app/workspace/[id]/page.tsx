@@ -9,8 +9,9 @@ import { HotelAssistant } from "./hotel-assistant";
 import { saveDailyFigures } from "./daily-actions";
 import { saveRoomStatus } from "./housekeeping-actions";
 import { addMovement, updateMovement } from "./front-desk-actions";
+import { updateRoomOccupancy } from "./occupancy-actions";
 
-export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string }> }) {
+export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
 
@@ -42,7 +43,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
     supabase.from("hotel_profiles").select("city, room_count").eq("workspace_id", id).maybeSingle(),
     supabase.from("hotel_requests").select("id, title, room, status, created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
     supabase.from("hotel_daily_figures").select("figure_date,occupied_rooms,total_rooms,arrivals,departures").eq("workspace_id", id).order("figure_date", { ascending: false }).limit(1).maybeSingle(),
-    supabase.from("housekeeping_rooms").select("room,status,updated_at").eq("workspace_id", id).order("room"),
+    supabase.from("housekeeping_rooms").select("room,status,occupancy_status,updated_at").eq("workspace_id", id).order("room"),
     supabase.from("front_desk_movements").select("id,room,movement_date,movement_type,status").eq("workspace_id", id).order("movement_date", { ascending: false }).order("created_at", { ascending: false }),
   ]);
   const { data: profile, error: profileError } = profileResult;
@@ -173,12 +174,14 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
         <section id="front-desk" className="hotel-detail-section" aria-labelledby="front-desk-title">
           <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">↗</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="front-desk-title">Front desk</h2><p>Manually record arrivals and departures by room and date.</p></div></div>
           <div className="frontdesk-room-overview" aria-labelledby="frontdesk-rooms-title">
-            <div className="frontdesk-room-heading"><div><p className="hotel-section-overline">HOUSEKEEPING STATUS</p><h3 id="frontdesk-rooms-title">Room overview</h3><p>Cleaning status for rooms tracked in this hotel.</p></div><a href="#housekeeping">Manage rooms →</a></div>
+            <div className="frontdesk-room-heading"><div><p className="hotel-section-overline">YOUR HOTEL ROOMS</p><h3 id="frontdesk-rooms-title">Room overview</h3><p>Cleaning and occupancy statuses for rooms tracked in this hotel.</p></div><a href="#housekeeping">Manage rooms →</a></div>
+            {status.occupancy === "saved" && <p className="workspace-notice" role="status">Room occupancy saved.</p>}
+            {(status.occupancy === "invalid" || status.occupancy === "error") && <p className="workspace-error" role="alert">Couldn’t update room occupancy. Please try again.</p>}
             {housekeepingError ? <p className="housekeeping-hint" role="status">Room statuses could not be loaded.</p> : rooms?.length ? <>
               <div className="frontdesk-room-summary" aria-label="Room cleaning totals"><span>{rooms.filter(room => room.status === "clean").length} clean</span><span>{rooms.filter(room => room.status === "in_progress").length} in progress</span><span>{rooms.filter(room => room.status === "needs_cleaning").length} need cleaning</span></div>
-              <ul className="frontdesk-room-grid">{rooms.map(room => <li key={room.room}><strong>Room {room.room}</strong><span className={`frontdesk-room-status is-${room.status}`}>{room.status === "clean" ? "Clean" : room.status === "in_progress" ? "In progress" : "Needs cleaning"}</span></li>)}</ul>
+              <ul className="frontdesk-room-grid">{rooms.map(room => <li key={room.room}><strong>Room {room.room}</strong><span className={`frontdesk-room-status is-${room.status}`}>Cleaning: {room.status === "clean" ? "Clean" : room.status === "in_progress" ? "In progress" : "Needs cleaning"}</span><span className="frontdesk-room-occupancy">Occupancy: {room.occupancy_status === "vacant" ? "Vacant" : room.occupancy_status === "occupied" ? "Occupied" : "Not recorded"}</span><form action={updateRoomOccupancy}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="room" value={room.room} /><label className="hotel-request-status-label">Set occupancy<select name="occupancy_status" defaultValue={room.occupancy_status ?? "unknown"} aria-label={`Occupancy for room ${room.room}`}><option value="unknown">Not recorded</option><option value="vacant">Vacant</option><option value="occupied">Occupied</option></select></label><button className="hotel-request-action" type="submit">Save</button></form></li>)}</ul>
             </> : <p className="housekeeping-hint">No rooms are tracked yet. Add rooms under Housekeeping to see them here.</p>}
-            <p className="housekeeping-hint">Only rooms added to housekeeping appear here. Cleaning status does not show whether a room is occupied.</p>
+            <p className="housekeeping-hint">Only rooms added to housekeeping appear here. Occupancy is updated manually and does not change daily figures or check-ins.</p>
           </div>
           {frontDeskError ? <p className="hotel-section-message">Front desk records could not be loaded. Please try again later.</p> : <>
             {(status.frontdesk === "added" || status.frontdesk === "updated") && <p className="workspace-notice" role="status">Front desk record saved.</p>}
