@@ -13,8 +13,9 @@ import { updateRoomOccupancy } from "./occupancy-actions";
 import { addMaintenance, updateMaintenance } from "./maintenance-actions";
 import { inviteTeammate, revokeInvitation, removeTeammate } from "../team-actions";
 import { invitationRoles, teamRoleLabel } from "../team-roles";
+import { addFeedback, updateFeedback } from "./feedback-actions";
 
-export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string; maintenance?: string; team?: string }> }) {
+export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string; maintenance?: string; team?: string; feedback?: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
 
@@ -42,7 +43,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   if (workspaceError) throw new Error("Unable to load workspace");
   if (!workspace) notFound();
 
-  const [status, profileResult, requestsResult, figuresResult, housekeepingResult, frontDeskResult, maintenanceResult] = await Promise.all([
+  const [status, profileResult, requestsResult, figuresResult, housekeepingResult, frontDeskResult, maintenanceResult, feedbackResult] = await Promise.all([
     searchParams,
     supabase.from("hotel_profiles").select("city, room_count").eq("workspace_id", id).maybeSingle(),
     supabase.from("hotel_requests").select("id, title, room, status, created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
@@ -50,6 +51,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
     supabase.from("housekeeping_rooms").select("room,status,occupancy_status,updated_at").eq("workspace_id", id).order("room"),
     supabase.from("front_desk_movements").select("id,room,movement_date,movement_type,status").eq("workspace_id", id).order("movement_date", { ascending: false }).order("created_at", { ascending: false }),
     supabase.from("hotel_maintenance").select("id,title,room,status,created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
+    supabase.from("guest_feedback").select("id,feedback,room,status,created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
   ]);
   const { data: profile, error: profileError } = profileResult;
   const { data: requests, error: requestsError } = requestsResult;
@@ -57,6 +59,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   const { data: rooms, error: housekeepingError } = housekeepingResult;
   const { data: movements, error: frontDeskError } = frontDeskResult;
   const { data: issues, error: maintenanceError } = maintenanceResult;
+  const { data: feedbackItems, error: feedbackError } = feedbackResult;
   const canEdit = ["owner", "admin", "executive_housekeeper", "reception"].includes(membership.role);
   const [teamResult, inviteResult] = canEdit ? await Promise.all([
     supabase.rpc("list_workspace_team", { target_workspace: id }),
@@ -81,7 +84,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           <p>Your hotel, at a glance. {profileError ? "Location unavailable." : profile?.city ? `Based in ${profile.city}.` : "Add a location to complete your hotel details."}</p>
         </div><a className="hotel-dashboard-primary" href="#hotel-requests"><span aria-hidden="true">＋</span> Add request</a></div>
         <nav className="hotel-dashboard-nav" aria-label="Workspace tools">
-          <a href="#hotel-overview">Overview</a><a href="#daily-figures">Daily figures</a><a href="#hotel-requests">Requests</a><a href="#housekeeping">Housekeeping</a><a href="#front-desk">Front desk</a><a href="#maintenance">Maintenance</a><a href="#reports">Reports</a><a href="#team">Team</a><a href="#hotel-details">Hotel details</a><Link href={`/workspace/${id}/agents`}>AI agents</Link><Link href="/index.html">View demo</Link>
+          <a href="#hotel-overview">Overview</a><a href="#daily-figures">Daily figures</a><a href="#hotel-requests">Requests</a><a href="#guest-experience">Guest experience</a><a href="#housekeeping">Housekeeping</a><a href="#front-desk">Front desk</a><a href="#maintenance">Maintenance</a><a href="#reports">Reports</a><a href="#team">Team</a><a href="#hotel-details">Hotel details</a><Link href={`/workspace/${id}/agents`}>AI agents</Link><Link href="/index.html">View demo</Link>
         </nav>
         <section id="hotel-overview" aria-labelledby="hotel-overview-title">
           <div className="hotel-dashboard-section-heading"><div><p className="hotel-dashboard-overline">OVERVIEW</p><h2 id="hotel-overview-title">Your hotel at a glance</h2></div><span className="hotel-data-badge">YOUR WORKSPACE</span></div>
@@ -163,6 +166,17 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
             </div>
           </>}
         </section>
+        <section id="guest-experience" className="hotel-detail-section" aria-labelledby="guest-experience-title">
+          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">☆</span><div><p className="hotel-section-overline">YOUR GUESTS</p><h2 id="guest-experience-title">Guest experience</h2><p>Record guest feedback and follow up with your team.</p></div>{!feedbackError && <span className="hotel-section-badge">{feedbackItems?.filter(item => item.status !== "resolved").length ?? 0} ACTIVE</span>}</div>
+          {feedbackError ? <p className="hotel-section-message">Guest feedback could not be loaded. Please try again later.</p> : <>
+            {(status.feedback === "added" || status.feedback === "updated") && <p className="workspace-notice" role="status">Guest feedback saved.</p>}
+            {(status.feedback === "invalid" || status.feedback === "error") && <p className="workspace-error" role="alert">Couldn’t save the feedback. Check the details and try again.</p>}
+            <form action={addFeedback} className="hotel-request-add"><input type="hidden" name="workspace_id" value={id} /><label htmlFor="guest-feedback">What did the guest say?</label><div className="hotel-request-fields"><input id="guest-feedback" name="feedback" maxLength={500} required placeholder="e.g. Guest suggested more breakfast options" /><label htmlFor="feedback-room">Room (optional)<input id="feedback-room" name="room" maxLength={40} placeholder="e.g. 205" /></label><button type="submit">＋ Add feedback</button></div></form>
+            <p className="housekeeping-hint">Feedback is added manually by your team and does not calculate a guest satisfaction score.</p>
+            <div className="hotel-request-list-heading"><h3>Guest feedback</h3><span>{feedbackItems?.length ?? 0} total</span></div>
+            {feedbackItems?.length ? feedbackItems.map(item => <div className="hotel-request-item" key={item.id}><span className={`hotel-request-icon${item.status === "resolved" ? " is-done" : ""}`} aria-hidden="true">{item.status === "resolved" ? "✓" : "☆"}</span><div className="hotel-request-copy"><strong>{item.feedback}</strong><span className={item.status === "resolved" ? "is-done" : ""}>{item.room ? `Room ${item.room} · ` : ""}{item.status === "resolved" ? "Resolved" : item.status === "in_progress" ? "In progress" : "New"}</span></div><form action={updateFeedback}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="feedback_id" value={item.id} /><label className="hotel-request-status-label">Status<select name="status" defaultValue={item.status} aria-label={`Status for feedback: ${item.feedback}`}><option value="new">New</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></label><button className="hotel-request-action" type="submit">Update</button></form></div>) : <div className="hotel-request-empty"><strong>No feedback yet</strong><p>Add guest feedback above to keep your team informed.</p></div>}
+          </>}
+        </section>
         <section id="housekeeping" className="hotel-detail-section" aria-labelledby="housekeeping-title">
           <div className="hotel-section-title"><span className="hotel-section-emblem">◇</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="housekeeping-title">Housekeeping</h2><p>Keep track of each room’s cleaning status. Rooms are added and updated manually.</p></div><span className="hotel-section-badge">{rooms?.filter(room => room.status === "needs_cleaning").length ?? 0} NEED CLEANING</span></div>
           {housekeepingError ? <p className="hotel-section-message">Housekeeping could not be loaded. Please try again later.</p> : <>
@@ -242,6 +256,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
             <article className="reports-card"><p>HOUSEKEEPING</p><h3>{housekeepingError ? "Unavailable" : `${rooms?.filter(room => room.status === "needs_cleaning").length ?? 0} need cleaning`}</h3>{housekeepingError ? <p>Cleaning statuses could not be loaded.</p> : <dl><div><dt>In progress</dt><dd>{rooms?.filter(room => room.status === "in_progress").length ?? 0}</dd></div><div><dt>Clean</dt><dd>{rooms?.filter(room => room.status === "clean").length ?? 0}</dd></div></dl>}<a href="#housekeeping">View housekeeping →</a></article>
             <article className="reports-card"><p>GUEST REQUESTS</p><h3>{requestsError ? "Unavailable" : `${openRequests.length} active`}</h3>{requestsError ? <p>Requests could not be loaded.</p> : <dl><div><dt>Open</dt><dd>{requests?.filter(item => item.status === "open").length ?? 0}</dd></div><div><dt>In progress</dt><dd>{requests?.filter(item => item.status === "in_progress").length ?? 0}</dd></div><div><dt>Completed</dt><dd>{completedRequests.length}</dd></div></dl>}<a href="#hotel-requests">View requests →</a></article>
             <article className="reports-card"><p>MAINTENANCE</p><h3>{maintenanceError ? "Unavailable" : `${issues?.filter(issue => issue.status !== "resolved").length ?? 0} active`}</h3>{maintenanceError ? <p>Maintenance issues could not be loaded.</p> : <dl><div><dt>Open</dt><dd>{issues?.filter(issue => issue.status === "open").length ?? 0}</dd></div><div><dt>In progress</dt><dd>{issues?.filter(issue => issue.status === "in_progress").length ?? 0}</dd></div><div><dt>Resolved</dt><dd>{issues?.filter(issue => issue.status === "resolved").length ?? 0}</dd></div></dl>}<a href="#maintenance">View maintenance →</a></article>
+            <article className="reports-card"><p>GUEST FEEDBACK</p><h3>{feedbackError ? "Unavailable" : `${feedbackItems?.filter(item => item.status !== "resolved").length ?? 0} active`}</h3>{feedbackError ? <p>Guest feedback could not be loaded.</p> : <dl><div><dt>New</dt><dd>{feedbackItems?.filter(item => item.status === "new").length ?? 0}</dd></div><div><dt>In progress</dt><dd>{feedbackItems?.filter(item => item.status === "in_progress").length ?? 0}</dd></div><div><dt>Resolved</dt><dd>{feedbackItems?.filter(item => item.status === "resolved").length ?? 0}</dd></div></dl>}<a href="#guest-experience">View feedback →</a></article>
           </div>
           <p className="housekeeping-hint">Room counts cover only rooms added to Housekeeping. These are current statuses, not a history or a live booking-system report. Daily figures are entered separately.</p>
         </section>

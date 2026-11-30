@@ -67,8 +67,8 @@ export function WorkspaceNavigation() {
             <Link href={`${hotelPath}#maintenance`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">◇</span> Maintenance</Link>
             <Link href={`${hotelPath}#reports`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">▥</span> Reports</Link>
             <Link href={`${hotelPath}#team`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">♙</span> Team</Link>
+            <Link href={`${hotelPath}#guest-experience`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">☆</span> Guest experience</Link>
             <Link href={`${hotelPath}#hotel-details`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">⌂</span> Hotel details</Link>
-            {["Guest experience"].map(name => <div className="platform-hotel-link platform-hotel-upcoming" key={name}><span aria-hidden="true">◇</span>{name}<small> Soon</small></div>)}
             <Link href={`${hotelPath}/agents`} className={`platform-hotel-link${pathname === `${hotelPath}/agents` ? " is-active" : ""}`} onClick={() => setOpen(false)}><span aria-hidden="true">✦</span> AI agents</Link>
           </div>}
           {sections.map((section) => <div className="platform-nav-section" key={section.label}>
