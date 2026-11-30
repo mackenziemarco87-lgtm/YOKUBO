@@ -22,3 +22,20 @@ export async function createAgent(formData: FormData) {
   redirect(`/workspace/${id}/agents?status=created`);
 }
 
+export async function updateAgent(formData: FormData) {
+  const id = String(formData.get("workspace_id") || "");
+  const agentId = String(formData.get("agent_id") || "");
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(id) || !uuid.test(agentId)) redirect("/workspace");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/sign-in");
+  const { error } = await supabase.rpc("update_hotel_agent", {
+    target_workspace_id: id, target_agent_id: agentId,
+    agent_name: String(formData.get("name") || "").trim(),
+    agent_job: String(formData.get("job") || "").trim(),
+    agent_instructions: String(formData.get("instructions") || "").trim(),
+  });
+  redirect(`/workspace/${id}/agents?status=${error ? "error" : "updated"}`);
+}
+
