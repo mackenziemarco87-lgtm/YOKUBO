@@ -24,7 +24,7 @@ const sections: Array<{ label: string; items: Array<{ name: string; description:
   { label: "ACCOUNT", items: [
     { name: "Plans & billing", description: "View your test plan", href: "/plans" },
     { name: "Usage", description: "Credits and activity" },
-    { name: "Team", description: "Manage collaborators" },
+    { name: "Team", description: "Choose a hotel to manage teammates", href: "/workspace" },
     { name: "Affiliates", description: "Partner referrals" },
     { name: "AI connections", description: "Connect AI providers" },
     { name: "Settings", description: "Account preferences" },
@@ -59,6 +59,7 @@ export function WorkspaceNavigation() {
             <Link href={`${hotelPath}#front-desk`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">↗</span> Front desk</Link>
             <Link href={`${hotelPath}#maintenance`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">◇</span> Maintenance</Link>
             <Link href={`${hotelPath}#reports`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">▥</span> Reports</Link>
+            <Link href={`${hotelPath}#team`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">♙</span> Team</Link>
             <Link href={`${hotelPath}#hotel-details`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">⌂</span> Hotel details</Link>
             {["Guest experience"].map(name => <div className="platform-hotel-link platform-hotel-upcoming" key={name}><span aria-hidden="true">◇</span>{name}<small> Soon</small></div>)}
             <Link href={`${hotelPath}/agents`} className={`platform-hotel-link${pathname === `${hotelPath}/agents` ? " is-active" : ""}`} onClick={() => setOpen(false)}><span aria-hidden="true">✦</span> AI agents</Link>
@@ -66,7 +67,7 @@ export function WorkspaceNavigation() {
           {sections.map((section) => <div className="platform-nav-section" key={section.label}>
             <h2>{section.label}</h2>
             {section.items.map((item) => item.href ? (
-              <Link className={`platform-nav-item${item.name === "Workspaces" && pathname === "/workspace" ? " is-active" : ""}`} href={item.name === "AI agents" && hotelPath ? `${hotelPath}/agents` : item.href} key={item.name} onClick={() => setOpen(false)}>
+              <Link className={`platform-nav-item${item.name === "Workspaces" && pathname === "/workspace" ? " is-active" : ""}`} href={item.name === "AI agents" && hotelPath ? `${hotelPath}/agents` : item.name === "Team" && hotelPath ? `${hotelPath}#team` : item.href} key={item.name} onClick={() => setOpen(false)}>
                 <span className="platform-nav-symbol" aria-hidden="true">◈</span><span><strong>{item.name}</strong><small>{item.description}</small></span>
               </Link>
             ) : (

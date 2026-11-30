@@ -11,8 +11,9 @@ import { saveRoomStatus } from "./housekeeping-actions";
 import { addMovement, updateMovement } from "./front-desk-actions";
 import { updateRoomOccupancy } from "./occupancy-actions";
 import { addMaintenance, updateMaintenance } from "./maintenance-actions";
+import { inviteTeammate, revokeInvitation, removeTeammate } from "../team-actions";
 
-export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string; maintenance?: string }> }) {
+export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string; maintenance?: string; team?: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
 
@@ -55,6 +56,12 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   const { data: movements, error: frontDeskError } = frontDeskResult;
   const { data: issues, error: maintenanceError } = maintenanceResult;
   const canEdit = ["owner", "admin"].includes(membership.role);
+  const [teamResult, inviteResult] = canEdit ? await Promise.all([
+    supabase.rpc("list_workspace_team", { target_workspace: id }),
+    supabase.rpc("list_workspace_invitations", { target_workspace: id }),
+  ]) : [{ data: null, error: null }, { data: null, error: null }];
+  const team: Array<{user_id:string;email:string;role:string;joined_at:string}> = teamResult.data ?? [];
+  const invites: Array<{id:string;email:string;role:string;created_at:string}> = inviteResult.data ?? [];
   const openRequests = requests?.filter((item) => item.status !== "completed") ?? [];
   const completedRequests = requests?.filter((item) => item.status === "completed") ?? [];
 
@@ -72,7 +79,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           <p>Your hotel, at a glance. {profileError ? "Location unavailable." : profile?.city ? `Based in ${profile.city}.` : "Add a location to complete your hotel details."}</p>
         </div><a className="hotel-dashboard-primary" href="#hotel-requests"><span aria-hidden="true">＋</span> Add request</a></div>
         <nav className="hotel-dashboard-nav" aria-label="Workspace tools">
-          <a href="#hotel-overview">Overview</a><a href="#daily-figures">Daily figures</a><a href="#hotel-requests">Requests</a><a href="#housekeeping">Housekeeping</a><a href="#front-desk">Front desk</a><a href="#maintenance">Maintenance</a><a href="#reports">Reports</a><a href="#hotel-details">Hotel details</a><Link href={`/workspace/${id}/agents`}>AI agents</Link><Link href="/index.html">View demo</Link>
+          <a href="#hotel-overview">Overview</a><a href="#daily-figures">Daily figures</a><a href="#hotel-requests">Requests</a><a href="#housekeeping">Housekeeping</a><a href="#front-desk">Front desk</a><a href="#maintenance">Maintenance</a><a href="#reports">Reports</a><a href="#team">Team</a><a href="#hotel-details">Hotel details</a><Link href={`/workspace/${id}/agents`}>AI agents</Link><Link href="/index.html">View demo</Link>
         </nav>
         <section id="hotel-overview" aria-labelledby="hotel-overview-title">
           <div className="hotel-dashboard-section-heading"><div><p className="hotel-dashboard-overline">OVERVIEW</p><h2 id="hotel-overview-title">Your hotel at a glance</h2></div><span className="hotel-data-badge">YOUR WORKSPACE</span></div>
@@ -235,6 +242,23 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
             <article className="reports-card"><p>MAINTENANCE</p><h3>{maintenanceError ? "Unavailable" : `${issues?.filter(issue => issue.status !== "resolved").length ?? 0} active`}</h3>{maintenanceError ? <p>Maintenance issues could not be loaded.</p> : <dl><div><dt>Open</dt><dd>{issues?.filter(issue => issue.status === "open").length ?? 0}</dd></div><div><dt>In progress</dt><dd>{issues?.filter(issue => issue.status === "in_progress").length ?? 0}</dd></div><div><dt>Resolved</dt><dd>{issues?.filter(issue => issue.status === "resolved").length ?? 0}</dd></div></dl>}<a href="#maintenance">View maintenance →</a></article>
           </div>
           <p className="housekeeping-hint">Room counts cover only rooms added to Housekeeping. These are current statuses, not a history or a live booking-system report. Daily figures are entered separately.</p>
+        </section>
+        <section id="team" className="hotel-detail-section" aria-labelledby="team-title">
+          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">♙</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="team-title">Team access</h2><p>Invite the people who work at this hotel.</p></div><span className="hotel-section-badge">TEST PREVIEW</span></div>
+          {status.team === "joined" && <p className="workspace-notice" role="status">You joined this workspace.</p>}
+          {canEdit ? teamResult.error || inviteResult.error ? <p className="hotel-section-message">Team access needs to be set up in this test workspace.</p> : <>
+            {status.team === "invited" && <p className="workspace-notice" role="status">Invitation saved. Ask your teammate to sign in with the invited email and accept it on their workspace page.</p>}
+            {status.team === "revoked" && <p className="workspace-notice" role="status">Invitation cancelled.</p>}
+            {status.team === "removed" && <p className="workspace-notice" role="status">Team member removed from this workspace.</p>}
+            {status.team === "duplicate" && <p className="workspace-error" role="alert">This person is already a member or has a pending invitation.</p>}
+            {(status.team === "invalid" || status.team === "error") && <p className="workspace-error" role="alert">Couldn’t save the invitation. Check the email and try again.</p>}
+            <form action={inviteTeammate} className="housekeeping-add"><input type="hidden" name="workspace_id" value={id} /><label>Teammate’s email<input name="email" type="email" maxLength={254} required placeholder="name@example.com" /></label><label>Role<select name="role" defaultValue="member"><option value="member">Staff</option><option value="admin">Manager</option></select></label><button type="submit">Create invitation</button></form>
+            <p className="housekeeping-hint">Managers can manage hotel details, agents and invitations. Staff can update hotel operations. Invitations appear after your teammate signs in with their verified email; no invitation email is sent. Plan team limits are not yet enforced in this test.</p>
+            <div className="hotel-request-list-heading"><h3>Team members</h3><span>{team.length} members</span></div>
+            {team.map(member => <div className="hotel-request-item" key={member.user_id}><div className="hotel-request-copy"><strong>{member.email}</strong><span>{member.role === "owner" ? "Owner" : member.role === "admin" ? "Manager" : "Staff"}</span></div>{member.user_id !== user.id && member.role !== "owner" && (membership.role === "owner" || member.role === "member") && <form action={removeTeammate}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="user_id" value={member.user_id} /><button className="hotel-request-action" type="submit">Remove access</button></form>}</div>)}
+            <div className="hotel-request-list-heading"><h3>Pending invitations</h3><span>{invites.length} pending</span></div>
+            {invites.length ? invites.map(invite => <div className="hotel-request-item" key={invite.id}><div className="hotel-request-copy"><strong>{invite.email}</strong><span>{invite.role === "admin" ? "Manager" : "Staff"}</span></div><form action={revokeInvitation}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="invitation_id" value={invite.id} /><button className="hotel-request-action" type="submit">Cancel invitation</button></form></div>) : <p className="housekeeping-hint">No pending invitations.</p>}
+          </> : <p className="hotel-section-message">Your workspace owner or manager can manage team invitations.</p>}
         </section>
         <section className="hotel-demo-banner" aria-labelledby="hotel-demo-title">
           <span className="hotel-demo-emblem" aria-hidden="true">✧</span><div><p className="hotel-section-overline">TAKE A LOOK AROUND</p><h2 id="hotel-demo-title">Explore the hotel demo</h2><p>See what’s possible with an example hotel and sample data.</p></div><Link href="/index.html">Open demo <span aria-hidden="true">↗</span></Link>

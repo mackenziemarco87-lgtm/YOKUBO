@@ -434,6 +434,7 @@ body { background: #0b1220; color: #e6edf7; }
 .hotel-dashboard #front-desk { scroll-margin-top:20px; }
 .hotel-dashboard #maintenance { scroll-margin-top:20px; }
 .hotel-dashboard #reports { scroll-margin-top:20px; }
+.hotel-dashboard #team { scroll-margin-top:20px; }
 .reports-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-top:24px; }
 .reports-card { display:flex; flex-direction:column; gap:10px; min-width:0; padding:19px; border:1px solid #2d4b60; border-radius:12px; background:#10273a; }
 .reports-card > p:first-child { margin:0; color:#8eb1c5; font-size:10px; font-weight:800; letter-spacing:1px; }
