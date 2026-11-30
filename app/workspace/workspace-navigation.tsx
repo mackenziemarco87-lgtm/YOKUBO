@@ -17,7 +17,7 @@ const sections: Array<{ label: string; items: Array<{ name: string; description:
   ] },
   { label: "OPERATE", items: [
     { name: "Conversations", description: "Chat history" },
-    { name: "Tasks", description: "Scheduled actions" },
+    { name: "Tasks", description: "Choose a hotel to view work", href: "/workspace" },
     { name: "Performance", description: "Reports and insights" },
     { name: "Integrations", description: "Connect your tools" },
   ] },
@@ -45,7 +45,7 @@ export function WorkspaceNavigation() {
     <button className="platform-menu-toggle" type="button" aria-expanded={open} aria-controls="maintenance-sidebar" onClick={() => setOpen(!open)}>{open ? "Close menu" : "☰  Menu"}</button>
     <aside id="maintenance-sidebar" className={`platform-sidebar${open ? " is-open" : ""}`} aria-label="Maintenance navigation">
       <Link href="/workspace" className="platform-sidebar-brand"><span>y</span> YOKUBO</Link>
-      <nav className="platform-hotel-menu"><p>YOUR HOTEL</p><Link className="platform-hotel-link" href="/workspace">← All workspaces</Link><Link className="platform-hotel-link is-active" href={`${hotelPath}/maintenance`}>◇ Maintenance</Link></nav>
+      <nav className="platform-hotel-menu"><p>YOUR HOTEL</p><Link className="platform-hotel-link" href="/workspace">← All workspaces</Link><Link className="platform-hotel-link" href={`${hotelPath}/maintenance#tasks`}>✓ Tasks</Link><Link className="platform-hotel-link" href={`${hotelPath}/maintenance#team-messages`}>✉ Messages</Link><Link className="platform-hotel-link is-active" href={`${hotelPath}/maintenance#maintenance`}>◇ Maintenance</Link></nav>
     </aside>
   </>);
   return (
@@ -60,6 +60,8 @@ export function WorkspaceNavigation() {
           {hotelPath && <div className="platform-hotel-menu">
             <p>THIS HOTEL</p>
             <Link href={hotelPath} className={`platform-hotel-link${pathname === hotelPath ? " is-active" : ""}`} onClick={() => setOpen(false)}><span aria-hidden="true">▦</span> Overview</Link>
+            <Link href={`${hotelPath}#tasks`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">✓</span> Tasks</Link>
+            <Link href={`${hotelPath}#team-messages`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">✉</span> Messages</Link>
             <Link href={`${hotelPath}#daily-figures`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">◔</span> Daily figures</Link>
             <Link href={`${hotelPath}#hotel-requests`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">≡</span> Requests</Link>
             <Link href={`${hotelPath}#housekeeping`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">◇</span> Housekeeping</Link>
@@ -74,7 +76,7 @@ export function WorkspaceNavigation() {
           {sections.map((section) => <div className="platform-nav-section" key={section.label}>
             <h2>{section.label}</h2>
             {section.items.map((item) => item.href ? (
-              <Link className={`platform-nav-item${item.name === "Workspaces" && pathname === "/workspace" ? " is-active" : ""}`} href={item.name === "AI agents" && hotelPath ? `${hotelPath}/agents` : item.name === "Team" && hotelPath ? `${hotelPath}#team` : item.href} key={item.name} onClick={() => setOpen(false)}>
+              <Link className={`platform-nav-item${item.name === "Workspaces" && pathname === "/workspace" ? " is-active" : ""}`} href={item.name === "AI agents" && hotelPath ? `${hotelPath}/agents` : item.name === "Team" && hotelPath ? `${hotelPath}#team` : item.name === "Tasks" && hotelPath ? `${hotelPath}#tasks` : item.href} key={item.name} onClick={() => setOpen(false)}>
                 <span className="platform-nav-symbol" aria-hidden="true">◈</span><span><strong>{item.name}</strong><small>{item.description}</small></span>
               </Link>
             ) : (

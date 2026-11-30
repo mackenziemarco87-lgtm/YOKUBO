@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+test('messages are private, hotel-scoped, and staff can only reply to contacted colleagues', async () => {
+  const db=new PGlite();
+  const owner='11111111-1111-4111-8111-111111111111', staff='22222222-2222-4222-8222-222222222222', tech='33333333-3333-4333-8333-333333333333', other='44444444-4444-4444-8444-444444444444', manager='55555555-5555-4555-8555-555555555555';
+  const hotel='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', hotel2='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  try {
+    await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users (id uuid primary key,email text,email_confirmed_at timestamptz);
+      create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.user_id', true), '')::uuid $$;`);
+    const files=['20261123190000_workspace_foundation.sql','20261125230000_hotel_profiles.sql','20261126200000_hotel_requests.sql','20261129000000_sandbox_agents.sql','20261201000000_manual_hotel_figures.sql','20261203000000_housekeeping.sql','20261204000000_front_desk.sql','20261206000000_room_occupancy.sql','20261208000000_maintenance.sql','20261209000000_workspace_invitations.sql','20261210000000_department_roles.sql','20261213000000_team_messages.sql'];
+    for (const file of files) await db.exec(await readFile(`supabase/migrations/${file}`,'utf8'));
+    await db.query("insert into auth.users values ($1,'owner@example.com',now()),($2,'staff@example.com',now()),($3,'tech@example.com',now()),($4,'other@example.com',now()),($5,'manager@example.com',now())",[owner,staff,tech,other,manager]);
+    await db.query("insert into public.workspaces(id,name,created_by) values ($1,'Hotel A',$2),($3,'Hotel B',$4)",[hotel,owner,hotel2,other]);
+    await db.query("insert into public.workspace_members(workspace_id,user_id,role) values ($1,$2,'owner'),($1,$3,'member'),($1,$4,'maintenance'),($1,$5,'admin'),($6,$7,'owner')",[hotel,owner,staff,tech,manager,hotel2,other]);
+    await db.exec('grant usage on schema public, auth to authenticated; grant execute on function auth.uid() to authenticated;');
+    await db.query("select set_config('test.user_id',$1,false)",[staff]); await db.exec('set role authenticated');
+    await assert.rejects(db.query("select public.send_workspace_message($1,$2,'Hello')",[hotel,tech]),/existing conversation/);
+    await assert.rejects(db.query("select public.set_workspace_member_name($1,$2,'Fake')",[hotel,tech]),/Cannot change/);
+    await assert.rejects(db.query("insert into public.workspace_messages(workspace_id,sender_id,recipient_id,body) values ($1,$2,$3,'fake')",[hotel,owner,staff]),/permission denied/);
+    await db.query("select set_config('test.user_id',$1,false)",[owner]);
+    await db.query("select public.set_workspace_member_name($1,$2,'Sam')",[hotel,staff]);
+    assert.match((await db.query("select display_name from public.list_message_contacts($1) where user_id=$2",[hotel,staff])).rows[0].display_name,/Sam/);
+    await assert.rejects(db.query("select public.send_workspace_message($1,$2,'Hello')",[hotel,other]),/Recipient unavailable/);
+    await db.query("select public.send_workspace_message($1,$2,'Please check room 205')",[hotel,staff]);
+    await db.query("select set_config('test.user_id',$1,false)",[manager]);
+    assert.equal((await db.query("select * from public.list_my_workspace_messages($1)",[hotel])).rows.length,0);
+    assert.equal((await db.query("select * from public.workspace_messages")).rows.length,0);
+    await db.query("select set_config('test.user_id',$1,false)",[tech]);
+    assert.equal((await db.query("select * from public.list_my_workspace_messages($1)",[hotel])).rows.length,0);
+    assert.equal((await db.query("select * from public.list_message_contacts($1)",[hotel])).rows.length,0);
+    await db.query("select set_config('test.user_id',$1,false)",[staff]);
+    assert.equal((await db.query("select * from public.list_my_workspace_messages($1)",[hotel])).rows.length,1);
+    assert.equal((await db.query("select * from public.list_message_contacts($1)",[hotel])).rows.length,1);
+    await db.query("select public.send_workspace_message($1,$2,'I will check')",[hotel,owner]);
+    assert.equal((await db.query("select * from public.list_my_workspace_messages($1)",[hotel])).rows.length,2);
+    await db.query("select set_config('test.user_id',$1,false)",[owner]);
+    await db.query("select public.remove_workspace_member($1,$2)",[hotel,staff]);
+    await db.query("select set_config('test.user_id',$1,false)",[staff]);
+    assert.equal((await db.query("select * from public.list_my_workspace_messages($1)",[hotel])).rows.length,0);
+    await assert.rejects(db.query("select public.send_workspace_message($1,$2,'Again')",[hotel,owner]),/Recipient unavailable/);
+  } finally { await db.close(); }
+});

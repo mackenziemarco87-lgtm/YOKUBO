@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { addMaintenance, updateMaintenance } from "../maintenance-actions";
+import { TaskBoard } from "../task-board";
+import { TeamMessages } from "../team-messages";
 
-export default async function MaintenancePage({ params, searchParams }: { params: Promise<{id:string}>; searchParams: Promise<{maintenance?:string}> }) {
+export default async function MaintenancePage({ params, searchParams }: { params: Promise<{id:string}>; searchParams: Promise<{maintenance?:string;message?:string}> }) {
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const supabase = await createClient();
@@ -20,6 +22,8 @@ export default async function MaintenancePage({ params, searchParams }: { params
   if (membership.role !== "maintenance") redirect(`/workspace/${id}#maintenance`);
   return <main className="workspace-page"><header className="workspace-topbar"><Link className="yokubo-brand" href="/workspace"><span className="yokubo-mark">y</span><span>YOKUBO</span></Link><span className="workspace-account">{user.email}</span></header>
     <section className="workspace-content hotel-dashboard"><Link className="hotel-dashboard-back" href="/workspace">← All workspaces</Link>
+      <TaskBoard id={id} requests={[]} rooms={[]} issues={issues ?? []} requestError={false} roomError={false} issueError={!!error} maintenanceOnly />
+      <TeamMessages id={id} userId={user.id} manager={false} status={status.message} />
       <section id="maintenance" className="hotel-detail-section" aria-labelledby="maintenance-title">
         <div className="hotel-section-title"><span className="hotel-section-emblem is-amber" aria-hidden="true">◇</span><div><p className="hotel-section-overline">{workspace.name}</p><h1 id="maintenance-title">Maintenance</h1><p>Keep track of repairs and issues in your hotel.</p></div></div>
         {error ? <p className="hotel-section-message">Maintenance could not be loaded. Please try again later.</p> : <>
