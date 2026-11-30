@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { assignTask, clearTaskAssignment } from "./task-actions";
+import { TaskAssignmentForm, LocalDueTime } from "./task-assignment-form";
 type Request = {id:string;title:string;room:string|null;status:string};
 type Issue = {id:string;title:string;room:string|null;status:string};
 type Room = {room:string;status:string};
-type Assignment = {task_type:string;task_key:string;assigned_to:string};
+type Assignment = {task_type:string;task_key:string;assigned_to:string;due_at:string|null};
 type Person = {user_id:string;email:string;role:string;display_name:string|null};
 type Task = {type:"request"|"housekeeping"|"maintenance";key:string;title:string;detail:string;href:string};
 
@@ -31,7 +31,7 @@ export function TaskBoard({ id, userId, manager, requests, rooms, issues, assign
     {(status==="invalid" || status==="error") && <p className="workspace-error" role="alert">Couldn’t update the assignment. Check that the task is still active and the teammate has access to it.</p>}
     {assignmentError ? <p className="workspace-error" role="alert">Assignments could not be loaded.</p> : <>
       <div className="hotel-request-list-heading"><h3>My assigned tasks</h3><span>{myTasks.length} active</span></div>
-      {myTasks.length ? <ul className="tasks-list">{myTasks.map(task=><li key={`${task.type}:${task.key}`}><div><strong>{task.title}</strong><span>{labels[task.type]} · {task.detail}</span></div><Link href={task.href}>View task →</Link></li>)}</ul> : <p className="housekeeping-hint">No active tasks assigned to you.</p>}
+      {myTasks.length ? <ul className="tasks-list">{myTasks.map(task=><li key={`${task.type}:${task.key}`}><div><strong>{task.title}</strong><span>{labels[task.type]} · {task.detail}</span>{assignmentFor(task)?.due_at && <LocalDueTime value={assignmentFor(task)!.due_at!} />}</div><Link href={task.href}>View task →</Link></li>)}</ul> : <p className="housekeeping-hint">No active tasks assigned to you.</p>}
       {(requestError || roomError || issueError) && <p className="housekeeping-hint">Some task details could not be loaded, so this list may be incomplete.</p>}
     </>}
     {kinds.map(kind=>{
@@ -42,13 +42,14 @@ export function TaskBoard({ id, userId, manager, requests, rooms, issues, assign
           const person=assignment && people.find(p=>p.user_id===assignment.assigned_to);
           return <li key={task.key} className="task-assignment-row"><div><strong>{task.title}</strong><span>{task.detail}</span>
             {!assignmentError && (manager ? <span>{assignment ? `Assigned to ${person?.display_name || person?.email || "a teammate"}` : "Unassigned"}</span> : assignment?.assigned_to===userId ? <span>Assigned to you</span> : null)}
+            {assignment?.due_at && <LocalDueTime value={assignment.due_at} />}
             <Link href={task.href}>View task →</Link></div>
-            {manager && !assignmentError && !peopleError && <form action={assignTask} className="task-assignment-form"><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="task_type" value={task.type} /><input type="hidden" name="task_key" value={task.key} /><label>Assign to<select name="assignee" defaultValue={assignment?.assigned_to ?? ""} required aria-label={`Assign ${task.title}`}><option value="" disabled>Choose teammate</option>{people.map(p=><option key={p.user_id} value={p.user_id} disabled={p.role==="maintenance" && task.type!=="maintenance"}>{p.display_name ? `${p.display_name} · ${p.email}` : p.email}</option>)}</select></label><button className="hotel-request-action" type="submit">{assignment ? "Update" : "Assign"}</button>{assignment && <button className="hotel-request-action" type="submit" formAction={clearTaskAssignment} formNoValidate>Unassign</button>}</form>}
+            {manager && !assignmentError && !peopleError && <TaskAssignmentForm id={id} type={task.type} taskKey={task.key} title={task.title} people={people} assignedTo={assignment?.assigned_to} dueAt={assignment?.due_at} />}
           </li>;
         })}</ul> : <p className="housekeeping-hint">No active {labels[kind].toLowerCase()}.</p>}
       </div>;
     })}
     {manager && peopleError && <p className="workspace-error" role="alert">Teammates could not be loaded, so assignments are unavailable.</p>}
-    <p className="housekeeping-hint">Complete work in its original section. Assignments clear when the task is completed; there are no assignment notifications or due times yet.</p>
+    <p className="housekeeping-hint">Complete work in its original section. Assignments clear when the task is completed. Deadlines are optional and shown in each person’s local time.</p>
   </section>;
 }

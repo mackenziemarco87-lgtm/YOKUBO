@@ -45,7 +45,7 @@ export function WorkspaceNavigation() {
     <button className="platform-menu-toggle" type="button" aria-expanded={open} aria-controls="maintenance-sidebar" onClick={() => setOpen(!open)}>{open ? "Close menu" : "☰  Menu"}</button>
     <aside id="maintenance-sidebar" className={`platform-sidebar${open ? " is-open" : ""}`} aria-label="Maintenance navigation">
       <Link href="/workspace" className="platform-sidebar-brand"><span>y</span> YOKUBO</Link>
-      <nav className="platform-hotel-menu"><p>YOUR HOTEL</p><Link className="platform-hotel-link" href="/workspace">← All workspaces</Link><Link className="platform-hotel-link" href={`${hotelPath}/maintenance#tasks`}>✓ Tasks</Link><Link className="platform-hotel-link" href={`${hotelPath}/maintenance#team-messages`}>✉ Messages</Link><Link className="platform-hotel-link is-active" href={`${hotelPath}/maintenance#maintenance`}>◇ Maintenance</Link></nav>
+      <nav className="platform-hotel-menu"><p>YOUR HOTEL</p><Link className="platform-hotel-link" href="/workspace">← All workspaces</Link><Link className="platform-hotel-link" href={`${hotelPath}/maintenance#tasks`}>✓ Tasks</Link><Link className="platform-hotel-link" href={`${hotelPath}/maintenance#task-notifications`}>♢ Notifications</Link><Link className="platform-hotel-link" href={`${hotelPath}/maintenance#team-messages`}>✉ Messages</Link><Link className="platform-hotel-link is-active" href={`${hotelPath}/maintenance#maintenance`}>◇ Maintenance</Link></nav>
     </aside>
   </>);
   return (
@@ -61,6 +61,7 @@ export function WorkspaceNavigation() {
             <p>THIS HOTEL</p>
             <Link href={hotelPath} className={`platform-hotel-link${pathname === hotelPath ? " is-active" : ""}`} onClick={() => setOpen(false)}><span aria-hidden="true">▦</span> Overview</Link>
             <Link href={`${hotelPath}#tasks`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">✓</span> Tasks</Link>
+            <Link href={`${hotelPath}#task-notifications`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">♢</span> Notifications</Link>
             <Link href={`${hotelPath}#team-messages`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">✉</span> Messages</Link>
             <Link href={`${hotelPath}#daily-figures`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">◔</span> Daily figures</Link>
             <Link href={`${hotelPath}#hotel-requests`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">≡</span> Requests</Link>

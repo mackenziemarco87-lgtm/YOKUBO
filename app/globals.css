@@ -436,7 +436,13 @@ body { background: #0b1220; color: #e6edf7; }
 .hotel-dashboard #reports { scroll-margin-top:20px; }
 .hotel-dashboard #team { scroll-margin-top:20px; }
 .hotel-dashboard #guest-experience { scroll-margin-top:20px; }
-.hotel-dashboard #tasks, .hotel-dashboard #team-messages { scroll-margin-top:20px; }
+.hotel-dashboard #tasks, .hotel-dashboard #team-messages, .hotel-dashboard #task-notifications { scroll-margin-top:20px; }
+.notice-list { list-style:none; margin:15px 0 0; padding:0; }
+.notice-list li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid #273d51; }
+.notice-list strong,.notice-list span,.notice-list time { display:block; }
+.notice-list strong { color:#e9f3fa; font-size:13px; }
+.notice-list span { margin-top:5px; color:#bcd0dd; font-size:12px; }
+.notice-list time { margin-top:5px; color:#91aabd; font-size:10px; }
 .tasks-list,.message-list { list-style:none; margin:0; padding:0; }
 .tasks-list li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #273d51; }
 .tasks-list strong,.tasks-list span { display:block; overflow-wrap:anywhere; }
@@ -448,7 +454,9 @@ body { background: #0b1220; color: #e6edf7; }
 .task-assignment-row > div > a { display:inline-block; margin-top:7px; }
 .task-assignment-form { display:flex; flex-wrap:wrap; align-items:end; gap:7px; }
 .task-assignment-form label { display:grid; gap:5px; color:#a5c1d0; font-size:11px; font-weight:700; }
-.task-assignment-form select { min-width:150px; max-width:240px; min-height:34px; padding:0 8px; border:1px solid #35566b; border-radius:8px; color:#e7f2fa; background:#102438; font:inherit; }
+.task-assignment-form select,.task-assignment-form input[type="datetime-local"] { min-width:150px; max-width:240px; min-height:34px; padding:0 8px; border:1px solid #35566b; border-radius:8px; color:#e7f2fa; background:#102438; font:inherit; }
+.task-assignment-form small { flex-basis:100%; color:#91aabd; font-size:10px; }
+.task-time-error { flex-basis:100%; color:#ffb6a7; font-size:11px; }
 .message-form { display:grid; gap:8px; margin-top:22px; }
 .message-form label { color:#d6e6f1; font-size:12px; font-weight:700; }
 .message-form select,.message-form textarea,.team-member-row input { width:100%; min-width:0; padding:10px 12px; border:1px solid #35516a; border-radius:9px; color:#edf7ff; background:#0a1829; font:inherit; font-size:13px; }
