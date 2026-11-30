@@ -1,0 +1,1 @@
+{"buildCommand":"node --experimental-strip-types --test yokubo-plan-foundation/task-notifications.test.mjs && node --test yokubo-plan-foundation/task-assignments.test.mjs && pnpm build"}
