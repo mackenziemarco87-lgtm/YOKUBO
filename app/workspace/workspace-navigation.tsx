@@ -41,6 +41,13 @@ export function WorkspaceNavigation() {
   const pathname = usePathname();
   const workspaceId = pathname.match(/^\/workspace\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i)?.[1];
   const hotelPath = workspaceId ? `/workspace/${workspaceId}` : null;
+  if (hotelPath && pathname === `${hotelPath}/maintenance`) return (<>
+    <button className="platform-menu-toggle" type="button" aria-expanded={open} aria-controls="maintenance-sidebar" onClick={() => setOpen(!open)}>{open ? "Close menu" : "☰  Menu"}</button>
+    <aside id="maintenance-sidebar" className={`platform-sidebar${open ? " is-open" : ""}`} aria-label="Maintenance navigation">
+      <Link href="/workspace" className="platform-sidebar-brand"><span>y</span> YOKUBO</Link>
+      <nav className="platform-hotel-menu"><p>YOUR HOTEL</p><Link className="platform-hotel-link" href="/workspace">← All workspaces</Link><Link className="platform-hotel-link is-active" href={`${hotelPath}/maintenance`}>◇ Maintenance</Link></nav>
+    </aside>
+  </>);
   return (
     <>
       <button className="platform-menu-toggle" type="button" aria-expanded={open} aria-controls="platform-sidebar" onClick={() => setOpen(!open)}>

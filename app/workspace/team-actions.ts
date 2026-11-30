@@ -10,7 +10,7 @@ export async function inviteTeammate(formData: FormData) {
   const path = `/workspace/${id}`;
   const email = String(formData.get("email") || "").trim().toLowerCase();
   const role = String(formData.get("role") || "");
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !["admin", "member"].includes(role)) redirect(path + "?team=invalid#team");
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !["admin", "member", "maintenance", "executive_housekeeper", "reception"].includes(role)) redirect(path + "?team=invalid#team");
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/sign-in");

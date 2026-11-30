@@ -12,6 +12,7 @@ import { addMovement, updateMovement } from "./front-desk-actions";
 import { updateRoomOccupancy } from "./occupancy-actions";
 import { addMaintenance, updateMaintenance } from "./maintenance-actions";
 import { inviteTeammate, revokeInvitation, removeTeammate } from "../team-actions";
+import { invitationRoles, teamRoleLabel } from "../team-roles";
 
 export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string; maintenance?: string; team?: string }> }) {
   const { id } = await params;
@@ -30,6 +31,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
 
   if (membershipError) throw new Error("Unable to load workspace membership");
   if (!membership) notFound();
+  if (membership.role === "maintenance") redirect(`/workspace/${id}/maintenance`);
 
   const { data: workspace, error: workspaceError } = await supabase
     .from("workspaces")
@@ -55,7 +57,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   const { data: rooms, error: housekeepingError } = housekeepingResult;
   const { data: movements, error: frontDeskError } = frontDeskResult;
   const { data: issues, error: maintenanceError } = maintenanceResult;
-  const canEdit = ["owner", "admin"].includes(membership.role);
+  const canEdit = ["owner", "admin", "executive_housekeeper", "reception"].includes(membership.role);
   const [teamResult, inviteResult] = canEdit ? await Promise.all([
     supabase.rpc("list_workspace_team", { target_workspace: id }),
     supabase.rpc("list_workspace_invitations", { target_workspace: id }),
@@ -252,12 +254,12 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
             {status.team === "removed" && <p className="workspace-notice" role="status">Team member removed from this workspace.</p>}
             {status.team === "duplicate" && <p className="workspace-error" role="alert">This person is already a member or has a pending invitation.</p>}
             {(status.team === "invalid" || status.team === "error") && <p className="workspace-error" role="alert">Couldn’t save the invitation. Check the email and try again.</p>}
-            <form action={inviteTeammate} className="housekeeping-add"><input type="hidden" name="workspace_id" value={id} /><label>Teammate’s email<input name="email" type="email" maxLength={254} required placeholder="name@example.com" /></label><label>Role<select name="role" defaultValue="member"><option value="member">Staff</option><option value="admin">Manager</option></select></label><button type="submit">Create invitation</button></form>
-            <p className="housekeeping-hint">Managers can manage hotel details, agents and invitations. Staff can update hotel operations. Invitations appear after your teammate signs in with their verified email; no invitation email is sent. Plan team limits are not yet enforced in this test.</p>
+            <form action={inviteTeammate} className="housekeeping-add"><input type="hidden" name="workspace_id" value={id} /><label>Teammate’s email<input name="email" type="email" maxLength={254} required placeholder="name@example.com" /></label><label>Role<select name="role" defaultValue="member">{invitationRoles.map(role => <option key={role.value} value={role.value}>{role.label}</option>)}</select></label><button type="submit">Create invitation</button></form>
+            <p className="housekeeping-hint">Managers, Executive Housekeepers and Reception have full manager access, including invitations. Maintenance can only access maintenance. Staff can update hotel operations. Invitations appear after your teammate signs in with their verified email; no invitation email is sent. Plan team limits are not yet enforced in this test.</p>
             <div className="hotel-request-list-heading"><h3>Team members</h3><span>{team.length} members</span></div>
-            {team.map(member => <div className="hotel-request-item" key={member.user_id}><div className="hotel-request-copy"><strong>{member.email}</strong><span>{member.role === "owner" ? "Owner" : member.role === "admin" ? "Manager" : "Staff"}</span></div>{member.user_id !== user.id && member.role !== "owner" && (membership.role === "owner" || member.role === "member") && <form action={removeTeammate}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="user_id" value={member.user_id} /><button className="hotel-request-action" type="submit">Remove access</button></form>}</div>)}
+            {team.map(member => <div className="hotel-request-item" key={member.user_id}><div className="hotel-request-copy"><strong>{member.email}</strong><span>{teamRoleLabel(member.role)}</span></div>{member.user_id !== user.id && member.role !== "owner" && (membership.role === "owner" || ["member","maintenance"].includes(member.role)) && <form action={removeTeammate}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="user_id" value={member.user_id} /><button className="hotel-request-action" type="submit">Remove access</button></form>}</div>)}
             <div className="hotel-request-list-heading"><h3>Pending invitations</h3><span>{invites.length} pending</span></div>
-            {invites.length ? invites.map(invite => <div className="hotel-request-item" key={invite.id}><div className="hotel-request-copy"><strong>{invite.email}</strong><span>{invite.role === "admin" ? "Manager" : "Staff"}</span></div><form action={revokeInvitation}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="invitation_id" value={invite.id} /><button className="hotel-request-action" type="submit">Cancel invitation</button></form></div>) : <p className="housekeeping-hint">No pending invitations.</p>}
+            {invites.length ? invites.map(invite => <div className="hotel-request-item" key={invite.id}><div className="hotel-request-copy"><strong>{invite.email}</strong><span>{teamRoleLabel(invite.role)}</span></div><form action={revokeInvitation}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="invitation_id" value={invite.id} /><button className="hotel-request-action" type="submit">Cancel invitation</button></form></div>) : <p className="housekeeping-hint">No pending invitations.</p>}
           </> : <p className="hotel-section-message">Your workspace owner or manager can manage team invitations.</p>}
         </section>
         <section className="hotel-demo-banner" aria-labelledby="hotel-demo-title">

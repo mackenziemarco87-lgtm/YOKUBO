@@ -11,7 +11,7 @@ async function context(formData: FormData) {
   if (!user) redirect("/sign-in");
   const { data: membership, error } = await supabase.from("workspace_members").select("role").eq("workspace_id", id).eq("user_id", user.id).maybeSingle();
   if (error || !membership) redirect("/workspace");
-  return { id, user, supabase, path: `/workspace/${id}` };
+  return { id, user, supabase, path: `/workspace/${id}${membership.role === "maintenance" ? "/maintenance" : ""}` };
 }
 export async function addMaintenance(formData: FormData) {
   const { id, user, supabase, path } = await context(formData);

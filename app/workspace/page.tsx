@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createWorkspace } from "./actions";
 import { acceptInvitation } from "./team-actions";
+import { teamRoleLabel } from "./team-roles";
 
 type WorkspacePageProps = {
   searchParams: Promise<{ created?: string; error?: string; setup?: string; invitation?: string }>;
@@ -68,7 +69,7 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
           operations data.
         </p>
         {params.invitation === "error" && <p className="workspace-error" role="alert">This invitation could not be accepted. Check you signed in with the invited and verified email.</p>}
-        {invitationsError ? <p className="workspace-error">Invitations could not be loaded.</p> : invitations?.length ? <section className="workspace-card" aria-labelledby="invitations-title"><h2 id="invitations-title">Your invitations</h2>{invitations.map((invite: {id:string;workspace_name:string;role:string}) => <div className="hotel-request-item" key={invite.id}><div className="hotel-request-copy"><strong>{invite.workspace_name}</strong><span>{invite.role === "admin" ? "Manager" : "Staff"}</span></div><form action={acceptInvitation}><input type="hidden" name="invitation_id" value={invite.id} /><button type="submit" className="hotel-request-action">Accept invitation</button></form></div>)}</section> : null}
+        {invitationsError ? <p className="workspace-error">Invitations could not be loaded.</p> : invitations?.length ? <section className="workspace-card" aria-labelledby="invitations-title"><h2 id="invitations-title">Your invitations</h2>{invitations.map((invite: {id:string;workspace_name:string;role:string}) => <div className="hotel-request-item" key={invite.id}><div className="hotel-request-copy"><strong>{invite.workspace_name}</strong><span>{teamRoleLabel(invite.role)}</span></div><form action={acceptInvitation}><input type="hidden" name="invitation_id" value={invite.id} /><button type="submit" className="hotel-request-action">Accept invitation</button></form></div>)}</section> : null}
 
         {params.created === "1" && (
           <p className="workspace-notice" role="status">
@@ -140,7 +141,7 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
                       <div className="workspace-card-mark" aria-hidden="true">Y</div>
                       <div>
                         <h2>{workspace.name}</h2>
-                        <p>Hotel workspace · {role ?? "member"}</p>
+                        <p>Hotel workspace · {teamRoleLabel(role ?? "member")}</p>
                       </div>
                     <span className="workspace-card-arrow" aria-hidden="true">→</span>
                     </Link>

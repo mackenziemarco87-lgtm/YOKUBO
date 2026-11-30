@@ -18,7 +18,7 @@ export async function saveHotelProfile(formData: FormData) {
   if (!user) redirect("/sign-in");
   const { data: membership } = await supabase.from("workspace_members").select("role")
     .eq("workspace_id", id).eq("user_id", user.id).maybeSingle();
-  if (!membership || !["owner", "admin"].includes(membership.role)) redirect("/workspace");
+  if (!membership || !["owner", "admin", "executive_housekeeper", "reception"].includes(membership.role)) redirect("/workspace");
   const { error } = await supabase.from("hotel_profiles").upsert({
     workspace_id: id, city, room_count: rooms, updated_at: new Date().toISOString(),
   }, { onConflict: "workspace_id" });

@@ -18,8 +18,9 @@ export default async function HotelAgents({ params, searchParams }: { params: Pr
   ]);
   if (membershipError || workspaceError) throw new Error("Unable to load workspace");
   if (!membership || !workspace) notFound();
+  if (membership.role === "maintenance") notFound();
   const { data: agents, error } = await supabase.from("hotel_agents").select("id,name,job,created_at").eq("workspace_id", id).order("created_at", { ascending: false });
-  const editable = ["owner", "admin"].includes(membership.role);
+  const editable = ["owner", "admin", "executive_housekeeper", "reception"].includes(membership.role);
   return <main className="workspace-page">
     <header className="workspace-topbar"><Link className="yokubo-brand" href="/workspace"><span className="yokubo-mark">y</span><span>YOKUBO</span></Link><span className="workspace-account">{user.email}</span></header>
     <section className="workspace-content agent-studio">
@@ -61,4 +62,3 @@ export default async function HotelAgents({ params, searchParams }: { params: Pr
     </section>
   </main>;
 }
-
