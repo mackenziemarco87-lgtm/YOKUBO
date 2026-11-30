@@ -432,6 +432,7 @@ body { background: #0b1220; color: #e6edf7; }
 .hotel-request-empty p { margin:7px 0 0; color:#91aabd; font-size:11px; }
 .hotel-dashboard #housekeeping { scroll-margin-top:20px; }
 .hotel-dashboard #front-desk { scroll-margin-top:20px; }
+.hotel-dashboard #maintenance { scroll-margin-top:20px; }
 .frontdesk-room-overview { margin-top:24px; padding:20px; border:1px solid #2a485f; border-radius:14px; background:#0c2031; }
 .frontdesk-room-heading { display:flex; justify-content:space-between; align-items:start; gap:16px; }
 .frontdesk-room-heading h3 { margin:6px 0; color:#e8f4fb; font-size:18px; }

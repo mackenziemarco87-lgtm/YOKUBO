@@ -10,8 +10,9 @@ import { saveDailyFigures } from "./daily-actions";
 import { saveRoomStatus } from "./housekeeping-actions";
 import { addMovement, updateMovement } from "./front-desk-actions";
 import { updateRoomOccupancy } from "./occupancy-actions";
+import { addMaintenance, updateMaintenance } from "./maintenance-actions";
 
-export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string }> }) {
+export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string; maintenance?: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
 
@@ -38,19 +39,21 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
   if (workspaceError) throw new Error("Unable to load workspace");
   if (!workspace) notFound();
 
-  const [status, profileResult, requestsResult, figuresResult, housekeepingResult, frontDeskResult] = await Promise.all([
+  const [status, profileResult, requestsResult, figuresResult, housekeepingResult, frontDeskResult, maintenanceResult] = await Promise.all([
     searchParams,
     supabase.from("hotel_profiles").select("city, room_count").eq("workspace_id", id).maybeSingle(),
     supabase.from("hotel_requests").select("id, title, room, status, created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
     supabase.from("hotel_daily_figures").select("figure_date,occupied_rooms,total_rooms,arrivals,departures").eq("workspace_id", id).order("figure_date", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("housekeeping_rooms").select("room,status,occupancy_status,updated_at").eq("workspace_id", id).order("room"),
     supabase.from("front_desk_movements").select("id,room,movement_date,movement_type,status").eq("workspace_id", id).order("movement_date", { ascending: false }).order("created_at", { ascending: false }),
+    supabase.from("hotel_maintenance").select("id,title,room,status,created_at").eq("workspace_id", id).order("created_at", { ascending: false }),
   ]);
   const { data: profile, error: profileError } = profileResult;
   const { data: requests, error: requestsError } = requestsResult;
   const { data: figures, error: figuresError } = figuresResult;
   const { data: rooms, error: housekeepingError } = housekeepingResult;
   const { data: movements, error: frontDeskError } = frontDeskResult;
+  const { data: issues, error: maintenanceError } = maintenanceResult;
   const canEdit = ["owner", "admin"].includes(membership.role);
   const openRequests = requests?.filter((item) => item.status !== "completed") ?? [];
   const completedRequests = requests?.filter((item) => item.status === "completed") ?? [];
@@ -69,7 +72,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           <p>Your hotel, at a glance. {profileError ? "Location unavailable." : profile?.city ? `Based in ${profile.city}.` : "Add a location to complete your hotel details."}</p>
         </div><a className="hotel-dashboard-primary" href="#hotel-requests"><span aria-hidden="true">＋</span> Add request</a></div>
         <nav className="hotel-dashboard-nav" aria-label="Workspace tools">
-          <a href="#hotel-overview">Overview</a><a href="#daily-figures">Daily figures</a><a href="#hotel-requests">Requests</a><a href="#housekeeping">Housekeeping</a><a href="#front-desk">Front desk</a><a href="#hotel-details">Hotel details</a><Link href={`/workspace/${id}/agents`}>AI agents</Link><Link href="/index.html">View demo</Link>
+          <a href="#hotel-overview">Overview</a><a href="#daily-figures">Daily figures</a><a href="#hotel-requests">Requests</a><a href="#housekeeping">Housekeeping</a><a href="#front-desk">Front desk</a><a href="#maintenance">Maintenance</a><a href="#hotel-details">Hotel details</a><Link href={`/workspace/${id}/agents`}>AI agents</Link><Link href="/index.html">View demo</Link>
         </nav>
         <section id="hotel-overview" aria-labelledby="hotel-overview-title">
           <div className="hotel-dashboard-section-heading"><div><p className="hotel-dashboard-overline">OVERVIEW</p><h2 id="hotel-overview-title">Your hotel at a glance</h2></div><span className="hotel-data-badge">YOUR WORKSPACE</span></div>
@@ -201,6 +204,17 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
               <div className="hotel-request-copy"><strong>Room {item.room} · {item.movement_type === "arrival" ? "Arrival" : "Departure"}</strong><span className={item.status === "completed" ? "is-done" : ""}>{item.movement_date} · {item.status === "completed" ? "Completed" : "Expected"}</span><span className="frontdesk-cleaning-status">{housekeepingError ? "Cleaning status unavailable" : (() => { const room = rooms?.find(entry => entry.room === item.room); return room ? `Housekeeping: ${room.status === "clean" ? "Clean" : room.status === "in_progress" ? "In progress" : "Needs cleaning"}` : "Housekeeping: Not recorded"; })()}</span></div>
               <form action={updateMovement}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="movement_id" value={item.id} /><input type="hidden" name="status" value={item.status === "expected" ? "completed" : "expected"} /><button className="hotel-request-action" type="submit">{item.status === "expected" ? "Mark completed" : "Reopen"}</button></form>
             </div>) : <div className="hotel-request-empty"><strong>No arrivals or departures yet</strong><p>Add a room and date above to get started.</p></div>}
+          </>}
+        </section>
+        <section id="maintenance" className="hotel-detail-section" aria-labelledby="maintenance-title">
+          <div className="hotel-section-title"><span className="hotel-section-emblem is-amber" aria-hidden="true">◇</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="maintenance-title">Maintenance</h2><p>Keep track of repairs and issues in your hotel.</p></div>{!maintenanceError && <span className="hotel-section-badge">{issues?.filter(issue => issue.status !== "resolved").length ?? 0} ACTIVE</span>}</div>
+          {maintenanceError ? <p className="hotel-section-message">Maintenance could not be loaded. Please try again later.</p> : <>
+            {(status.maintenance === "added" || status.maintenance === "updated") && <p className="workspace-notice" role="status">Maintenance issue saved.</p>}
+            {(status.maintenance === "invalid" || status.maintenance === "error") && <p className="workspace-error" role="alert">Couldn’t save the issue. Check the details and try again.</p>}
+            <form action={addMaintenance} className="hotel-request-add"><input type="hidden" name="workspace_id" value={id} /><label htmlFor="maintenance-issue">What needs repairing?</label><div className="hotel-request-fields"><input id="maintenance-issue" name="title" maxLength={200} required placeholder="e.g. Air conditioning not working" /><label htmlFor="maintenance-room">Room (optional)<input id="maintenance-room" name="room" maxLength={40} placeholder="e.g. 205" /></label><button type="submit">＋ Add issue</button></div></form>
+            <p className="housekeeping-hint">Issues are recorded manually. Adding an issue does not change room availability.</p>
+            <div className="hotel-request-list-heading"><h3>All maintenance issues</h3><span>{issues?.length ?? 0} total</span></div>
+            {issues?.length ? issues.map(issue => <div className="hotel-request-item" key={issue.id}><span className={`hotel-request-icon${issue.status === "resolved" ? " is-done" : ""}`} aria-hidden="true">{issue.status === "resolved" ? "✓" : "!"}</span><div className="hotel-request-copy"><strong>{issue.title}</strong><span className={issue.status === "resolved" ? "is-done" : ""}>{issue.room ? `Room ${issue.room} · ` : ""}{issue.status === "resolved" ? "Resolved" : issue.status === "in_progress" ? "In progress" : "Open"}</span></div><form action={updateMaintenance}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="issue_id" value={issue.id} /><label className="hotel-request-status-label">Status<select name="status" defaultValue={issue.status} aria-label={`Status for ${issue.title}`}><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></label><button className="hotel-request-action" type="submit">Update</button></form></div>) : <div className="hotel-request-empty"><strong>No maintenance issues yet</strong><p>Add an issue above to keep your team informed.</p></div>}
           </>}
         </section>
         <section className="hotel-demo-banner" aria-labelledby="hotel-demo-title">
