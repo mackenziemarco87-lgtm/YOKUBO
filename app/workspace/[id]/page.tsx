@@ -186,6 +186,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           {frontDeskError ? <p className="hotel-section-message">Front desk records could not be loaded. Please try again later.</p> : <>
             {(status.frontdesk === "added" || status.frontdesk === "updated") && <p className="workspace-notice" role="status">Front desk record saved.</p>}
             {(status.frontdesk === "invalid" || status.frontdesk === "error") && <p className="workspace-error" role="alert">Couldn’t save the record. Check the room and date, then try again.</p>}
+            {status.frontdesk === "room" && <p className="workspace-error" role="alert">Add this room in Housekeeping before completing its check-in.</p>}
             <form action={addMovement} className="housekeeping-add frontdesk-add">
               <input type="hidden" name="workspace_id" value={id} />
               <label>Room number<input name="room" maxLength={40} required placeholder="e.g. 205" /></label>
@@ -193,7 +194,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
               <label>Type<select name="movement_type" defaultValue="arrival"><option value="arrival">Arrival / check-in</option><option value="departure">Departure / check-out</option></select></label>
               <button type="submit">Add record</button>
             </form>
-            <p className="housekeeping-hint">Completing a departure marks that room as needing cleaning. These records do not change your daily figures.</p>
+            <p className="housekeeping-hint">Completing a check-in marks the room occupied. Completing a check-out marks it vacant and needing cleaning. Add rooms in Housekeeping before check-in. Daily figures are separate.</p>
             <div className="hotel-request-list-heading"><h3>Arrivals and departures</h3><span>{movements?.length ?? 0} records</span></div>
             {movements?.length ? movements.map(item => <div className="hotel-request-item" key={item.id}>
               <span className={`hotel-request-icon${item.status === "completed" ? " is-done" : ""}`} aria-hidden="true">{item.status === "completed" ? "✓" : "↗"}</span>

@@ -31,6 +31,7 @@ export async function updateMovement(formData: FormData) {
   const { error } = await supabase.rpc("update_front_desk_status", {
     target_workspace: id, target_movement: movementId, new_status: status,
   });
+  if (error?.message === "Add this room in housekeeping before completing check-in") redirect(path + "?frontdesk=room#front-desk");
   if (error) redirect(path + "?frontdesk=error#front-desk");
   revalidatePath(path);
   redirect(path + "?frontdesk=updated#front-desk");
