@@ -8,7 +8,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function POST(request: Request) {
   // Explicit opt-in; deploying this code alone never calls a billable service.
   const key = process.env.YOKUBO_TEST_GEMINI_KEY;
-  if (process.env.YOKUBO_TEST_AI_ENABLED !== "true" || !key || process.env.VERCEL_ENV === "production") {
+  if (process.env.YOKUBO_TEST_AI_ENABLED !== "true" || !key || process.env.VERCEL_ENV !== "preview") {
     return NextResponse.json({ error: "Real AI testing is not configured yet." }, { status: 503 });
   }
   const origin = request.headers.get("origin");
