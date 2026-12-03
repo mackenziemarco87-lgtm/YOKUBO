@@ -7,7 +7,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(request: Request) {
   // Explicit opt-in; deploying this code alone never calls a billable service.
-  const key = process.env.YOKUBO_TEST_GEMINI_KEY;
+  const key = process.env.YOKUBO_TEST_OPENROUTER_KEY;
   if (process.env.YOKUBO_TEST_AI_ENABLED !== "true" || !key || process.env.VERCEL_ENV !== "preview") {
     return NextResponse.json({ error: "Real AI testing is not configured yet." }, { status: 503 });
   }
@@ -37,14 +37,17 @@ export async function POST(request: Request) {
   if (limitError) return NextResponse.json({ error: "An active test subscription and workspace access are required." }, { status: 403 });
   if (!allowed) return NextResponse.json({ error: "Daily test limit reached. Try again tomorrow." }, { status: 429 });
   try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
-      method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: `You are a test assistant. Follow the creator's instructions and use their business facts. Do not invent business details; say when information is missing. Do not claim to perform actions or access services you do not have.\nAgent name: ${agent.name}\nRole: ${agent.job}\nCreator instructions: ${agent.instructions}\nBusiness facts: ${agent.knowledge || "No business facts provided."}` }] }, contents: [{ role: "user", parts: [{ text: message.trim() }] }], generationConfig: { maxOutputTokens: 512 } }),
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST", headers: { "content-type": "application/json", "authorization": `Bearer ${key}` }, signal: AbortSignal.timeout(30000),
+      body: JSON.stringify({ model: "openrouter/free", max_tokens: 512, messages: [
+        { role: "system", content: `You are a test assistant. Follow the creator's instructions and use their business facts. Do not invent business details; say when information is missing. Do not claim to perform actions or access services you do not have.\nAgent name: ${agent.name}\nRole: ${agent.job}\nCreator instructions: ${agent.instructions}\nBusiness facts: ${agent.knowledge || "No business facts provided."}` },
+        { role: "user", content: message.trim() },
+      ] }),
     });
     if (!response.ok) return NextResponse.json({ error: "AI service unavailable. Please try again later." }, { status: 502 });
     const result = await response.json();
-    const reply = result.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text || "").join("").trim();
-    if (!reply) return NextResponse.json({ error: "The AI service returned no answer. Try another question." }, { status: 502 });
+    const reply = result.choices?.[0]?.message?.content;
+    if (typeof reply !== "string" || !reply.trim()) return NextResponse.json({ error: "The AI service returned no answer. Try another question." }, { status: 502 });
     return NextResponse.json({ reply }, { headers: { "Cache-Control": "no-store" } });
   } catch { return NextResponse.json({ error: "AI service unavailable. Please try again later." }, { status: 502 }); }
 }
