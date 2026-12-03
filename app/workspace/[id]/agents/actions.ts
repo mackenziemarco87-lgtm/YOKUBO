@@ -39,3 +39,18 @@ export async function updateAgent(formData: FormData) {
   redirect(`/workspace/${id}/agents?status=${error ? "error" : "updated"}`);
 }
 
+export async function updateAgentKnowledge(formData: FormData) {
+  const id = String(formData.get("workspace_id") || "");
+  const agentId = String(formData.get("agent_id") || "");
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(id) || !uuid.test(agentId)) redirect("/workspace");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/sign-in");
+  const { error } = await supabase.rpc("update_agent_knowledge", {
+    target_workspace_id: id, target_agent_id: agentId,
+    agent_knowledge: String(formData.get("knowledge") || ""),
+  });
+  redirect(`/workspace/${id}/agents?status=${error ? "error" : "knowledge"}`);
+}
+

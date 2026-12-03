@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createAgent, updateAgent } from "./actions";
+import { createAgent, updateAgent, updateAgentKnowledge } from "./actions";
 import { AgentTest } from "./agent-test";
 
 export default async function HotelAgents({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ status?: string }> }) {
@@ -19,7 +19,7 @@ export default async function HotelAgents({ params, searchParams }: { params: Pr
   if (membershipError || workspaceError) throw new Error("Unable to load workspace");
   if (!membership || !workspace) notFound();
   if (membership.role === "maintenance") notFound();
-  const { data: agents, error } = await supabase.from("hotel_agents").select("id,name,job,instructions,created_at").eq("workspace_id", id).order("created_at", { ascending: false });
+  const { data: agents, error } = await supabase.from("hotel_agents").select("id,name,job,instructions,knowledge,created_at").eq("workspace_id", id).order("created_at", { ascending: false });
   const editable = ["owner", "admin"].includes(membership.role);
   return <main className="workspace-page">
     <header className="workspace-topbar"><Link className="yokubo-brand" href="/workspace"><span className="yokubo-mark">y</span><span>YOKUBO</span></Link><span className="workspace-account">{user.email}</span></header>
@@ -34,16 +34,17 @@ export default async function HotelAgents({ params, searchParams }: { params: Pr
       <div className="agent-summary" aria-label="Agent Studio overview">
         <div><span className="agent-summary-icon" aria-hidden="true">✧</span><span><strong>{error ? "—" : agents?.length ?? 0}</strong><small>Saved agents</small></span></div>
         <div><span className="agent-summary-icon" aria-hidden="true">◌</span><span><strong>Free demo</strong><small>Sample replies</small></span></div>
-        <div><span className="agent-summary-icon" aria-hidden="true">⌂</span><span><strong>{workspace.name}</strong><small>Hotel workspace</small></span></div>
+        <div><span className="agent-summary-icon" aria-hidden="true">⌂</span><span><strong>{workspace.name}</strong><small>Workspace</small></span></div>
       </div>
       {state.status === "created" && <p className="workspace-notice" role="status">Agent configuration saved.</p>}
       {state.status === "updated" && <p className="workspace-notice" role="status">Agent changes saved.</p>}
+      {state.status === "knowledge" && <p className="workspace-notice" role="status">Business information saved.</p>}
       {state.status === "limit" && <p className="workspace-error" role="alert">You have reached the agent limit for your plan.</p>}
       {state.status === "plan" && <p className="workspace-error" role="alert">An active test trial or subscription is needed to create agents.</p>}
       {state.status === "error" && <p className="workspace-error" role="alert">Couldn’t save the agent. Check your details and try again.</p>}
       {error ? <p className="workspace-error" role="alert">Agent Studio is not set up in this test database yet.</p> : <>
-        <section className="agent-list-section" aria-labelledby="saved-agents-title"><div className="agent-section-heading"><div><h2 id="saved-agents-title">Your agents</h2><p>Manage and try your hotel assistants.</p></div><span className="agent-count">{agents?.length ?? 0} saved</span></div><div className="agent-card-grid">
-          {agents?.length ? agents.map(agent => <article className="agent-saved-card" key={agent.id}><div className="agent-card-top"><span className="agent-avatar" aria-hidden="true">{agent.name.trim().charAt(0).toUpperCase() || "✦"}</span><span className="agent-status"><span aria-hidden="true">●</span> Demo</span></div><h3>{agent.name}</h3><p>{agent.job}</p><div className="agent-card-divider"/>{editable && <details className="agent-test"><summary>Edit agent</summary><form action={updateAgent} className="workspace-create-form"><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="agent_id" value={agent.id} /><label htmlFor={`name-${agent.id}`}>Agent name</label><input id={`name-${agent.id}`} name="name" defaultValue={agent.name} maxLength={80} required /><label htmlFor={`job-${agent.id}`}>Role</label><input id={`job-${agent.id}`} name="job" defaultValue={agent.job} maxLength={120} required /><label htmlFor={`instructions-${agent.id}`}>Instructions</label><textarea id={`instructions-${agent.id}`} name="instructions" defaultValue={agent.instructions} maxLength={4000} rows={5} required /><button className="workspace-action" type="submit">Save changes</button></form></details>}<AgentTest agentId={agent.id} agentName={agent.name} /></article>) : <div className="agent-empty"><strong>Your first agent starts here</strong><p>Give your assistant a name and a job below.</p></div>}
+        <section className="agent-list-section" aria-labelledby="saved-agents-title"><div className="agent-section-heading"><div><h2 id="saved-agents-title">Your agents</h2><p>Manage and try your assistants.</p></div><span className="agent-count">{agents?.length ?? 0} saved</span></div><div className="agent-card-grid">
+          {agents?.length ? agents.map(agent => <article className="agent-saved-card" key={agent.id}><div className="agent-card-top"><span className="agent-avatar" aria-hidden="true">{agent.name.trim().charAt(0).toUpperCase() || "✦"}</span><span className="agent-status"><span aria-hidden="true">●</span> Demo</span></div><h3>{agent.name}</h3><p>{agent.job}</p><div className="agent-card-divider"/>{editable && <details className="agent-test"><summary>Edit agent</summary><form action={updateAgent} className="workspace-create-form"><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="agent_id" value={agent.id} /><label htmlFor={`name-${agent.id}`}>Agent name</label><input id={`name-${agent.id}`} name="name" defaultValue={agent.name} maxLength={80} required /><label htmlFor={`job-${agent.id}`}>Role</label><input id={`job-${agent.id}`} name="job" defaultValue={agent.job} maxLength={120} required /><label htmlFor={`instructions-${agent.id}`}>Instructions</label><textarea id={`instructions-${agent.id}`} name="instructions" defaultValue={agent.instructions} maxLength={4000} rows={5} required /><button className="workspace-action" type="submit">Save changes</button></form></details>}{editable && <details className="agent-test"><summary>Business information</summary><p>Add facts about your client's business, such as services, opening hours and policies. The sample chat does not use this information yet.</p><form action={updateAgentKnowledge} className="workspace-create-form"><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="agent_id" value={agent.id} /><label htmlFor={`knowledge-${agent.id}`}>Information for this agent</label><textarea id={`knowledge-${agent.id}`} name="knowledge" defaultValue={agent.knowledge} maxLength={12000} rows={7} placeholder="For example: Our shop is open Monday to Friday, 9am–6pm." /><button className="workspace-action" type="submit">Save information</button></form></details>}<AgentTest agentId={agent.id} agentName={agent.name} /></article>) : <div className="agent-empty"><strong>Your first agent starts here</strong><p>Give your assistant a name and a job below.</p></div>}
         </div></section>
         {editable ? <section id="create-agent" className="agent-create-section" aria-labelledby="create-agent-title">
           <div className="agent-form-intro">
