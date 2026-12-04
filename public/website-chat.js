@@ -37,7 +37,10 @@
       const response = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, credentials: "omit", body: JSON.stringify({ message: question, history: recent }) });
       const data = await response.json();
       if (!response.ok || typeof data.reply !== "string") { error.textContent = data.error || "Please try again later."; return; }
-      addMessage(question, "user"); addMessage(data.reply, "assistant"); history.push({ role: "user", content: question }, { role: "assistant", content: data.reply }); input.value = "";
+      addMessage(question, "user"); addMessage(data.reply, "assistant"); history.push({ role: "user", content: question }, { role: "assistant", content: data.reply });
+      // The service only accepts the last two exchanges; don't retain older messages in memory.
+      if (history.length > 4) history.splice(0, history.length - 4);
+      input.value = "";
     } catch { error.textContent = "Please try again later."; }
     finally { send.disabled = false; input.disabled = false; input.focus(); }
   });

@@ -11,9 +11,9 @@ const id = '11111111-1111-4111-8111-111111111111';
 const agentId = '22222222-2222-4222-8222-222222222222';
 const env = { VERCEL_ENV: 'preview', YOKUBO_WEBSITE_CHAT_ENABLED: 'true', YOKUBO_TEST_OPENROUTER_KEY: 'test-key', YOKUBO_WEBSITE_RATE_SALT: 'x'.repeat(32), NEXT_PUBLIC_SUPABASE_URL: 'https://czviflglxvhbmmjdphbm.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test-key' };
 
-function fixture({ enabled = true, credit = 'reserved', providerOk = true, websiteOrigin = 'https://example.com', envOverride = {} } = {}) {
+function fixture({ enabled = true, credit = 'reserved', providerOk = true, websiteOrigin = 'https://example.com', envOverride = {}, settlementFailures = 0 } = {}) {
   const calls = [];
-  const db = { from(table) { return { select() { return this; }, eq() { return this; }, async maybeSingle() { return { data: table === 'website_chat_sandbox' ? { enabled, agent_id: agentId } : { id: agentId, name: 'Test', job: 'Help', instructions: 'Be helpful', knowledge: 'Hours: 9 to 5', website_origin: websiteOrigin, website_greeting: 'Hello', website_color: '#087e83' }, error: null }; } }; }, async rpc(name, args) { calls.push({ name, args }); return { data: name === 'reserve_ai_answer_credit' ? credit : true, error: null }; } };
+  const db = { from(table) { return { select() { return this; }, eq() { return this; }, async maybeSingle() { return { data: table === 'website_chat_sandbox' ? { enabled, agent_id: agentId } : { id: agentId, name: 'Test', job: 'Help', instructions: 'Be helpful', knowledge: 'Hours: 9 to 5', website_origin: websiteOrigin, website_greeting: 'Hello', website_color: '#087e83' }, error: null }; } }; }, async rpc(name, args) { calls.push({ name, args }); if (name === 'finish_ai_answer_credit' && args.answered && settlementFailures-- > 0) return { data: null, error: { message: 'temporary failure' } }; return { data: name === 'reserve_ai_answer_credit' ? credit : true, error: null }; } };
   const exports = {};
   const fetch = async () => ({ ok: providerOk, json: async () => ({ choices: [{ message: { content: 'Hello!' } }] }) });
   vm.runInNewContext(source, { exports, process: { env: { ...env, ...envOverride } }, URL, Response, Request, Buffer, AbortSignal, fetch, require(name) { if (name === '@supabase/supabase-js') return { createClient: () => db }; if (name === 'node:crypto') return crypto; if (name === 'node:net') return net; throw Error(name); } });
@@ -31,6 +31,15 @@ test('one successful answer consumes one reserved credit', async () => {
 test('provider failure releases the reserved credit', async () => {
   const f = fixture({ providerOk: false }); const response = await f.POST(f.request());
   assert.equal(response.status, 502); assert.equal(f.calls.find(call => call.name === 'finish_ai_answer_credit').args.answered, false);
+});
+
+test('a temporary settlement failure is retried using the same reservation', async () => {
+  const f = fixture({ settlementFailures: 1 }); const response = await f.POST(f.request());
+  assert.equal(response.status, 200);
+  const settlements = f.calls.filter(call => call.name === 'finish_ai_answer_credit');
+  assert.equal(settlements.length, 2);
+  assert.equal(settlements[0].args.request_uuid, settlements[1].args.request_uuid);
+  assert.equal(settlements[1].args.answered, true);
 });
 
 test('exhausted credits and mismatched website are denied', async () => {

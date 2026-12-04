@@ -70,7 +70,8 @@ export async function POST(request: Request) {
     const result = await response.json();
     const reply = result.choices?.[0]?.message?.content;
     if (typeof reply !== "string" || !reply.trim()) return Response.json({ error: "No answer was available." }, { status: 502, headers });
-    const finished = await db.rpc("finish_ai_answer_credit", { request_uuid: reservation, answered: true });
+    let finished = await db.rpc("finish_ai_answer_credit", { request_uuid: reservation, answered: true });
+    if (finished.error) finished = await db.rpc("finish_ai_answer_credit", { request_uuid: reservation, answered: true });
     if (finished.error || !finished.data) return Response.json({ error: "Unable to complete the request." }, { status: 503, headers });
     settled = true;
     return Response.json({ reply }, { headers });
