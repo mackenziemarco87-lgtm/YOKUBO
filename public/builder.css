@@ -14,4 +14,8 @@
 .secondary-button, .agent-card-actions button, .preview-button, .preview-output, .agent-dialog input, .agent-dialog select, .agent-dialog textarea { background: #0a1629; color: #edf5ff; border-color: #34506d; }
 .agent-dialog label, .preview-heading b { color: #c6d9e8; }
 .prototype-notice { background: #123d48; border-color: #2a6972; color: #bdeaf0; }
+.template-card button, .sidebar-card a { color: #78dce9; border-color: #34506d; }
+.template-tag, .preview-box > p, .sidebar-footer { color: #9eb4c9; }
+.close-button { background: #20354c; color: #eaf2fc; }
+.secondary-button:hover, .agent-card-actions button:hover { background: #203b56; color: #effaff; }
 
