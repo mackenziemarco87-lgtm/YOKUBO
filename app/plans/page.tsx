@@ -9,8 +9,16 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/sign-in");
   const state = await searchParams;
-  const { data: subscriptions, error: subscriptionError } = await supabase.from("billing_subscriptions").select("status, stripe_price_id, trial_end").eq("user_id", user.id).order("updated_at", { ascending: false });
+  const [{ data: subscriptions, error: subscriptionError }, { data: usage, error: usageError }] = await Promise.all([
+    supabase.from("billing_subscriptions").select("stripe_subscription_id,status,stripe_price_id,trial_end,current_period_start,current_period_end").eq("user_id", user.id).in("stripe_price_id", ["price_1UgAJMBuFp984TxnNQJI9Jn7", "price_1UgAMGBuFp984TxniKRD3wxh"]).order("updated_at", { ascending: false }).order("stripe_subscription_id", { ascending: false }),
+    supabase.from("ai_usage_periods").select("subscription_id,period_start,units_used").eq("owner_id", user.id).order("period_start", { ascending: false }).limit(50),
+  ]);
   const hasActivePlan = subscriptions?.some((subscription) => ["trialing", "active"].includes(subscription.status)) ?? false;
+  const now = Date.now();
+  const current = subscriptions?.find(s => s.status === "active" || (s.status === "trialing" && s.trial_end && Date.parse(s.trial_end) > now));
+  const validPeriod = current?.current_period_start && current?.current_period_end && Date.parse(current.current_period_start) <= now && Date.parse(current.current_period_end) > now;
+  const used = current && validPeriod ? usage?.find(u => u.subscription_id === current.stripe_subscription_id && Date.parse(u.period_start) === Date.parse(current.current_period_start))?.units_used ?? 0 : null;
+  const allowance = current?.status === "trialing" ? 500 : current?.stripe_price_id === "price_1UgAJMBuFp984TxnNQJI9Jn7" ? 1000 : 3000;
   return <main className="workspace-page">
     <header className="workspace-topbar"><Link className="yokubo-brand" href="/workspace"><span className="yokubo-mark">y</span><span>YOKUBO</span></Link><span className="workspace-account">{user.email}</span></header>
     <section className="workspace-content">
@@ -25,6 +33,9 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
       <section className="workspace-create-card">
         <h2>Your test subscription</h2>
         {subscriptionError ? <p>Subscription tracking is not configured yet.</p> : subscriptions?.length ? subscriptions.map((subscription, index) => <p key={index}>{subscription.stripe_price_id === "price_1UgAJMBuFp984TxnNQJI9Jn7" ? "Pro" : "Premium"} · {subscription.status}</p>) : <p>No test subscription recorded yet.</p>}
+      </section>
+      <section className="workspace-create-card"><h2>Website chat test credits</h2>
+        {usageError || subscriptionError ? <p>Usage information is not available yet.</p> : !current ? <p>Start a test subscription to see an allowance.</p> : !validPeriod ? <p>Waiting for Stripe to confirm the current billing period.</p> : <><p><strong>{used} / {allowance} credits used</strong></p><p>One successful website chat answer uses one credit. When the allowance runs out, replies pause until the next period. Private agent tests use a separate test limit.</p></>}
       </section>
       {hasActivePlan && <p><Link className="workspace-action" href="/workspace">Continue to your workspaces →</Link></p>}
       <section className="workspace-create-card" aria-labelledby="free-trial-title">

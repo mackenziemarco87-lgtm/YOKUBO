@@ -79,3 +79,35 @@ export async function saveWebsiteOrigin(workspaceId: string, agentId: string, va
   return error ? { error: "Could not save this website address. Check it and try again." } : { success: true };
 }
 
+export async function manageWebsiteChat(workspaceId: string, agentId: string, enabled: boolean) {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(workspaceId) || !uuid.test(agentId) || typeof enabled !== "boolean") return { error: "Invalid request." };
+  if (!websiteSandboxBase()) return { error: "Website installation is not enabled yet." };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Please sign in again." };
+  const { data, error } = await supabase.rpc("manage_website_chat_sandbox", { target_workspace_id: workspaceId, target_agent_id: agentId, turn_on: enabled });
+  if (error || !Array.isArray(data) || !data[0] || !uuid.test(data[0].public_id)) return { error: "Could not update website chat. Check that you saved a website address." };
+  return { publicId: data[0].public_id as string, enabled: data[0].enabled as boolean };
+}
+
+export async function getWebsiteChatStatus(workspaceId: string, agentId: string) {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(workspaceId) || !uuid.test(agentId)) return { error: "Invalid request." };
+  const baseUrl = websiteSandboxBase();
+  if (!baseUrl) return { error: "Website installation is not enabled yet." };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Please sign in again." };
+  const { data, error } = await supabase.rpc("website_chat_sandbox_status", { target_workspace_id: workspaceId });
+  if (error || !Array.isArray(data)) return { error: "Could not load website chat status." };
+  const item = data.find((entry: { agent_id: string }) => entry.agent_id === agentId);
+  return item && uuid.test(item.public_id) ? { publicId: item.public_id as string, enabled: item.enabled as boolean, baseUrl } : { enabled: false, baseUrl };
+}
+
+function websiteSandboxBase(): string | null {
+  if (process.env.VERCEL_ENV !== "preview" || process.env.YOKUBO_WEBSITE_CHAT_ENABLED !== "true" || !process.env.YOKUBO_TEST_OPENROUTER_KEY || (process.env.YOKUBO_WEBSITE_RATE_SALT?.length || 0) < 32 || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  try { const url = new URL(process.env.YOKUBO_WEBSITE_CHAT_PUBLIC_BASE_URL || ""); return url.protocol === "https:" && !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash ? url.origin : null; }
+  catch { return null; }
+}
+

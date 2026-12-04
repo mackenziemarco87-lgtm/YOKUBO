@@ -1,0 +1,104 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+
+test('agents are private and limited across an owner’s hotels', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`create role anon; create role authenticated; create role service_role;
+      create schema auth; create table auth.users (id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.user_id', true), '')::uuid $$;`);
+    for (const file of ['20261123190000_workspace_foundation.sql','20261126230000_billing_subscriptions.sql','20261128000000_sandbox_workspace_plan_limits.sql','20261129000000_sandbox_agents.sql','20261130000000_sandbox_agent_test_usage.sql','20261216000000_edit_agent.sql','20261217000000_agent_knowledge.sql','20261218000000_agent_website_settings.sql','20261219000000_agent_website_origin.sql','20261220000000_website_chat_sandbox_foundation.sql','20261221000000_subscription_billing_periods.sql','20261222000000_ai_usage_periods.sql','20261223000000_ai_credit_reservations.sql','20261224000000_website_chat_management.sql','20261225000000_website_chat_rate_limit.sql']) {
+      await db.exec(await readFile(`supabase/migrations/${file}`, 'utf8'));
+    }
+    const owner='11111111-1111-4111-8111-111111111111', outsider='22222222-2222-4222-8222-222222222222';
+    await db.query('insert into auth.users values ($1),($2)',[owner,outsider]);
+    await db.query(`insert into public.billing_subscriptions(stripe_subscription_id,user_id,stripe_customer_id,stripe_price_id,status,trial_end)
+      values ('sub_test',$1,'cus_test','price_1UgAJMBuFp984TxnNQJI9Jn7','trialing',now()+interval '30 days')`,[owner]);
+    await db.query("insert into public.ai_usage_periods(subscription_id,owner_id,period_start,period_end,units_used) values ('sub_test',$1,now(),now()+interval '30 days',3)",[owner]);
+    await db.exec('grant usage on schema public, auth to authenticated; grant execute on function auth.uid() to authenticated;');
+    await db.query("select set_config('test.user_id',$1,false)",[owner]);
+    await db.exec('set role authenticated');
+    assert.equal((await db.query('select units_used from public.ai_usage_periods')).rows[0].units_used,3);
+    await assert.rejects(db.query("update public.ai_usage_periods set units_used=0"),/permission denied/);
+    const workspace=(await db.query("select public.create_workspace('Hotel') as id")).rows[0].id;
+    await assert.rejects(db.query('insert into public.hotel_agents(workspace_id,name,job,instructions,created_by) values ($1,$2,$3,$4,$5)',[workspace,'A','B','C',owner]),/permission denied/);
+    let agentId;
+    for(let i=0;i<5;i++) { const result = await db.query('select public.create_hotel_agent($1,$2,$3,$4) as id',[workspace,`Agent ${i}`,'Help guests','Be helpful']); agentId ??= result.rows[0].id; }
+    const requestOne='33333333-3333-4333-8333-333333333333', requestTwo='44444444-4444-4444-8444-444444444444';
+    await assert.rejects(db.query('select public.reserve_ai_answer_credit($1,$2)',[agentId,requestOne]),/permission denied/);
+    await db.exec('reset role');
+    await db.query("update public.billing_subscriptions set current_period_start=date_trunc('day',now()),current_period_end=now()+interval '30 days' where stripe_subscription_id='sub_test'");
+    assert.equal((await db.query('select public.reserve_ai_answer_credit($1,$2) as result',[agentId,requestOne])).rows[0].result,'reserved');
+    assert.equal((await db.query('select public.finish_ai_answer_credit($1,$2) as result',[requestOne,false])).rows[0].result,true);
+    assert.equal((await db.query('select public.reserve_ai_answer_credit($1,$2) as result',[agentId,requestTwo])).rows[0].result,'reserved');
+    assert.equal((await db.query('select public.finish_ai_answer_credit($1,$2) as result',[requestTwo,true])).rows[0].result,true);
+    assert.equal((await db.query('select public.finish_ai_answer_credit($1,$2) as result',[requestTwo,true])).rows[0].result,false);
+    assert.equal((await db.query("select units_used from public.ai_usage_periods where period_start=date_trunc('day',now())")).rows[0].units_used,1);
+    await db.query("update public.ai_usage_periods set units_used=500 where period_start=date_trunc('day',now())");
+    assert.equal((await db.query('select public.reserve_ai_answer_credit($1,$2) as result',[agentId,requestOne])).rows[0].result,'limit');
+    await db.exec('set role authenticated');
+    await db.query('select public.update_hotel_agent($1,$2,$3,$4,$5)',[workspace,agentId,'Updated','Answer questions','Be concise']);
+    assert.equal((await db.query('select name from public.hotel_agents where id=$1',[agentId])).rows[0].name,'Updated');
+    await db.query('select public.update_agent_knowledge($1,$2,$3)',[workspace,agentId,'Open weekdays']);
+    assert.equal((await db.query('select knowledge from public.hotel_agents where id=$1',[agentId])).rows[0].knowledge,'Open weekdays');
+    await db.query('select public.update_agent_website_settings($1,$2,$3,$4,$5)',[workspace,agentId,'Safari Co','Welcome','#3158a6']);
+    assert.equal((await db.query('select website_business_name from public.hotel_agents where id=$1',[agentId])).rows[0].website_business_name,'Safari Co');
+    await db.query('select public.update_agent_website_origin($1,$2,$3)',[workspace,agentId,'https://example.com']);
+    assert.equal((await db.query('select website_origin from public.hotel_agents where id=$1',[agentId])).rows[0].website_origin,'https://example.com');
+    const managed=(await db.query('select * from public.manage_website_chat_sandbox($1,$2,true)',[workspace,agentId])).rows[0];
+    assert.equal(managed.enabled,true);
+    assert.equal((await db.query('select * from public.website_chat_sandbox_status($1)',[workspace])).rows.length,1);
+    assert.equal((await db.query('select * from public.manage_website_chat_sandbox($1,$2,false)',[workspace,agentId])).rows[0].enabled,false);
+    await assert.rejects(db.query('select public.reserve_website_chat_sandbox($1,$2)',[agentId,'https://example.com']),/permission denied/);
+    await db.exec('reset role');
+    await db.query('delete from public.website_chat_sandbox where agent_id=$1',[agentId]);
+    const publicId=(await db.query('insert into public.website_chat_sandbox(agent_id) values ($1) returning public_id',[agentId])).rows[0].public_id;
+    assert.equal((await db.query('select public.reserve_website_chat_sandbox($1,$2) as ok',[publicId,'https://example.com'])).rows[0].ok,false);
+    for(let i=0;i<5;i++) assert.equal((await db.query('select public.reserve_website_chat_rate($1) as ok',['a'.repeat(64)])).rows[0].ok,true);
+    assert.equal((await db.query('select public.reserve_website_chat_rate($1) as ok',['a'.repeat(64)])).rows[0].ok,false);
+    assert.equal((await db.query('select public.reserve_website_chat_rate($1) as ok',['invalid'])).rows[0].ok,false);
+    await db.query('update public.website_chat_sandbox set enabled=true where agent_id=$1',[agentId]);
+    assert.equal((await db.query('select public.reserve_website_chat_sandbox($1,$2) as ok',[publicId,'https://other.example.com'])).rows[0].ok,false);
+    for(let i=0;i<10;i++) assert.equal((await db.query('select public.reserve_website_chat_sandbox($1,$2) as ok',[publicId,'https://example.com'])).rows[0].ok,true);
+    assert.equal((await db.query('select public.reserve_website_chat_sandbox($1,$2) as ok',[publicId,'https://example.com'])).rows[0].ok,false);
+    await db.exec('set role authenticated');
+    await assert.rejects(db.query('select public.update_agent_website_origin($1,$2,$3)',[workspace,agentId,'http://example.com']),/valid HTTPS/);
+    await assert.rejects(db.query('select public.update_agent_website_settings($1,$2,$3,$4,$5)',[workspace,agentId,'Safari','Hello','invalid']),/Invalid website settings/);
+    await assert.rejects(db.query('select public.update_agent_knowledge($1,$2,$3)',[workspace,agentId,'x'.repeat(12001)]),/Invalid knowledge/);
+    await assert.rejects(db.query('select public.update_hotel_agent($1,$2,$3,$4,$5)',[workspace,agentId,'','Job','Instructions']),/Invalid agent details/);
+    await assert.rejects(db.query('select public.create_hotel_agent($1,$2,$3,$4)',[workspace,'Extra','Job','Instructions']),/agent limit/);
+    await db.query("select set_config('test.user_id',$1,false)",[outsider]);
+    assert.equal((await db.query('select * from public.ai_usage_periods')).rows.length,0);
+    assert.equal((await db.query('select * from public.hotel_agents')).rows.length,0);
+    await assert.rejects(db.query('select public.update_hotel_agent($1,$2,$3,$4,$5)',[workspace,agentId,'Other','Job','Instructions']),/access denied/);
+    await assert.rejects(db.query('select public.update_agent_knowledge($1,$2,$3)',[workspace,agentId,'Other']),/access denied/);
+    await assert.rejects(db.query('select public.update_agent_website_settings($1,$2,$3,$4,$5)',[workspace,agentId,'Other','Hello','#087e83']),/access denied/);
+    await assert.rejects(db.query('select public.update_agent_website_origin($1,$2,$3)',[workspace,agentId,'https://example.com']),/access denied/);
+    await assert.rejects(db.query('select * from public.manage_website_chat_sandbox($1,$2,true)',[workspace,agentId]),/access denied/);
+    await assert.rejects(db.query('select * from public.website_chat_sandbox_status($1)',[workspace]),/access denied/);
+    await assert.rejects(db.query('select public.create_hotel_agent($1,$2,$3,$4)',[workspace,'Other','Job','Instructions']),/access denied/);
+    await assert.rejects(db.query('select public.reserve_agent_test($1)',[agentId]),/Agent not available/);
+    await db.query("select set_config('test.user_id',$1,false)",[owner]);
+    await assert.rejects(db.query('select * from public.agent_test_daily_usage'),/permission denied/);
+    for(let i=0;i<10;i++) assert.equal((await db.query('select public.reserve_agent_test($1) as ok',[agentId])).rows[0].ok,true);
+    assert.equal((await db.query('select public.reserve_agent_test($1) as ok',[agentId])).rows[0].ok,false);
+    await db.exec('reset role');
+    await db.query("update public.billing_subscriptions set status='active' where stripe_subscription_id='sub_test'");
+    await db.query("select set_config('test.user_id',$1,false)",[owner]);
+    await db.exec('set role authenticated');
+    await assert.rejects(db.query('select public.create_hotel_agent($1,$2,$3,$4)',[workspace,'Pro extra','Job','Instructions']),/agent limit/);
+    await db.exec('reset role');
+    await db.exec('delete from public.hotel_agents');
+    await db.exec('set role authenticated');
+    for(let i=0;i<3;i++) await db.query('select public.create_hotel_agent($1,$2,$3,$4)',[workspace,`Pro ${i}`,'Help guests','Be helpful']);
+    await assert.rejects(db.query('select public.create_hotel_agent($1,$2,$3,$4)',[workspace,'Fourth','Job','Instructions']),/agent limit/);
+    await db.exec('reset role');
+    await db.query("update public.billing_subscriptions set stripe_price_id='price_1UgAMGBuFp984TxniKRD3wxh' where stripe_subscription_id='sub_test'");
+    await db.exec('set role authenticated');
+    for(let i=0;i<2;i++) await db.query('select public.create_hotel_agent($1,$2,$3,$4)',[workspace,`Premium ${i}`,'Help guests','Be helpful']);
+    await assert.rejects(db.query('select public.create_hotel_agent($1,$2,$3,$4)',[workspace,'Sixth','Job','Instructions']),/agent limit/);
+  } finally { await db.close(); }
+});
+

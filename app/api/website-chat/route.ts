@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
+import { isIP } from "node:net";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ const unavailable = () => Response.json({ error: "Website chat is unavailable." 
 // Sandbox only. The origin check is a browser policy, not authentication; public access
 // also needs independent edge abuse controls and a reviewed launch configuration.
 async function lookup(request: Request) {
-  if (process.env.VERCEL_ENV !== "preview" || process.env.YOKUBO_WEBSITE_CHAT_ENABLED !== "true" || !process.env.YOKUBO_TEST_OPENROUTER_KEY || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  if (process.env.VERCEL_ENV !== "preview" || process.env.YOKUBO_WEBSITE_CHAT_ENABLED !== "true" || !process.env.YOKUBO_TEST_OPENROUTER_KEY || (process.env.YOKUBO_WEBSITE_RATE_SALT?.length || 0) < 32 || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
   const origin = request.headers.get("origin");
   const id = new URL(request.url).searchParams.get("id");
   if (!origin || !id || !uuid.test(id)) return null;
@@ -38,9 +39,19 @@ export async function POST(request: Request) {
   if (!context) return unavailable();
   const { db, agent, origin, id } = context;
   const headers = cors(origin);
+  const ip = request.headers.get("x-vercel-forwarded-for");
+  if (!ip || !isIP(ip)) return Response.json({ error: "Website chat is unavailable." }, { status: 403, headers });
+  const visitorHash = createHmac("sha256", process.env.YOKUBO_WEBSITE_RATE_SALT!).update(ip).digest("hex");
+  const { data: rateAllowed, error: rateError } = await db.rpc("reserve_website_chat_rate", { visitor_hash_value: visitorHash });
+  if (rateError || !rateAllowed) return Response.json({ error: "Too many requests. Please try again later." }, { status: 429, headers });
   if (Number(request.headers.get("content-length") || 0) > 8192) return Response.json({ error: "Message too long." }, { status: 413, headers });
   let body: unknown;
-  try { const raw = await request.text(); if (raw.length > 8192) return Response.json({ error: "Message too long." }, { status: 413, headers }); body = JSON.parse(raw); } catch { return Response.json({ error: "Invalid request." }, { status: 400, headers }); }
+  try {
+    const reader = request.body?.getReader(); if (!reader) throw new Error("Missing body");
+    const chunks: Uint8Array[] = []; let size = 0;
+    while (true) { const { done, value } = await reader.read(); if (done) break; size += value.byteLength; if (size > 8192) { await reader.cancel(); return Response.json({ error: "Message too long." }, { status: 413, headers }); } chunks.push(value); }
+    body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch { return Response.json({ error: "Invalid request." }, { status: 400, headers }); }
   if (!body || typeof body !== "object") return Response.json({ error: "Invalid request." }, { status: 400, headers });
   const { message, history = [] } = body as Record<string, unknown>;
   if (typeof message !== "string" || !message.trim() || message.length > 1000 || !Array.isArray(history) || history.length > 4 || history.length % 2 !== 0 || history.some((x, i) => !x || typeof x !== "object" || x.role !== (i % 2 ? "assistant" : "user") || typeof x.content !== "string" || !x.content.trim() || x.content.length > 1200)) return Response.json({ error: "Invalid message." }, { status: 400, headers });

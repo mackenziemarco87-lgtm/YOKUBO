@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { saveWebsiteSettings, saveWebsiteOrigin } from "./actions";
+import { saveWebsiteSettings, saveWebsiteOrigin, manageWebsiteChat, getWebsiteChatStatus } from "./actions";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -18,6 +18,31 @@ export function WebsitePreview({ agentId, agentName, workspaceId, editable, sett
   const [origin, setOrigin] = useState(settings.origin || "");
   const [originSaving, setOriginSaving] = useState(false);
   const [originMessage, setOriginMessage] = useState("");
+  const [installOpen, setInstallOpen] = useState(false);
+  const [installBusy, setInstallBusy] = useState(false);
+  const [installEnabled, setInstallEnabled] = useState(false);
+  const [publicId, setPublicId] = useState("");
+  const [installMessage, setInstallMessage] = useState("");
+  const [installReady, setInstallReady] = useState(false);
+  const [installCode, setInstallCode] = useState("");
+  const [installBase, setInstallBase] = useState("");
+  async function loadInstall() {
+    setInstallOpen(true); setInstallBusy(true); setInstallMessage(""); setInstallReady(false);
+    try { const result = await getWebsiteChatStatus(workspaceId, agentId); if (result.error) setInstallMessage(result.error); else { setInstallReady(true); setInstallEnabled(Boolean(result.enabled)); setPublicId(result.publicId || ""); setInstallBase(result.baseUrl || ""); } }
+    catch { setInstallMessage("Could not load website chat status."); }
+    finally { setInstallBusy(false); }
+  }
+  async function toggleInstall(enabled: boolean) {
+    setInstallBusy(true); setInstallMessage(""); setInstallCode("");
+    try { const result = await manageWebsiteChat(workspaceId, agentId, enabled); if (result.error) setInstallMessage(result.error); else { setInstallEnabled(Boolean(result.enabled)); setPublicId(result.publicId || ""); setInstallMessage(enabled ? "Sandbox website chat enabled." : "Sandbox website chat disabled."); } }
+    catch { setInstallMessage("Could not update website chat."); }
+    finally { setInstallBusy(false); }
+  }
+  function showInstallCode() {
+    if (!publicId || !installBase) return;
+    const scriptUrl = new URL("/website-chat.js", installBase).href;
+    setInstallCode(`<script src="${scriptUrl}" data-agent="${publicId}" defer></script>`);
+  }
   async function saveOrigin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (originSaving) return;
     setOriginSaving(true); setOriginMessage("");
@@ -51,6 +76,7 @@ export function WebsitePreview({ agentId, agentName, workspaceId, editable, sett
     <p>This is a private mock website. It uses the same AI test and daily limit; it is not published or connected to a website. Messages clear when you refresh and go to the AI provider, so use sample information.</p>
     <form className="website-preview-settings" onSubmit={save}><label>Business name<input value={businessName} maxLength={60} required disabled={!editable || saving} onChange={event => setBusinessName(event.target.value)} /></label><label>Welcome message<input value={greeting} maxLength={160} required disabled={!editable || saving} onChange={event => setGreeting(event.target.value)} /></label><label>Chat colour<select value={color} disabled={!editable || saving} onChange={event => setColor(event.target.value)}><option value="#087e83">Teal</option><option value="#3158a6">Blue</option><option value="#7746a1">Purple</option><option value="#324c42">Forest</option></select></label>{editable && <button className="workspace-action" type="submit" disabled={saving}>{saving ? "Saving…" : "Save chat settings"}</button>}{saveMessage && <span role="status">{saveMessage}</span>}</form>
     <form className="website-preview-settings" onSubmit={saveOrigin}><label>Website address (optional)<input type="url" value={origin} maxLength={253} placeholder="https://example.com" disabled={!editable || originSaving} onChange={event => setOrigin(event.target.value)} /></label><small>For a future website connection. Saving this address does not publish or protect a chat yet.</small>{editable && <button className="workspace-action" type="submit" disabled={originSaving}>{originSaving ? "Saving…" : "Save website address"}</button>}{originMessage && <span role="status">{originMessage}</span>}</form>
+    {editable && <div className="website-preview-settings"><button type="button" className="workspace-action" disabled={installBusy} onClick={loadInstall}>Website chat setup</button>{installOpen && <><small>This is sandbox testing, not a live installation. Save the exact website address first.</small>{installMessage && <span role="status">{installMessage}</span>}{installReady && <><span>{installEnabled ? "Sandbox chat enabled" : "Sandbox chat disabled"}</span><button type="button" className="workspace-action" disabled={installBusy} onClick={() => toggleInstall(!installEnabled)}>{installEnabled ? "Disable sandbox chat" : "Enable sandbox chat"}</button>{installEnabled && <button type="button" className="workspace-action" onClick={showInstallCode}>Show test installation code</button>}{installCode && <textarea readOnly aria-label="Test installation code" value={installCode} rows={3} />}</>}</>}</div>}
     <div className="website-preview-canvas" style={{ "--preview-accent": color } as React.CSSProperties}>
       <div className="website-preview-site" aria-hidden="true"><span>{businessName || "Your business"}</span><strong>Welcome to your website</strong><small>See how your assistant could help visitors.</small><i>Explore</i></div>
       {open ? <section className="website-preview-chat" aria-label={`${agentName} website chat preview`}>
