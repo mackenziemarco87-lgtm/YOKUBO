@@ -708,3 +708,17 @@ body { background: #0b1220; color: #e6edf7; }
 @media (max-width:650px) { .agent-actions-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width:390px) { .agent-actions-grid { grid-template-columns:1fr; } }
 
+/* Colorful steps for creating an agent, with high-contrast input fields. */
+.agent-builder-row { gap:12px; }
+.agent-builder-form .agent-field { padding:18px; border-radius:12px; box-shadow:inset 0 1px 0 #ffffff55, 0 8px 22px #02081733; }
+.agent-builder-row .agent-field:nth-child(1) { background:linear-gradient(145deg,#a4e7ff,#55b9ee); }
+.agent-builder-row .agent-field:nth-child(2) { background:linear-gradient(145deg,#21dbe0,#06b8ad); }
+.agent-builder-row .agent-field label, .agent-builder-row .agent-field > p { color:#103750; }
+.agent-builder-row .agent-field label > span { color:#103750; border-color:#17435b55; background:#ffffff66; }
+.agent-builder-form .agent-instructions-field { margin-top:12px; background:linear-gradient(125deg,#6744ce,#a843d5 65%,#df695b); }
+.agent-builder-form .agent-instructions-field label, .agent-builder-form .agent-instructions-field > p, .agent-builder-form .agent-instructions-field .agent-field-limit { color:#fff; }
+.agent-builder-form .agent-instructions-field label > span { color:#fff; border-color:#ffffff77; background:#35245c66; }
+.agent-builder-form .agent-field > p { margin-left:0; }
+.agent-builder-form .agent-field input, .agent-builder-form .agent-field textarea { background:#0b1a2e; border-color:#183c5b; color:#f1f8ff; }
+.agent-builder-form .agent-field input::placeholder, .agent-builder-form .agent-field textarea::placeholder { color:#a0b4ca; }
+
