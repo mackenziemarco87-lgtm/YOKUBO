@@ -131,3 +131,11 @@ body, .app-shell, .main-content { background: #0b1220; color: #dce7f5; }
   .main-content::before,
   .main-content::after { animation: none; }
 }
+.sidebar, .topbar { background: #101c30; border-color: #293d59; }
+.main-content { background: radial-gradient(ellipse at 68% 4%, #123858 0%, #101a39 32%, #080f24 75%); }
+.stat-card, .assistant-panel, .activity-panel { background: linear-gradient(135deg, #14253d, #111b31); border-color: #314760; }
+.nav-item.active { background: linear-gradient(110deg, #1a3650, #125163); }
+.brand-mark { background: linear-gradient(145deg, #10243d, #137b91); }
+.stat-progress span, .send-button { background: linear-gradient(110deg, #18e5d3, #2798ec); color: #05283b; }
+.view-all, .agent-studio-link, .open-button { color: #78dce9; }
+

@@ -655,3 +655,30 @@ body { background: #0b1220; color: #e6edf7; }
 .creator-next li:nth-child(-n+2) span, .creator-next li:nth-child(-n+2) strong, .creator-next li:nth-child(-n+2) small { color: #103750; }
 .creator-next li:nth-child(3) span, .creator-next li:nth-child(3) strong, .creator-next li:nth-child(3) small { color: #fff; }
 
+/* Shared YOKUBO palette across account and workspace screens. */
+.signin-page, .workspace-page {
+  background: radial-gradient(ellipse at 68% 4%, #123858 0%, #101a39 32%, #080f24 75%);
+  animation: none;
+}
+.signin-page::before, .workspace-page::before { opacity: .25; }
+.signin-page::after, .workspace-page::after { background: radial-gradient(ellipse at 88% 12%, #41317c55, transparent 46%), radial-gradient(ellipse at 54% 3%, #14899b22, transparent 40%); opacity: .7; }
+.platform-sidebar, .platform-menu-toggle { background: #101c30; border-color: #293d59; }
+.platform-sidebar-brand span, .yokubo-mark { background: linear-gradient(145deg, #10243d, #137b91); }
+.platform-nav-item.is-active, .platform-hotel-link.is-active { background: linear-gradient(110deg, #1a3650, #125163); border-color: #2a7883; }
+.workspace-topbar { background: #101b30; border-color: #2e4260; }
+.signin-card, .workspace-preview, .workspace-create-card, .workspace-setup, .workspace-card,
+.agent-saved-card, .agent-create-section { background: linear-gradient(135deg, #14253d, #111b31); border-color: #314760; }
+.signin-submit, .workspace-action {
+  color: #05283b; background: linear-gradient(110deg, #18e5d3, #2798ec);
+  border-color: #45d6e5; box-shadow: 0 6px 22px #05b9c433;
+}
+.signin-submit:hover, .workspace-action:hover { color: #05283b; background: linear-gradient(110deg, #53f3df, #58b4ff); }
+.signin-submit:disabled, .workspace-action:disabled { background: #34485c; color: #b1bfce; box-shadow: none; cursor: not-allowed; }
+.signin-form input, .workspace-create-form input, .workspace-create-form textarea,
+.workspace-create-form select { background: #0a1629; border-color: #34506d; color: #edf5ff; }
+.signin-form input:focus, .workspace-create-form input:focus, .workspace-create-form textarea:focus,
+.workspace-create-form select:focus { border-color: #35cfdf; outline-color: #35cfdf; }
+.eyebrow, .workspace-back, .workspace-secondary-action, .demo-link { color: #78dce9; }
+.workspace-notice { background: #123d48; color: #bdeaf0; }
+.workspace-error { background: #4a2534; color: #ffd2d4; }
+
