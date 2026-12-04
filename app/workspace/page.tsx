@@ -21,27 +21,8 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
   if (!user) redirect("/sign-in?next=%2Fworkspace");
   const { data: invitations, error: invitationsError } = await supabase.rpc("list_my_workspace_invitations");
 
-  const { data: memberships, error: membershipsError } = await supabase
-    .from("workspace_members")
-    .select("workspace_id, role")
-    .eq("user_id", user.id);
-
-  let workspaces: Array<{ id: string; name: string; created_at: string }> = [];
-  let workspaceReadError = membershipsError;
-
-  if (!membershipsError && memberships?.length) {
-    const { data, error } = await supabase
-      .from("workspaces")
-      .select("id, name, created_at")
-      .in("id", memberships.map((membership) => membership.workspace_id))
-      .order("created_at", { ascending: true });
-
-    if (error) {
-      workspaceReadError = error;
-    } else {
-      workspaces = data ?? [];
-    }
-  }
+  const { data: workspacesData, error: workspaceReadError } = await supabase.rpc("list_my_sandbox_workspaces");
+  const workspaces: Array<{ id: string; name: string; created_at: string; role: string; access_allowed: boolean }> = workspacesData ?? [];
 
   const databaseSetupNeeded =
     params.setup === "database" ||
@@ -70,6 +51,7 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
         </p>
         {params.invitation === "error" && <p className="workspace-error" role="alert">This invitation could not be accepted. Check you signed in with the invited and verified email.</p>}
         {params.invitation === "limit" && <p className="workspace-error" role="alert">This workspace’s free trial has reached its team limit. Ask its owner for help.</p>}
+        {workspaces.some(workspace => !workspace.access_allowed) && <p className="workspace-notice" role="status">A workspace is paused because its owner’s free trial has ended. Its information is safely stored. Owners can <Link href="/plans#paid-plans">choose a plan</Link>; team members can ask the owner to restore access.</p>}
         {invitationsError ? <p className="workspace-error">Invitations could not be loaded.</p> : invitations?.length ? <section className="workspace-card" aria-labelledby="invitations-title"><h2 id="invitations-title">Your invitations</h2>{invitations.map((invite: {id:string;workspace_name:string;role:string}) => <div className="hotel-request-item" key={invite.id}><div className="hotel-request-copy"><strong>{invite.workspace_name}</strong><span>{teamRoleLabel(invite.role)}</span></div><form action={acceptInvitation}><input type="hidden" name="invitation_id" value={invite.id} /><button type="submit" className="hotel-request-action">Accept invitation</button></form></div>)}</section> : null}
 
         {params.created === "1" && (
@@ -133,16 +115,14 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
             {workspaces.length > 0 && (
               <div className="workspace-list">
                 {workspaces.map((workspace) => {
-                  const role = memberships?.find(
-                    (membership) => membership.workspace_id === workspace.id,
-                  )?.role;
+                  const role = workspace.role;
 
                   return (
-                    <Link className="workspace-card workspace-card-link" href={`/workspace/${workspace.id}`} key={workspace.id}>
+                    <Link className="workspace-card workspace-card-link" href={workspace.access_allowed ? `/workspace/${workspace.id}` : role === "owner" ? "/plans#paid-plans" : "/workspace"} key={workspace.id}>
                       <div className="workspace-card-mark" aria-hidden="true">Y</div>
                       <div>
                         <h2>{workspace.name}</h2>
-                        <p>Hotel workspace · {teamRoleLabel(role ?? "member")}</p>
+                        <p>Hotel workspace · {teamRoleLabel(role ?? "member")}{!workspace.access_allowed && " · Access paused"}</p>
                       </div>
                     <span className="workspace-card-arrow" aria-hidden="true">→</span>
                     </Link>
