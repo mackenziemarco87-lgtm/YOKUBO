@@ -138,14 +138,14 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
                 You’ll be the owner. You can invite teammates after the workspace is created.
               </p>
               <form action={createWorkspace} className="workspace-create-form">
-                <label htmlFor="workspace-name">Hotel or company name</label>
+                <label htmlFor="workspace-name">Business or project name</label>
                 <input
                   id="workspace-name"
                   name="name"
                   type="text"
                   autoComplete="organization"
                   maxLength={120}
-                  placeholder="For example, The Meridian Hotel"
+                  placeholder="For example, Savannah Trails"
                   required
                 />
                 <button className="workspace-action" type="submit">
