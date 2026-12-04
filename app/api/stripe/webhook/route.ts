@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature");
 
   if (!secret || (!secret.startsWith("sk_test_") && !secret.startsWith("rk_test_")) ||
-      !webhookSecret || !supabaseUrl || !serviceKey || !signature) {
+      !webhookSecret || supabaseUrl !== "https://czviflglxvhbmmjdphbm.supabase.co" || !serviceKey || !signature) {
     return new Response("Webhook not configured", { status: 400 });
   }
 
@@ -31,6 +31,24 @@ export async function POST(request: Request) {
   }
 
   if (event.livemode) return new Response("Sandbox only", { status: 400 });
+
+  if (event.type === "checkout.session.completed") {
+    try {
+      const session = await stripe.checkout.sessions.retrieve((event.data.object as Stripe.Checkout.Session).id);
+      if (session.mode !== "setup" || session.metadata?.purpose !== "separate_free_trial") return Response.json({ received: true });
+      const userId = session.metadata?.supabase_user_id;
+      const customer = typeof session.customer === "string" ? session.customer : session.customer?.id;
+      const setupId = typeof session.setup_intent === "string" ? session.setup_intent : session.setup_intent?.id;
+      if (session.livemode || session.status !== "complete" || session.payment_method_types?.length !== 1 || session.payment_method_types[0] !== "card" || !userId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId) || session.client_reference_id !== userId || !customer || !setupId) return new Response("Invalid trial setup", { status: 400 });
+      const setup = await stripe.setupIntents.retrieve(setupId);
+      const setupCustomer = typeof setup.customer === "string" ? setup.customer : setup.customer?.id;
+      if (setup.livemode || setup.status !== "succeeded" || !setup.payment_method || setupCustomer !== customer) return new Response("Invalid trial setup", { status: 400 });
+      const admin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+      const { error } = await admin.rpc("start_sandbox_free_trial", { target_user: userId, stripe_customer: customer, checkout_session: session.id, started_at: new Date(event.created * 1000).toISOString() });
+      if (error) throw new Error("Trial could not be recorded");
+      return Response.json({ received: true });
+    } catch { console.error("Sandbox trial webhook processing failed"); return new Response("Trial processing failed", { status: 500 }); }
+  }
 
   if (!["customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted"].includes(event.type)) {
     return Response.json({ received: true });

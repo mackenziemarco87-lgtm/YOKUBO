@@ -16,6 +16,7 @@ export async function inviteTeammate(formData: FormData) {
   if (!user) redirect("/sign-in");
   const { error } = await supabase.rpc("invite_workspace_member", { target_workspace: id, target_email: email, target_role: role });
   if (error?.code === "23505") redirect(path + "?team=duplicate#team");
+  if (error?.message === "Your free trial team limit has been reached.") redirect(path + "?team=limit#team");
   if (error) redirect(path + "?team=error#team");
   revalidatePath(path); redirect(path + "?team=invited#team");
 }
@@ -38,6 +39,7 @@ export async function acceptInvitation(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/sign-in");
   const { data, error } = await supabase.rpc("accept_workspace_invitation", { invitation_id: invitation });
+  if (error?.message === "Your free trial team limit has been reached.") redirect("/workspace?invitation=limit");
   if (error || typeof data !== "string" || !uuid.test(data)) redirect("/workspace?invitation=error");
   revalidatePath("/workspace"); redirect(`/workspace/${data}?team=joined#team`);
 }
@@ -53,3 +55,4 @@ export async function removeTeammate(formData: FormData) {
   if (error) redirect(path + "?team=error#team");
   revalidatePath(path); redirect(path + "?team=removed#team");
 }
+

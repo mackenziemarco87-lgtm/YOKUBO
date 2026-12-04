@@ -20,6 +20,11 @@ export async function startTestCheckout(formData: FormData) {
   const supabase = await createClient();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user?.id || !user.email) redirect("/sign-in");
+  const { data: records, error: recordsError } = await supabase.from("billing_subscriptions").select("stripe_customer_id,status,trial_end,stripe_price_id").eq("user_id", user.id).order("updated_at", { ascending: false });
+  if (recordsError) redirect("/plans?error=setup");
+  const active = records?.some(record => record.status === "active" || (record.status === "trialing" && record.trial_end && Date.parse(record.trial_end) > Date.now()));
+  if (active) redirect("/plans?error=active");
+  const trialCustomer = records?.find(record => record.stripe_price_id === "sandbox_free_trial")?.stripe_customer_id;
 
   const allowedOrigin = "https://yokubo-git-codex-workspace-plan-test-mackenziemarco87-lgtm.vercel.app";
   const requestHeaders = await headers();
@@ -36,10 +41,10 @@ export async function startTestCheckout(formData: FormData) {
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       payment_method_collection: "always",
-      customer_email: user.email,
+      ...(trialCustomer ? { customer: trialCustomer } : { customer_email: user.email }),
       client_reference_id: user.id,
       line_items: [{ price: price.id, quantity: 1 }],
-      subscription_data: { trial_period_days: 30, metadata: { supabase_user_id: user.id } },
+      subscription_data: { metadata: { supabase_user_id: user.id } },
       success_url: allowedOrigin + "/plans?checkout=success",
       cancel_url: allowedOrigin + "/plans?checkout=cancelled",
     });
@@ -50,6 +55,33 @@ export async function startTestCheckout(formData: FormData) {
   }
   if (!checkoutUrl) redirect("/plans?error=checkout");
   redirect(checkoutUrl);
+}
+
+export async function startFreeTrial() {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (process.env.VERCEL_ENV !== "preview" || !key || (!key.startsWith("sk_test_") && !key.startsWith("rk_test_"))) redirect("/plans?error=setup");
+  const supabase = await createClient();
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  if (userError || !user?.id || !user.email) redirect("/sign-in");
+  const { data: records, error } = await supabase.from("billing_subscriptions").select("stripe_price_id,status,trial_end").eq("user_id", user.id);
+  if (error) redirect("/plans?error=setup");
+  if (records?.some(record => record.stripe_price_id === "sandbox_free_trial")) redirect("/plans?error=trial_used");
+  if (records?.some(record => record.status === "active" || (record.status === "trialing" && record.trial_end && Date.parse(record.trial_end) > Date.now()))) redirect("/plans?error=active");
+  const allowedOrigin = "https://yokubo-git-codex-workspace-plan-test-mackenziemarco87-lgtm.vercel.app";
+  if ((await headers()).get("origin") !== allowedOrigin) redirect("/plans?error=origin");
+  let url: string | null = null;
+  try {
+    const stripe = new Stripe(key);
+    const customer = await stripe.customers.create({ email: user.email, metadata: { supabase_user_id: user.id } }, { idempotencyKey: `sandbox-free-trial-${user.id}` });
+    const session = await stripe.checkout.sessions.create({
+      mode: "setup", currency: "eur", payment_method_types: ["card"], customer: customer.id,
+      client_reference_id: user.id, metadata: { purpose: "separate_free_trial", supabase_user_id: user.id },
+      success_url: allowedOrigin + "/api/stripe/trial-return?session_id={CHECKOUT_SESSION_ID}", cancel_url: allowedOrigin + "/plans?checkout=cancelled",
+    });
+    url = session.url;
+  } catch { console.error("Sandbox trial setup failed"); }
+  if (!url) redirect("/plans?error=checkout");
+  redirect(url);
 }
 
 // Refreshes only the signed-in owner's existing test subscription. It never creates a charge.
