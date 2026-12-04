@@ -19,7 +19,7 @@ async function lookup(request: Request) {
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: config, error } = await db.from("website_chat_sandbox").select("agent_id,enabled").eq("public_id", id).maybeSingle();
   if (error || !config?.enabled) return null;
-  const { data: agent, error: agentError } = await db.from("hotel_agents").select("id,name,job,instructions,knowledge,website_origin,website_business_name,website_greeting,website_color").eq("id", config.agent_id).maybeSingle();
+  const { data: agent, error: agentError } = await db.from("hotel_agents").select("id,workspace_id,name,job,instructions,knowledge,website_origin,website_business_name,website_greeting,website_color").eq("id", config.agent_id).maybeSingle();
   if (agentError || !agent || !agent.website_origin || agent.website_origin !== origin) return null;
   return { db, agent, origin, id };
 }
@@ -55,8 +55,8 @@ export async function POST(request: Request) {
     body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
   } catch { return Response.json({ error: "Invalid request." }, { status: 400, headers }); }
   if (!body || typeof body !== "object") return Response.json({ error: "Invalid request." }, { status: 400, headers });
-  const { message, history = [] } = body as Record<string, unknown>;
-  if (typeof message !== "string" || !message.trim() || message.length > 1000 || !Array.isArray(history) || history.length > 4 || history.length % 2 !== 0 || history.some((x, i) => !x || typeof x !== "object" || x.role !== (i % 2 ? "assistant" : "user") || typeof x.content !== "string" || !x.content.trim() || x.content.length > 1200)) return Response.json({ error: "Invalid message." }, { status: 400, headers });
+  const { message, history = [], conversationId } = body as Record<string, unknown>;
+  if ((conversationId !== undefined && (typeof conversationId !== "string" || !uuid.test(conversationId))) || typeof message !== "string" || !message.trim() || message.length > 1000 || !Array.isArray(history) || history.length > 4 || history.length % 2 !== 0 || history.some((x, i) => !x || typeof x !== "object" || x.role !== (i % 2 ? "assistant" : "user") || typeof x.content !== "string" || !x.content.trim() || x.content.length > 1200)) return Response.json({ error: "Invalid message." }, { status: 400, headers });
   const { data: allowed, error: dailyError } = await db.rpc("reserve_website_chat_sandbox", { target_public_id: id, request_origin: origin });
   if (dailyError || !allowed) return Response.json({ error: "Website chat is unavailable or has reached its test limit." }, { status: 429, headers });
   const reservation = randomUUID();
@@ -76,6 +76,15 @@ export async function POST(request: Request) {
     if (finished.error) finished = await db.rpc("finish_ai_answer_credit", { request_uuid: reservation, answered: true });
     if (finished.error || !finished.data) return Response.json({ error: "Unable to complete the request." }, { status: 503, headers });
     settled = true;
+    if (typeof conversationId === "string" && typeof agent.workspace_id === "string") {
+      try {
+        const { error: historyError } = await db.from("sandbox_chat_messages").insert([
+          { workspace_id: agent.workspace_id, agent_id: agent.id, conversation_id: conversationId, role: "visitor", content: message.trim() },
+          { workspace_id: agent.workspace_id, agent_id: agent.id, conversation_id: conversationId, role: "assistant", content: reply.trim().slice(0, 4000) },
+        ]);
+        if (historyError) console.error("Sandbox chat history could not be saved");
+      } catch { console.error("Sandbox chat history could not be saved"); }
+    }
     return Response.json({ reply }, { headers });
   } catch { return Response.json({ error: "AI service unavailable. Please try again later." }, { status: 502, headers }); }
   finally { if (!settled) await db.rpc("finish_ai_answer_credit", { request_uuid: reservation, answered: false }); }
