@@ -53,6 +53,11 @@ test('agents are private and limited across an owner’s hotels', async () => {
     assert.equal((await db.query('select public.reserve_ai_answer_credit($1,$2) as result',[agentId,requestOne])).rows[0].result,'reserved');
     await db.query('select public.finish_ai_answer_credit($1,$2)',[requestOne,false]);
     await db.query("update public.billing_subscriptions set status='trialing' where stripe_subscription_id='sub_test'");
+    await db.query("update public.billing_subscriptions set current_period_start=now()-interval '10 seconds',current_period_end=now()+interval '30 days' where stripe_subscription_id='sub_test'");
+    assert.equal((await db.query('select public.reserve_ai_answer_credit($1,$2) as result',[agentId,requestOne])).rows[0].result,'reserved');
+    await db.query('select public.finish_ai_answer_credit($1,$2)',[requestOne,true]);
+    assert.equal((await db.query("select units_used from public.ai_usage_periods where period_start=(select current_period_start from public.billing_subscriptions where stripe_subscription_id='sub_test')")).rows[0].units_used,1);
+    await db.query("update public.billing_subscriptions set current_period_start=date_trunc('day',now()) where stripe_subscription_id='sub_test'");
     await db.exec('set role authenticated');
     await db.query('select public.update_hotel_agent($1,$2,$3,$4,$5)',[workspace,agentId,'Updated','Answer questions','Be concise']);
     assert.equal((await db.query('select name from public.hotel_agents where id=$1',[agentId])).rows[0].name,'Updated');
