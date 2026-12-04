@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
-import { saveWebsiteSettings } from "./actions";
+import { saveWebsiteSettings, saveWebsiteOrigin } from "./actions";
 
 type Message = { role: "user" | "assistant"; content: string };
 
-export function WebsitePreview({ agentId, agentName, workspaceId, editable, settings }: { agentId: string; agentName: string; workspaceId: string; editable: boolean; settings: { businessName: string; greeting: string; color: string } }) {
+export function WebsitePreview({ agentId, agentName, workspaceId, editable, settings }: { agentId: string; agentName: string; workspaceId: string; editable: boolean; settings: { businessName: string; greeting: string; color: string; origin: string | null } }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [conversation, setConversation] = useState<Message[]>([]);
@@ -15,6 +15,16 @@ export function WebsitePreview({ agentId, agentName, workspaceId, editable, sett
   const [color, setColor] = useState(settings.color);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
+  const [origin, setOrigin] = useState(settings.origin || "");
+  const [originSaving, setOriginSaving] = useState(false);
+  const [originMessage, setOriginMessage] = useState("");
+  async function saveOrigin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (originSaving) return;
+    setOriginSaving(true); setOriginMessage("");
+    try { const result = await saveWebsiteOrigin(workspaceId, agentId, origin); setOriginMessage(result.error || "Website address saved. Public chat is not connected yet."); }
+    catch { setOriginMessage("Could not save your website address. Please try again."); }
+    finally { setOriginSaving(false); }
+  }
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;
@@ -40,6 +50,7 @@ export function WebsitePreview({ agentId, agentName, workspaceId, editable, sett
   return <details className="agent-test website-preview"><summary>Preview website chat</summary>
     <p>This is a private mock website. It uses the same AI test and daily limit; it is not published or connected to a website. Messages clear when you refresh and go to the AI provider, so use sample information.</p>
     <form className="website-preview-settings" onSubmit={save}><label>Business name<input value={businessName} maxLength={60} required disabled={!editable || saving} onChange={event => setBusinessName(event.target.value)} /></label><label>Welcome message<input value={greeting} maxLength={160} required disabled={!editable || saving} onChange={event => setGreeting(event.target.value)} /></label><label>Chat colour<select value={color} disabled={!editable || saving} onChange={event => setColor(event.target.value)}><option value="#087e83">Teal</option><option value="#3158a6">Blue</option><option value="#7746a1">Purple</option><option value="#324c42">Forest</option></select></label>{editable && <button className="workspace-action" type="submit" disabled={saving}>{saving ? "Saving…" : "Save chat settings"}</button>}{saveMessage && <span role="status">{saveMessage}</span>}</form>
+    <form className="website-preview-settings" onSubmit={saveOrigin}><label>Website address (optional)<input type="url" value={origin} maxLength={253} placeholder="https://example.com" disabled={!editable || originSaving} onChange={event => setOrigin(event.target.value)} /></label><small>For a future website connection. Saving this address does not publish or protect a chat yet.</small>{editable && <button className="workspace-action" type="submit" disabled={originSaving}>{originSaving ? "Saving…" : "Save website address"}</button>}{originMessage && <span role="status">{originMessage}</span>}</form>
     <div className="website-preview-canvas" style={{ "--preview-accent": color } as React.CSSProperties}>
       <div className="website-preview-site" aria-hidden="true"><span>{businessName || "Your business"}</span><strong>Welcome to your website</strong><small>See how your assistant could help visitors.</small><i>Explore</i></div>
       {open ? <section className="website-preview-chat" aria-label={`${agentName} website chat preview`}>

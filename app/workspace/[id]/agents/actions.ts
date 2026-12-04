@@ -64,3 +64,18 @@ export async function saveWebsiteSettings(workspaceId: string, agentId: string, 
   return error ? { error: "Could not save your settings. Check the fields and try again." } : { success: true };
 }
 
+export async function saveWebsiteOrigin(workspaceId: string, agentId: string, value: string) {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(workspaceId) || !uuid.test(agentId) || typeof value !== "string") return { error: "Please check the website address." };
+  let origin: string | null = null;
+  if (value.trim()) {
+    try { const url = new URL(value.trim()); if (url.protocol !== "https:" || url.username || url.password || url.port || url.pathname !== "/" || url.search || url.hash) throw new Error(); origin = url.origin; }
+    catch { return { error: "Enter a website address such as https://example.com, without a page path." }; }
+  }
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Please sign in again." };
+  const { error } = await supabase.rpc("update_agent_website_origin", { target_workspace_id: workspaceId, target_agent_id: agentId, site_origin: origin });
+  return error ? { error: "Could not save this website address. Check it and try again." } : { success: true };
+}
+

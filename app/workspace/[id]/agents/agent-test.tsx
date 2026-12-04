@@ -10,7 +10,7 @@ function sampleReply(question: string): string {
   return "Sample reply: Thank you for your question. Please contact the hotel team for accurate information. This free demo uses prepared answers and can't understand every question.";
 }
 
-export function AgentTest({ agentId, agentName, workspaceId, editable, websiteSettings }: { agentId: string; agentName: string; workspaceId: string; editable: boolean; websiteSettings: { businessName: string; greeting: string; color: string } }) {
+export function AgentTest({ agentId, agentName, workspaceId, editable, websiteSettings }: { agentId: string; agentName: string; workspaceId: string; editable: boolean; websiteSettings: { businessName: string; greeting: string; color: string; origin: string | null } }) {
   const [message, setMessage] = useState("");
   const [reply, setReply] = useState("");
   const [aiMessage, setAiMessage] = useState("");
