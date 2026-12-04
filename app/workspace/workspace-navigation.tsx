@@ -24,7 +24,7 @@ const sections: Array<{ label: string; items: Array<{ name: string; description:
   { label: "ACCOUNT", items: [
     { name: "Plans & billing", description: "View your test plan", href: "/plans" },
     { name: "Usage", description: "View AI test credits", href: "/plans#ai-credits" },
-    { name: "Team", description: "Choose a hotel to manage teammates", href: "/workspace" },
+    { name: "Team", description: "Choose a workspace to manage teammates", href: "/workspace" },
     { name: "Affiliates", description: "Partner referrals" },
     { name: "AI connections", description: "Connect AI providers" },
     { name: "Settings", description: "Account preferences" },
@@ -87,7 +87,7 @@ export function WorkspaceNavigation() {
             ))}
           </div>)}
         </nav>
-        <div className="platform-credits"><strong>AI credits</strong><p>See your website chat test allowance.</p><Link href="/plans">View test credits →</Link></div>
+        <div className="platform-credits"><strong>AI credits</strong><p>See your AI test credit allowance.</p><Link href="/plans#ai-credits">View test credits →</Link></div>
       </aside>
     </>
   );
