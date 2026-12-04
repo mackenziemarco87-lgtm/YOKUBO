@@ -4,6 +4,8 @@
   if (!script) return;
   const id = script.getAttribute("data-agent");
   if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return;
+  if (!globalThis.crypto?.randomUUID) return;
+  const conversationId = globalThis.crypto.randomUUID();
   const endpoint = new URL("/api/website-chat", script.src);
   endpoint.searchParams.set("id", id);
   const host = document.createElement("div");
@@ -18,7 +20,7 @@
   const title = document.createElement("strong");
   const close = document.createElement("button"); close.type = "button"; close.textContent = "×"; close.setAttribute("aria-label", "Close chat");
   header.append(title, close);
-  const notice = document.createElement("p"); notice.className = "notice"; notice.textContent = "AI test chat. Please don’t share sensitive information.";
+  const notice = document.createElement("p"); notice.className = "notice"; notice.textContent = "Sandbox AI chat. Messages may be saved for the workspace team. Please don’t share sensitive information.";
   const messages = document.createElement("div"); messages.className = "messages"; messages.setAttribute("aria-live", "polite");
   const error = document.createElement("p"); error.className = "error"; error.setAttribute("role", "alert");
   const form = document.createElement("form"); form.className = "form";
@@ -34,9 +36,10 @@
     send.disabled = true; input.disabled = true; error.textContent = "";
     try {
       const recent = history.slice(-4).map(item => ({ role: item.role, content: item.content.slice(0, 1200) }));
-      const response = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ message: question, history: recent }) });
+      const response = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ message: question, history: recent, conversationId }) });
       const data = await response.json();
       if (!response.ok || typeof data.reply !== "string") { error.textContent = data.error || "Please try again later."; return; }
+      if (data.historySaved === false) error.textContent = "This test conversation could not be saved.";
       addMessage(question, "user"); addMessage(data.reply, "assistant"); history.push({ role: "user", content: question }, { role: "assistant", content: data.reply });
       // The service only accepts the last two exchanges; don't retain older messages in memory.
       if (history.length > 4) history.splice(0, history.length - 4);
