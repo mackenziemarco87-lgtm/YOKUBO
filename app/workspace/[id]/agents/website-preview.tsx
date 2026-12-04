@@ -9,6 +9,9 @@ export function WebsitePreview({ agentId, agentName }: { agentId: string; agentN
   const [conversation, setConversation] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [businessName, setBusinessName] = useState("Your business");
+  const [greeting, setGreeting] = useState("Hello! How can I help you today?");
+  const [color, setColor] = useState("#087e83");
   async function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = message.trim();
@@ -24,12 +27,13 @@ export function WebsitePreview({ agentId, agentName }: { agentId: string; agentN
     finally { setLoading(false); }
   }
   return <details className="agent-test website-preview"><summary>Preview website chat</summary>
-    <p>This is a private mock website. It uses the same AI test and daily limit; it is not published or connected to a website. Messages go to the AI provider, aren’t saved, and clear when you refresh. Use sample information.</p>
-    <div className="website-preview-canvas">
-      <div className="website-preview-site" aria-hidden="true"><span>YOUR BUSINESS</span><strong>Welcome to your website</strong><small>See how your assistant could help visitors.</small><i>Explore</i></div>
+    <p>This is a private mock website. It uses the same AI test and daily limit; it is not published or connected to a website. Preview settings and messages clear when you refresh. Messages go to the AI provider, so use sample information.</p>
+    <div className="website-preview-settings"><label>Business name<input value={businessName} maxLength={60} onChange={event => setBusinessName(event.target.value)} /></label><label>Welcome message<input value={greeting} maxLength={160} onChange={event => setGreeting(event.target.value)} /></label><label>Chat colour<select value={color} onChange={event => setColor(event.target.value)}><option value="#087e83">Teal</option><option value="#3158a6">Blue</option><option value="#7746a1">Purple</option><option value="#324c42">Forest</option></select></label></div>
+    <div className="website-preview-canvas" style={{ "--preview-accent": color } as React.CSSProperties}>
+      <div className="website-preview-site" aria-hidden="true"><span>{businessName || "Your business"}</span><strong>Welcome to your website</strong><small>See how your assistant could help visitors.</small><i>Explore</i></div>
       {open ? <section className="website-preview-chat" aria-label={`${agentName} website chat preview`}>
         <header><span><strong>{agentName}</strong><small>Website chat · preview</small></span><button type="button" aria-label="Close chat preview" onClick={() => setOpen(false)}>×</button></header>
-        <div className="website-preview-messages" aria-live="polite"><p className="website-preview-bubble assistant">Hello! How can I help you today?</p>{conversation.map((entry, index) => <p key={index} className={`website-preview-bubble ${entry.role}`}>{entry.content}</p>)}{loading && <p className="website-preview-bubble assistant">Thinking…</p>}</div>
+        <div className="website-preview-messages" aria-live="polite"><p className="website-preview-bubble assistant">{greeting || "Hello! How can I help you today?"}</p>{conversation.map((entry, index) => <p key={index} className={`website-preview-bubble ${entry.role}`}>{entry.content}</p>)}{loading && <p className="website-preview-bubble assistant">Thinking…</p>}</div>
         {error && <p className="website-preview-error" role="alert">{error}</p>}
         <form onSubmit={send}><label className="website-preview-label" htmlFor={`site-message-${agentId}`}>Your message</label><input id={`site-message-${agentId}`} value={message} onChange={event => setMessage(event.target.value)} maxLength={1000} placeholder="Type a message…" disabled={loading} required /><button type="submit" disabled={loading}>Send</button></form>
         {conversation.length > 0 && <button className="website-preview-reset" type="button" disabled={loading} onClick={() => { setConversation([]); setError(""); }}>Start new conversation</button>}
