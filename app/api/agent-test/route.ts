@@ -20,7 +20,20 @@ export async function POST(request: Request) {
   } catch { return NextResponse.json({ error: "Request not allowed." }, { status: 403 }); }
   if (Number(request.headers.get("content-length") || 0) > 8192) return NextResponse.json({ error: "Message too long." }, { status: 413 });
   let body: unknown;
-  try { const raw = await request.text(); if (raw.length > 8192) return NextResponse.json({ error: "Message too long." }, { status: 413 }); body = JSON.parse(raw); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
+  try {
+    const reader = request.body?.getReader();
+    if (!reader) throw new Error("Missing body");
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 8192) { await reader.cancel(); return NextResponse.json({ error: "Message too long." }, { status: 413 }); }
+      chunks.push(value);
+    }
+    body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const { agentId, message, history = [] } = body as Record<string, unknown>;
   if (typeof agentId !== "string" || !uuid.test(agentId) || typeof message !== "string" || !message.trim() || message.length > 1000) {
