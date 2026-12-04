@@ -681,4 +681,6 @@ body { background: #0b1220; color: #e6edf7; }
 .eyebrow, .workspace-back, .workspace-secondary-action, .demo-link { color: #78dce9; }
 .workspace-notice { background: #123d48; color: #bdeaf0; }
 .workspace-error { background: #4a2534; color: #ffd2d4; }
+.platform-nav-symbol { display: inline-flex; flex: 0 0 22px; align-items: center; justify-content: center; line-height: 0; }
+.platform-nav-symbol svg { display: block; }
 
