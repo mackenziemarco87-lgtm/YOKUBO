@@ -1,17 +1,28 @@
 "use client";
 import { useState } from "react";
+import { saveWebsiteSettings } from "./actions";
 
 type Message = { role: "user" | "assistant"; content: string };
 
-export function WebsitePreview({ agentId, agentName }: { agentId: string; agentName: string }) {
+export function WebsitePreview({ agentId, agentName, workspaceId, editable, settings }: { agentId: string; agentName: string; workspaceId: string; editable: boolean; settings: { businessName: string; greeting: string; color: string } }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [conversation, setConversation] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [businessName, setBusinessName] = useState("Your business");
-  const [greeting, setGreeting] = useState("Hello! How can I help you today?");
-  const [color, setColor] = useState("#087e83");
+  const [businessName, setBusinessName] = useState(settings.businessName);
+  const [greeting, setGreeting] = useState(settings.greeting);
+  const [color, setColor] = useState(settings.color);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    setSaving(true); setSaveMessage("");
+    try { const result = await saveWebsiteSettings(workspaceId, agentId, businessName, greeting, color); setSaveMessage(result.error || "Website chat settings saved."); }
+    catch { setSaveMessage("Could not save your settings. Please try again."); }
+    finally { setSaving(false); }
+  }
   async function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = message.trim();
@@ -27,8 +38,8 @@ export function WebsitePreview({ agentId, agentName }: { agentId: string; agentN
     finally { setLoading(false); }
   }
   return <details className="agent-test website-preview"><summary>Preview website chat</summary>
-    <p>This is a private mock website. It uses the same AI test and daily limit; it is not published or connected to a website. Preview settings and messages clear when you refresh. Messages go to the AI provider, so use sample information.</p>
-    <div className="website-preview-settings"><label>Business name<input value={businessName} maxLength={60} onChange={event => setBusinessName(event.target.value)} /></label><label>Welcome message<input value={greeting} maxLength={160} onChange={event => setGreeting(event.target.value)} /></label><label>Chat colour<select value={color} onChange={event => setColor(event.target.value)}><option value="#087e83">Teal</option><option value="#3158a6">Blue</option><option value="#7746a1">Purple</option><option value="#324c42">Forest</option></select></label></div>
+    <p>This is a private mock website. It uses the same AI test and daily limit; it is not published or connected to a website. Messages clear when you refresh and go to the AI provider, so use sample information.</p>
+    <form className="website-preview-settings" onSubmit={save}><label>Business name<input value={businessName} maxLength={60} required disabled={!editable || saving} onChange={event => setBusinessName(event.target.value)} /></label><label>Welcome message<input value={greeting} maxLength={160} required disabled={!editable || saving} onChange={event => setGreeting(event.target.value)} /></label><label>Chat colour<select value={color} disabled={!editable || saving} onChange={event => setColor(event.target.value)}><option value="#087e83">Teal</option><option value="#3158a6">Blue</option><option value="#7746a1">Purple</option><option value="#324c42">Forest</option></select></label>{editable && <button className="workspace-action" type="submit" disabled={saving}>{saving ? "Saving…" : "Save chat settings"}</button>}{saveMessage && <span role="status">{saveMessage}</span>}</form>
     <div className="website-preview-canvas" style={{ "--preview-accent": color } as React.CSSProperties}>
       <div className="website-preview-site" aria-hidden="true"><span>{businessName || "Your business"}</span><strong>Welcome to your website</strong><small>See how your assistant could help visitors.</small><i>Explore</i></div>
       {open ? <section className="website-preview-chat" aria-label={`${agentName} website chat preview`}>

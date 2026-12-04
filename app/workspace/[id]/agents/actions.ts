@@ -54,3 +54,13 @@ export async function updateAgentKnowledge(formData: FormData) {
   redirect(`/workspace/${id}/agents?status=${error ? "error" : "knowledge"}`);
 }
 
+export async function saveWebsiteSettings(workspaceId: string, agentId: string, businessName: string, greeting: string, color: string) {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(workspaceId) || !uuid.test(agentId) || typeof businessName !== "string" || typeof greeting !== "string" || typeof color !== "string") return { error: "Please check your settings." };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Please sign in again." };
+  const { error } = await supabase.rpc("update_agent_website_settings", { target_workspace_id: workspaceId, target_agent_id: agentId, business_name: businessName, greeting, color });
+  return error ? { error: "Could not save your settings. Check the fields and try again." } : { success: true };
+}
+
