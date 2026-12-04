@@ -11,7 +11,9 @@ const unavailable = () => Response.json({ error: "Website chat is unavailable." 
 // also needs independent edge abuse controls and a reviewed launch configuration.
 async function lookup(request: Request) {
   if (process.env.VERCEL_ENV !== "preview" || process.env.YOKUBO_WEBSITE_CHAT_ENABLED !== "true" || !process.env.YOKUBO_TEST_OPENROUTER_KEY || (process.env.YOKUBO_WEBSITE_RATE_SALT?.length || 0) < 32 || process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://czviflglxvhbmmjdphbm.supabase.co" || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
-  const origin = request.headers.get("origin");
+  // Browsers may omit Origin for same-origin GET requests. The origin remains
+  // an installation check, not an authentication or abuse-prevention control.
+  const origin = request.headers.get("origin") || (request.method === "GET" && request.headers.get("sec-fetch-site") === "same-origin" ? new URL(request.url).origin : null);
   const id = new URL(request.url).searchParams.get("id");
   if (!origin || !id || !uuid.test(id)) return null;
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });

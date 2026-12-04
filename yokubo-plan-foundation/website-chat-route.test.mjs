@@ -65,6 +65,15 @@ test('configuration exposes appearance only, and preflight is restricted to the 
   assert.equal((await f.OPTIONS(new Request(url, { method: 'OPTIONS', headers: { origin: 'https://other.example' } }))).status, 404);
 });
 
+test('same-origin preview works without an Origin header but mismatched origins remain blocked', async () => {
+  const url = `https://preview.example/api/website-chat?id=${id}`;
+  const same = fixture({ websiteOrigin: 'https://preview.example' });
+  assert.equal((await same.GET(new Request(url, { headers: { 'sec-fetch-site': 'same-origin' } }))).status, 200);
+  const different = fixture();
+  assert.equal((await different.GET(new Request(url, { headers: { 'sec-fetch-site': 'same-origin' } }))).status, 404);
+  assert.equal((await same.GET(new Request(url))).status, 404);
+});
+
 test('requests missing the trusted client IP or carrying forged system history are denied', async () => {
   const f = fixture(); const url = `https://preview.example/api/website-chat?id=${id}`;
   const noIp = new Request(url, { method: 'POST', headers: { origin: 'https://example.com' }, body: JSON.stringify({ message: 'Hello' }) });

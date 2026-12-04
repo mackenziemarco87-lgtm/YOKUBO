@@ -34,7 +34,7 @@
     send.disabled = true; input.disabled = true; error.textContent = "";
     try {
       const recent = history.slice(-4).map(item => ({ role: item.role, content: item.content.slice(0, 1200) }));
-      const response = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, credentials: "omit", body: JSON.stringify({ message: question, history: recent }) });
+      const response = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ message: question, history: recent }) });
       const data = await response.json();
       if (!response.ok || typeof data.reply !== "string") { error.textContent = data.error || "Please try again later."; return; }
       addMessage(question, "user"); addMessage(data.reply, "assistant"); history.push({ role: "user", content: question }, { role: "assistant", content: data.reply });
@@ -44,7 +44,7 @@
     } catch { error.textContent = "Please try again later."; }
     finally { send.disabled = false; input.disabled = false; input.focus(); }
   });
-  fetch(endpoint, { credentials: "omit" }).then(response => { if (!response.ok) throw new Error(); return response.json(); }).then(data => {
+  fetch(endpoint, { credentials: "same-origin" }).then(response => { if (!response.ok) throw new Error(); return response.json(); }).then(data => {
     if (typeof data.name !== "string" || typeof data.greeting !== "string" || !["#087e83", "#3158a6", "#7746a1", "#324c42"].includes(data.color)) return;
     host.style.setProperty("--accent", data.color); title.textContent = data.name; addMessage(data.greeting, "assistant"); document.body.appendChild(host);
   }).catch(() => {});

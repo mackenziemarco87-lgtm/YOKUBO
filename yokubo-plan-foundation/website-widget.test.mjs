@@ -29,7 +29,7 @@ test('widget only mounts after approved configuration and sends bounded conversa
   const form = nodes.find(node => node.tag === 'form');
   input.value = 'Hello';
   await form.events.submit({ preventDefault() {} });
-  assert.equal(calls[1].options.credentials, 'omit');
+  assert.equal(calls[1].options.credentials, 'same-origin');
   assert.deepEqual(JSON.parse(calls[1].options.body), { message: 'Hello', history: [] });
   input.value = 'And then?';
   await form.events.submit({ preventDefault() {} });

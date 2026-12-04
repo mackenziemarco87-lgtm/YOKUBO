@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>YOKUBO website chat test</title>
+  <style>
+    body{font:16px/1.5 system-ui,sans-serif;background:#f1f7f6;color:#163332;margin:0;padding:2rem}
+    main{max-width:42rem;margin:3rem auto;background:white;border-radius:1rem;padding:2rem;box-shadow:0 12px 40px #173c361a}
+    label{display:block;font-weight:600;margin-top:1.5rem}input{box-sizing:border-box;width:100%;padding:.75rem;margin:.5rem 0;border:1px solid #9db8b2;border-radius:.5rem}
+    button{padding:.75rem 1rem;background:#087e83;color:white;border:0;border-radius:.5rem;cursor:pointer}p{color:#385751}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Website chat test</h1>
+    <p>This page tests the sandbox widget on the same preview. It does not publish an agent to a client website or process real payments.</p>
+    <p>Save this page’s website address in the agent settings and enable sandbox website chat before testing.</p>
+    <form id="test-form">
+      <label for="agent-id">Sandbox agent ID from the test installation code</label>
+      <input id="agent-id" required autocomplete="off" placeholder="00000000-0000-0000-0000-000000000000">
+      <button type="submit">Load test chat</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    document.getElementById('test-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const id = document.getElementById('agent-id').value.trim();
+      const status = document.getElementById('status');
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) { status.textContent = 'Enter a valid sandbox agent ID.'; return; }
+      if (document.getElementById('test-widget')) { status.textContent = 'Reload this page before trying another agent.'; return; }
+      const script = document.createElement('script');
+      script.id = 'test-widget'; script.src = '/website-chat.js'; script.setAttribute('data-agent', id);
+      script.onerror = function () { status.textContent = 'The chat script could not be loaded.'; };
+      document.body.appendChild(script);
+      status.textContent = 'Loading test chat. If it does not appear, check the website address and sandbox settings.';
+    });
+  </script>
+</body>
+</html>
+
