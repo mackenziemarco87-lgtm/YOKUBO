@@ -1,0 +1,40 @@
+"use client";
+import { useState } from "react";
+
+type Message = { role: "user" | "assistant"; content: string };
+
+export function WebsitePreview({ agentId, agentName }: { agentId: string; agentName: string }) {
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState("");
+  const [conversation, setConversation] = useState<Message[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  async function send(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const question = message.trim();
+    if (!question || loading) return;
+    setLoading(true); setError("");
+    try {
+      const history = conversation.slice(-4).map(item => ({ ...item, content: item.content.slice(0, 1200) }));
+      const response = await fetch("/api/agent-test", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ agentId, message: question, history }) });
+      const data = await response.json();
+      if (!response.ok || typeof data.reply !== "string") setError(data.error || "Unable to test the agent.");
+      else { setConversation(previous => [...previous, { role: "user", content: question }, { role: "assistant", content: data.reply }]); setMessage(""); }
+    } catch { setError("Unable to reach the test service. Please try again."); }
+    finally { setLoading(false); }
+  }
+  return <details className="agent-test website-preview"><summary>Preview website chat</summary>
+    <p>This is a private mock website. It uses the same AI test and daily limit; it is not published or connected to a website. Messages go to the AI provider, aren’t saved, and clear when you refresh. Use sample information.</p>
+    <div className="website-preview-canvas">
+      <div className="website-preview-site" aria-hidden="true"><span>YOUR BUSINESS</span><strong>Welcome to your website</strong><small>See how your assistant could help visitors.</small><i>Explore</i></div>
+      {open ? <section className="website-preview-chat" aria-label={`${agentName} website chat preview`}>
+        <header><span><strong>{agentName}</strong><small>Website chat · preview</small></span><button type="button" aria-label="Close chat preview" onClick={() => setOpen(false)}>×</button></header>
+        <div className="website-preview-messages" aria-live="polite"><p className="website-preview-bubble assistant">Hello! How can I help you today?</p>{conversation.map((entry, index) => <p key={index} className={`website-preview-bubble ${entry.role}`}>{entry.content}</p>)}{loading && <p className="website-preview-bubble assistant">Thinking…</p>}</div>
+        {error && <p className="website-preview-error" role="alert">{error}</p>}
+        <form onSubmit={send}><label className="website-preview-label" htmlFor={`site-message-${agentId}`}>Your message</label><input id={`site-message-${agentId}`} value={message} onChange={event => setMessage(event.target.value)} maxLength={1000} placeholder="Type a message…" disabled={loading} required /><button type="submit" disabled={loading}>Send</button></form>
+        {conversation.length > 0 && <button className="website-preview-reset" type="button" disabled={loading} onClick={() => { setConversation([]); setError(""); }}>Start new conversation</button>}
+      </section> : <button className="website-preview-launch" type="button" onClick={() => setOpen(true)} aria-label={`Open ${agentName} chat preview`}>✦ Chat with us</button>}
+    </div>
+  </details>;
+}
+

@@ -235,6 +235,28 @@ body { background: #0b1220; color: #e6edf7; }
 .agent-test summary { color:#6ad5e9; font-weight:700; font-size:13px; cursor:pointer; }
 .agent-test summary:focus-visible { outline:2px solid #68d4e8; outline-offset:4px; }
 .agent-test-reply { margin-top:18px; padding:16px; border:1px solid #294259; border-radius:10px; background:#0b1829; overflow-wrap:anywhere; }
+.website-preview-canvas { position:relative; min-height:420px; margin-top:16px; padding:24px; overflow:hidden; border:1px solid #bed3d9; border-radius:12px; color:#152b34; background:linear-gradient(140deg,#edf6f5,#dcecea); }
+.website-preview-site { display:flex; flex-direction:column; align-items:flex-start; max-width:210px; }
+.website-preview-site span { color:#338477; font-size:9px; font-weight:800; letter-spacing:1.5px; }
+.website-preview-site strong { margin-top:44px; font-size:24px; line-height:1.15; }
+.website-preview-site small { margin-top:12px; color:#506e75; line-height:1.5; }
+.website-preview-site i { margin-top:18px; padding:9px 16px; border-radius:6px; background:#137a75; color:white; font-size:11px; font-style:normal; }
+.website-preview-launch { position:absolute; right:15px; bottom:15px; padding:12px 16px; border:0; border-radius:24px; color:white; background:#087e83; font-weight:700; cursor:pointer; }
+.website-preview-chat { position:relative; width:min(100%,320px); margin:28px 0 0 auto; overflow:hidden; border:1px solid #c8d8dc; border-radius:13px; background:white; box-shadow:0 12px 30px #19374035; }
+.website-preview-chat header { display:flex; align-items:center; justify-content:space-between; padding:13px 15px; background:#087e83; color:white; }
+.website-preview-chat header strong,.website-preview-chat header small { display:block; overflow-wrap:anywhere; }
+.website-preview-chat header small { margin-top:3px; opacity:.85; font-size:10px; }
+.website-preview-chat header button { border:0; background:transparent; color:white; font-size:24px; cursor:pointer; }
+.website-preview-messages { display:flex; flex-direction:column; gap:9px; height:170px; padding:14px; overflow:auto; background:#f7faf9; }
+.website-preview-bubble { align-self:flex-start; max-width:90%; margin:0; padding:9px 11px; border-radius:10px; background:#e4efed; color:#23413f; font-size:12px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+.website-preview-bubble.user { align-self:flex-end; background:#d0eeea; }
+.website-preview-chat form { display:flex; gap:6px; padding:10px; }
+.website-preview-chat input { min-width:0; width:100%; padding:9px; border:1px solid #c8d8dc; border-radius:7px; color:#153535; background:white; }
+.website-preview-chat form button { padding:8px 11px; border:0; border-radius:7px; color:white; background:#087e83; cursor:pointer; }
+.website-preview-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.website-preview-error { margin:8px 10px 0; color:#a32b36; font-size:11px; }
+.website-preview-reset { display:block; margin:0 auto 10px; border:0; color:#087e83; background:transparent; font-size:11px; cursor:pointer; }
+@media (max-width: 500px) { .website-preview-canvas { padding:16px; } .website-preview-site strong { margin-top:20px; } }
 
 /* Agent Studio */
 .agent-studio { width:min(1050px,calc(100% - 48px)); margin:42px auto 80px; }
