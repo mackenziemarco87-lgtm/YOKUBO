@@ -630,4 +630,28 @@ body { background: #0b1220; color: #e6edf7; }
   .platform-sidebar { display:none; top:47px; width:min(310px, 90vw); box-shadow:14px 0 38px #0008; }
   .platform-sidebar.is-open { display:block; }
 }
+.workspace-page:has(.agent-studio) {
+  background: radial-gradient(ellipse at 68% 4%, #123858 0%, #101a39 32%, #080f24 75%);
+  animation: none;
+}
+.workspace-page:has(.agent-studio)::before { opacity: .25; }
+.workspace-page:has(.agent-studio)::after { background: radial-gradient(ellipse at 88% 12%, #41317c55, transparent 46%), radial-gradient(ellipse at 54% 3%, #14899b22, transparent 40%); opacity: .7; }
+.agent-create-link, .agent-save-button {
+  border-color: #51dce7;
+  color: #04283c;
+  background: linear-gradient(110deg, #18e5d3, #2798ec);
+  box-shadow: 0 0 26px #0ae8d866, 0 8px 25px #0a99dc33;
+}
+.agent-create-link:hover, .agent-save-button:hover { background: linear-gradient(110deg, #53f3df, #58b4ff); }
+.agent-summary { gap: 10px; overflow: visible; border: 0; background: transparent; }
+.agent-summary > div { border: 1px solid #536478; border-radius: 12px; background: linear-gradient(125deg, #25344d, #171c37); box-shadow: 0 0 18px #3dcdd515; }
+.agent-summary > div:nth-child(1) { border-color: #80586c; }
+.agent-summary > div:nth-child(2) { border-color: #3a8b8b; }
+.creator-next { border-color: #3b5069; background: linear-gradient(115deg, #182d3e, #151d39 72%, #19172f); }
+.creator-next li { border: 0; box-shadow: inset 0 1px 0 #ffffff35; }
+.creator-next li:nth-child(1) { background: linear-gradient(145deg, #a4e7ff, #55b9ee); }
+.creator-next li:nth-child(2) { background: linear-gradient(145deg, #21dbe0, #06b8ad); }
+.creator-next li:nth-child(3) { background: linear-gradient(145deg, #9943ed 10%, #bb37db 50%, #ff8c43); }
+.creator-next li:nth-child(-n+2) span, .creator-next li:nth-child(-n+2) strong, .creator-next li:nth-child(-n+2) small { color: #103750; }
+.creator-next li:nth-child(3) span, .creator-next li:nth-child(3) strong, .creator-next li:nth-child(3) small { color: #fff; }
 
