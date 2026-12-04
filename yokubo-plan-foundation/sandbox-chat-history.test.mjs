@@ -18,6 +18,7 @@ test('sandbox conversations are private to the workspace managers and can be del
     await db.query("insert into public.sandbox_chat_messages(workspace_id,agent_id,conversation_id,role,content) values($1,$2,$3,'visitor','Sample question'),($1,$2,$3,'assistant','Sample reply')",[workspace,agent,conversation]);
     await db.exec('reset role'); await db.query("select set_config('test.user_id',$1,false)",[outsider]); await db.exec('set role authenticated');
     assert.equal((await db.query('select count(*)::int as n from public.sandbox_chat_messages')).rows[0].n,0);
+    await assert.rejects(db.query("insert into public.sandbox_chat_messages(workspace_id,agent_id,conversation_id,role,content) values($1,$2,$3,'visitor','Forged')",[workspace,agent,conversation]),/permission denied/);
     await assert.rejects(db.query('select public.clear_sandbox_chat_conversation($1,$2)',[workspace,conversation]),/Workspace access denied/);
     await db.query("select set_config('test.user_id',$1,false)",[owner]);
     assert.equal((await db.query('select count(*)::int as n from public.sandbox_chat_messages')).rows[0].n,2);
