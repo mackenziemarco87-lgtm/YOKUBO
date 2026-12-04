@@ -9,9 +9,10 @@ test('agents are private and limited across an owner’s hotels', async () => {
     await db.exec(`create role anon; create role authenticated; create role service_role;
       create schema auth; create table auth.users (id uuid primary key);
       create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.user_id', true), '')::uuid $$;`);
-    for (const file of ['20261123190000_workspace_foundation.sql','20261126230000_billing_subscriptions.sql','20261128000000_sandbox_workspace_plan_limits.sql','20261129000000_sandbox_agents.sql','20261130000000_sandbox_agent_test_usage.sql','20261216000000_edit_agent.sql','20261217000000_agent_knowledge.sql','20261218000000_agent_website_settings.sql','20261219000000_agent_website_origin.sql','20261220000000_website_chat_sandbox_foundation.sql','20261221000000_subscription_billing_periods.sql','20261222000000_ai_usage_periods.sql','20261223000000_ai_credit_reservations.sql','20261224000000_website_chat_management.sql','20261225000000_website_chat_rate_limit.sql']) {
+    for (const file of ['20261123190000_workspace_foundation.sql','20261126230000_billing_subscriptions.sql','20261128000000_sandbox_workspace_plan_limits.sql','20261129000000_sandbox_agents.sql','20261130000000_sandbox_agent_test_usage.sql','20261216000000_edit_agent.sql','20261217000000_agent_knowledge.sql','20261218000000_agent_website_settings.sql','20261219000000_agent_website_origin.sql']) {
       await db.exec(await readFile(`supabase/migrations/${file}`, 'utf8'));
     }
+    await db.exec(await readFile('supabase/setup/website_chat_sandbox.sql', 'utf8'));
     const owner='11111111-1111-4111-8111-111111111111', outsider='22222222-2222-4222-8222-222222222222';
     await db.query('insert into auth.users values ($1),($2)',[owner,outsider]);
     await db.query(`insert into public.billing_subscriptions(stripe_subscription_id,user_id,stripe_customer_id,stripe_price_id,status,trial_end)
@@ -38,6 +39,19 @@ test('agents are private and limited across an owner’s hotels', async () => {
     assert.equal((await db.query("select units_used from public.ai_usage_periods where period_start=date_trunc('day',now())")).rows[0].units_used,1);
     await db.query("update public.ai_usage_periods set units_used=500 where period_start=date_trunc('day',now())");
     assert.equal((await db.query('select public.reserve_ai_answer_credit($1,$2) as result',[agentId,requestOne])).rows[0].result,'limit');
+    const anotherAgent=(await db.query('select id from public.hotel_agents where id <> $1 limit 1',[agentId])).rows[0].id;
+    assert.equal((await db.query('select public.reserve_ai_answer_credit($1,$2) as result',[anotherAgent,requestOne])).rows[0].result,'limit');
+    await db.query("update public.ai_usage_periods set units_used=499 where period_start=date_trunc('day',now())");
+    assert.equal((await db.query('select public.reserve_ai_answer_credit($1,$2) as result',[agentId,requestOne])).rows[0].result,'reserved');
+    const requestThree='55555555-5555-4555-8555-555555555555';
+    assert.equal((await db.query('select public.reserve_ai_answer_credit($1,$2) as result',[anotherAgent,requestThree])).rows[0].result,'limit');
+    await db.query('select public.finish_ai_answer_credit($1,$2)',[requestOne,false]);
+    assert.equal((await db.query('select public.reserve_ai_answer_credit($1,$2) as result',[anotherAgent,requestThree])).rows[0].result,'reserved');
+    await db.query('select public.finish_ai_answer_credit($1,$2)',[requestThree,true]);
+    await db.query("update public.billing_subscriptions set status='active' where stripe_subscription_id='sub_test'");
+    assert.equal((await db.query('select public.reserve_ai_answer_credit($1,$2) as result',[agentId,requestOne])).rows[0].result,'reserved');
+    await db.query('select public.finish_ai_answer_credit($1,$2)',[requestOne,false]);
+    await db.query("update public.billing_subscriptions set status='trialing' where stripe_subscription_id='sub_test'");
     await db.exec('set role authenticated');
     await db.query('select public.update_hotel_agent($1,$2,$3,$4,$5)',[workspace,agentId,'Updated','Answer questions','Be concise']);
     assert.equal((await db.query('select name from public.hotel_agents where id=$1',[agentId])).rows[0].name,'Updated');

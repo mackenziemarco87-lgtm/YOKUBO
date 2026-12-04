@@ -4,6 +4,7 @@ import Stripe from "stripe";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createClient as createAdmin } from "@supabase/supabase-js";
 
 const prices = {
   pro: "price_1UgAJMBuFp984TxnNQJI9Jn7",
@@ -49,5 +50,30 @@ export async function startTestCheckout(formData: FormData) {
   }
   if (!checkoutUrl) redirect("/plans?error=checkout");
   redirect(checkoutUrl);
+}
+
+// Refreshes only the signed-in owner's existing test subscription. It never creates a charge.
+export async function syncTestSubscription() {
+  const key = process.env.STRIPE_SECRET_KEY;
+  const dbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (process.env.VERCEL_ENV !== "preview" || !key || (!key.startsWith("sk_test_") && !key.startsWith("rk_test_")) || dbUrl !== "https://czviflglxvhbmmjdphbm.supabase.co" || !serviceKey) redirect("/plans?billing=error");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/sign-in");
+  const { data: records, error: lookupError } = await supabase.from("billing_subscriptions").select("stripe_subscription_id,status,trial_end").eq("user_id", user.id).in("stripe_price_id", Object.values(prices)).order("updated_at", { ascending: false }).order("stripe_subscription_id", { ascending: false }).limit(25);
+  const existing = records?.find(record => record.status === "active" || (record.status === "trialing" && record.trial_end && Date.parse(record.trial_end) > Date.now()));
+  if (lookupError || !existing) redirect("/plans?billing=error");
+  let success = false;
+  try {
+    const subscription = await new Stripe(key).subscriptions.retrieve(existing.stripe_subscription_id);
+    const item = subscription.items.data[0];
+    if (!subscription.livemode && subscription.metadata.supabase_user_id === user.id && subscription.items.data.length === 1 && item && Object.values(prices).includes(item.price.id as (typeof prices)[keyof typeof prices]) && Number.isFinite(item.current_period_start) && Number.isFinite(item.current_period_end)) {
+      const admin = createAdmin(dbUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+      const { error } = await admin.from("billing_subscriptions").upsert({ stripe_subscription_id: subscription.id, user_id: user.id, stripe_customer_id: typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id, stripe_price_id: item.price.id, status: subscription.status, trial_end: subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null, current_period_start: new Date(item.current_period_start * 1000).toISOString(), current_period_end: new Date(item.current_period_end * 1000).toISOString(), cancel_at_period_end: subscription.cancel_at_period_end, updated_at: new Date().toISOString() }, { onConflict: "stripe_subscription_id" });
+      success = !error;
+    }
+  } catch { success = false; }
+  redirect(`/plans?billing=${success ? "synced" : "error"}`);
 }
 

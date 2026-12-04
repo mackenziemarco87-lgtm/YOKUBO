@@ -2,9 +2,9 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { startTestCheckout } from "./actions";
+import { startTestCheckout, syncTestSubscription } from "./actions";
 
-export default async function Plans({ searchParams }: { searchParams: Promise<{ error?: string; checkout?: string }> }) {
+export default async function Plans({ searchParams }: { searchParams: Promise<{ error?: string; checkout?: string; billing?: string }> }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/sign-in");
@@ -26,7 +26,9 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
       <h1>Choose your plan</h1>
       <p className="workspace-lede">Start with 30 days free. Choose Pro or Premium to decide which monthly plan follows your trial. A test card is required.</p>
       <p className="workspace-notice">Sandbox checkout only. No real charges. Workspace access controls are still being built.</p>
-      <p className="workspace-notice">The limits below are planned. Credits, team invitations, agents and integrations are not yet available or enforced.</p>
+      <p className="workspace-notice">Website chat credits are for sandbox testing. Other plan limits and integrations are still being built.</p>
+      {state.billing === "synced" && <p className="workspace-notice" role="status">Test subscription refreshed.</p>}
+      {state.billing === "error" && <p className="workspace-error" role="alert">Couldn’t refresh the test subscription. Please try again later.</p>}
       {state.checkout === "success" && <p className="workspace-notice">Test checkout completed. Stripe is confirming your subscription; refresh this page if it is not shown yet.</p>}
       {state.checkout === "cancelled" && <p className="workspace-notice">Checkout cancelled. You can choose a plan when ready.</p>}
       {state.error === "subscription" ? <p className="workspace-error" role="alert">Choose a plan and start a sandbox trial before creating a workspace.</p> : state.error && <p className="workspace-error" role="alert">Could not start test checkout. Please check the sandbox setup and try again.</p>}
@@ -36,6 +38,7 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
       </section>
       <section className="workspace-create-card"><h2>Website chat test credits</h2>
         {usageError || subscriptionError ? <p>Usage information is not available yet.</p> : !current ? <p>Start a test subscription to see an allowance.</p> : !validPeriod ? <p>Waiting for Stripe to confirm the current billing period.</p> : <><p><strong>{used} / {allowance} credits used</strong></p><p>One successful website chat answer uses one credit. When the allowance runs out, replies pause until the next period. Private agent tests use a separate test limit.</p></>}
+        {current && !validPeriod && <form action={syncTestSubscription}><button className="workspace-action" type="submit">Refresh test subscription</button></form>}
       </section>
       {hasActivePlan && <p><Link className="workspace-action" href="/workspace">Continue to your workspaces →</Link></p>}
       <section className="workspace-create-card" aria-labelledby="free-trial-title">
