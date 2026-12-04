@@ -43,11 +43,10 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
       <section className="workspace-content" aria-labelledby="workspace-title">
         <p className="eyebrow">YOUR YOKUBO ACCOUNT</p>
         <h1 id="workspace-title">
-          {workspaces.length ? "Your hotel workspaces" : "Create your hotel workspace"}
+          {workspaces.length ? "Your workspaces" : "Create your workspace"}
         </h1>
         <p className="workspace-lede">
-          A workspace is the private home for one hotel’s team, properties, and
-          operations data.
+          A workspace is a private place for a business, its team, and its AI agents.
         </p>
         {params.invitation === "error" && <p className="workspace-error" role="alert">This invitation could not be accepted. Check you signed in with the invited and verified email.</p>}
         {params.invitation === "limit" && <p className="workspace-error" role="alert">This workspace’s free trial has reached its team limit. Ask its owner for help.</p>}
@@ -122,7 +121,7 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
                       <div className="workspace-card-mark" aria-hidden="true">Y</div>
                       <div>
                         <h2>{workspace.name}</h2>
-                        <p>Hotel workspace · {teamRoleLabel(role ?? "member")}{!workspace.access_allowed && " · Access paused"}</p>
+                        <p>Workspace · {teamRoleLabel(role ?? "member")}{!workspace.access_allowed && " · Access paused"}</p>
                       </div>
                     <span className="workspace-card-arrow" aria-hidden="true">→</span>
                     </Link>
@@ -133,7 +132,7 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
 
             <section className="workspace-create-card" aria-labelledby="create-title">
               <h2 id="create-title">
-                {workspaces.length ? "Add another workspace" : "Name your hotel workspace"}
+                {workspaces.length ? "Add another workspace" : "Name your workspace"}
               </h2>
               <p>
                 You’ll be the owner. You can invite teammates after the workspace is created.
