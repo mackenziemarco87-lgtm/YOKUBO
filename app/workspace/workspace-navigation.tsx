@@ -5,12 +5,12 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 
 const sections: Array<{ label: string; items: Array<{ name: string; description: string; href?: string }> }> = [
-  { label: "YOUR HOTEL", items: [
-    { name: "Workspaces", description: "Your hotels and teams", href: "/workspace" },
+  { label: "YOUR WORKSPACE", items: [
+    { name: "Workspaces", description: "Your workspaces and teams", href: "/workspace" },
     { name: "Hotel demo", description: "Explore sample operations", href: "/index.html" },
   ] },
   { label: "BUILD", items: [
-    { name: "AI agents", description: "Choose a hotel to create agents", href: "/workspace" },
+    { name: "AI agents", description: "Build and test assistants", href: "/workspace" },
     { name: "Test agents", description: "Try conversations" },
     { name: "Deploy", description: "Connect your channels" },
     { name: "Branding", description: "Your brand and identity" },
@@ -55,9 +55,9 @@ export function WorkspaceNavigation() {
       </button>
       <aside id="platform-sidebar" className={`platform-sidebar${open ? " is-open" : ""}`} aria-label="YOKUBO navigation">
         <Link href="/workspace" className="platform-sidebar-brand" onClick={() => setOpen(false)}><span>y</span> YOKUBO</Link>
-        <p className="platform-sidebar-caption">YOUR OPERATIONS PLATFORM</p>
+        <p className="platform-sidebar-caption">YOUR CREATOR WORKSPACE</p>
         <nav aria-label="Platform menu">
-          {hotelPath && <div className="platform-hotel-menu">
+          {hotelPath && !pathname.endsWith("/agents") && <div className="platform-hotel-menu">
             <p>THIS HOTEL</p>
             <Link href={hotelPath} className={`platform-hotel-link${pathname === hotelPath ? " is-active" : ""}`} onClick={() => setOpen(false)}><span aria-hidden="true">▦</span> Overview</Link>
             <Link href={`${hotelPath}#tasks`} className="platform-hotel-link" onClick={() => setOpen(false)}><span aria-hidden="true">✓</span> Tasks</Link>
@@ -77,7 +77,7 @@ export function WorkspaceNavigation() {
           {sections.map((section) => <div className="platform-nav-section" key={section.label}>
             <h2>{section.label}</h2>
             {section.items.map((item) => item.href ? (
-              <Link className={`platform-nav-item${item.name === "Workspaces" && pathname === "/workspace" ? " is-active" : ""}`} href={item.name === "AI agents" && hotelPath ? `${hotelPath}/agents` : item.name === "Team" && hotelPath ? `${hotelPath}#team` : item.name === "Tasks" && hotelPath ? `${hotelPath}#tasks` : item.href} key={item.name} onClick={() => setOpen(false)}>
+              <Link className={`platform-nav-item${(item.name === "Workspaces" && pathname === "/workspace") || (item.name === "AI agents" && pathname.endsWith("/agents")) ? " is-active" : ""}`} href={item.name === "AI agents" && hotelPath ? `${hotelPath}/agents` : item.name === "Team" && hotelPath ? `${hotelPath}#team` : item.name === "Tasks" && hotelPath ? `${hotelPath}#tasks` : item.href} key={item.name} onClick={() => setOpen(false)}>
                 <span className="platform-nav-symbol" aria-hidden="true">◈</span><span><strong>{item.name}</strong><small>{item.description}</small></span>
               </Link>
             ) : (
@@ -92,3 +92,4 @@ export function WorkspaceNavigation() {
     </>
   );
 }
+
