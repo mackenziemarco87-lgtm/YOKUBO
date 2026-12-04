@@ -62,6 +62,8 @@ export async function POST(request: Request) {
       stripe_price_id: item.price.id,
       status: subscription.status,
       trial_end: subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null,
+      current_period_start: Number.isFinite(item.current_period_start) ? new Date(item.current_period_start * 1000).toISOString() : null,
+      current_period_end: Number.isFinite(item.current_period_end) ? new Date(item.current_period_end * 1000).toISOString() : null,
       cancel_at_period_end: subscription.cancel_at_period_end,
       updated_at: new Date().toISOString(),
     }, { onConflict: "stripe_subscription_id" });
@@ -77,3 +79,4 @@ export async function POST(request: Request) {
     return new Response("Webhook processing failed", { status: 500 });
   }
 }
+
