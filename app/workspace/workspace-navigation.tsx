@@ -87,7 +87,7 @@ export function WorkspaceNavigation() {
             ))}
           </div>)}
         </nav>
-        <div className="platform-credits"><strong>AI credits</strong><p>Usage tracking is coming soon.</p><Link href="/plans">View plans →</Link></div>
+        <div className="platform-credits"><strong>AI credits</strong><p>See your website chat test allowance.</p><Link href="/plans">View test credits →</Link></div>
       </aside>
     </>
   );

@@ -25,7 +25,7 @@ test('sandbox widget talks to the guarded API and records one successful answer'
   const agentId = '22222222-2222-4222-8222-222222222222';
   const rpcCalls = [];
   const db = { from(table) { return { select() { return this; }, eq() { return this; }, async maybeSingle() { return { data: table === 'website_chat_sandbox' ? { enabled: true, agent_id: agentId } : { id: agentId, name: 'Safari helper', job: 'Help guests', instructions: 'Be helpful', knowledge: 'Safaris are available', website_origin: 'https://client.example', website_greeting: 'Welcome', website_color: '#087e83' }, error: null }; } }; }, async rpc(name, args) { rpcCalls.push({ name, args }); return { data: name === 'reserve_ai_answer_credit' ? 'reserved' : true, error: null }; } };
-  const env = { VERCEL_ENV: 'preview', YOKUBO_WEBSITE_CHAT_ENABLED: 'true', YOKUBO_TEST_OPENROUTER_KEY: 'test-key', YOKUBO_WEBSITE_RATE_SALT: 'x'.repeat(32), NEXT_PUBLIC_SUPABASE_URL: 'https://example.invalid', SUPABASE_SERVICE_ROLE_KEY: 'test-key' };
+  const env = { VERCEL_ENV: 'preview', YOKUBO_WEBSITE_CHAT_ENABLED: 'true', YOKUBO_TEST_OPENROUTER_KEY: 'test-key', YOKUBO_WEBSITE_RATE_SALT: 'x'.repeat(32), NEXT_PUBLIC_SUPABASE_URL: 'https://czviflglxvhbmmjdphbm.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'test-key' };
   const exports = {};
   const fakeProvider = async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: 'Let’s plan your safari!' } }] }) });
   vm.runInNewContext(route, { exports, process: { env }, URL, Response, Request, Buffer, AbortSignal, fetch: fakeProvider, require(name) { if (name === '@supabase/supabase-js') return { createClient: () => db }; if (name === 'node:crypto') return crypto; if (name === 'node:net') return net; throw Error(name); } });

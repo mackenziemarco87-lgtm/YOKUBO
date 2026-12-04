@@ -10,7 +10,7 @@ const unavailable = () => Response.json({ error: "Website chat is unavailable." 
 // Sandbox only. The origin check is a browser policy, not authentication; public access
 // also needs independent edge abuse controls and a reviewed launch configuration.
 async function lookup(request: Request) {
-  if (process.env.VERCEL_ENV !== "preview" || process.env.YOKUBO_WEBSITE_CHAT_ENABLED !== "true" || !process.env.YOKUBO_TEST_OPENROUTER_KEY || (process.env.YOKUBO_WEBSITE_RATE_SALT?.length || 0) < 32 || !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  if (process.env.VERCEL_ENV !== "preview" || process.env.YOKUBO_WEBSITE_CHAT_ENABLED !== "true" || !process.env.YOKUBO_TEST_OPENROUTER_KEY || (process.env.YOKUBO_WEBSITE_RATE_SALT?.length || 0) < 32 || process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://czviflglxvhbmmjdphbm.supabase.co" || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
   const origin = request.headers.get("origin");
   const id = new URL(request.url).searchParams.get("id");
   if (!origin || !id || !uuid.test(id)) return null;
