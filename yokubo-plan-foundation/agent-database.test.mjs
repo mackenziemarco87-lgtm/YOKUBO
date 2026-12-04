@@ -18,7 +18,7 @@ test('agents are private and limited across an owner’s hotels', async () => {
     await db.query(`insert into public.billing_subscriptions(stripe_subscription_id,user_id,stripe_customer_id,stripe_price_id,status,trial_end)
       values ('sub_test',$1,'cus_test','price_1UgAJMBuFp984TxnNQJI9Jn7','trialing',now()+interval '30 days')`,[owner]);
     await db.query("insert into public.ai_usage_periods(subscription_id,owner_id,period_start,period_end,units_used) values ('sub_test',$1,now(),now()+interval '30 days',3)",[owner]);
-    await db.exec('grant usage on schema public, auth to authenticated; grant execute on function auth.uid() to authenticated;');
+    await db.exec('grant usage on schema public, auth to authenticated, service_role; grant execute on function auth.uid() to authenticated;');
     await db.query("select set_config('test.user_id',$1,false)",[owner]);
     await db.exec('set role authenticated');
     assert.equal((await db.query('select units_used from public.ai_usage_periods')).rows[0].units_used,3);
@@ -27,6 +27,7 @@ test('agents are private and limited across an owner’s hotels', async () => {
     await assert.rejects(db.query('insert into public.hotel_agents(workspace_id,name,job,instructions,created_by) values ($1,$2,$3,$4,$5)',[workspace,'A','B','C',owner]),/permission denied/);
     let agentId;
     for(let i=0;i<5;i++) { const result = await db.query('select public.create_hotel_agent($1,$2,$3,$4) as id',[workspace,`Agent ${i}`,'Help guests','Be helpful']); agentId ??= result.rows[0].id; }
+    await assert.rejects(db.query('select * from public.manage_website_chat_sandbox($1,$2,true)',[workspace,agentId]),/Add a website address first/);
     const requestOne='33333333-3333-4333-8333-333333333333', requestTwo='44444444-4444-4444-8444-444444444444';
     await assert.rejects(db.query('select public.reserve_ai_answer_credit($1,$2)',[agentId,requestOne]),/permission denied/);
     await db.exec('reset role');
@@ -74,9 +75,11 @@ test('agents are private and limited across an owner’s hotels', async () => {
     assert.equal((await db.query('select public.reserve_website_chat_rate($1) as ok',['a'.repeat(64)])).rows[0].ok,false);
     assert.equal((await db.query('select public.reserve_website_chat_rate($1) as ok',['invalid'])).rows[0].ok,false);
     await db.query('update public.website_chat_sandbox set enabled=true where agent_id=$1',[agentId]);
+    await db.exec('set role service_role');
     assert.equal((await db.query('select public.reserve_website_chat_sandbox($1,$2) as ok',[publicId,'https://other.example.com'])).rows[0].ok,false);
     for(let i=0;i<10;i++) assert.equal((await db.query('select public.reserve_website_chat_sandbox($1,$2) as ok',[publicId,'https://example.com'])).rows[0].ok,true);
     assert.equal((await db.query('select public.reserve_website_chat_sandbox($1,$2) as ok',[publicId,'https://example.com'])).rows[0].ok,false);
+    await db.exec('reset role');
     await db.exec('set role authenticated');
     await assert.rejects(db.query('select public.update_agent_website_origin($1,$2,$3)',[workspace,agentId,'http://example.com']),/valid HTTPS/);
     await assert.rejects(db.query('select public.update_agent_website_settings($1,$2,$3,$4,$5)',[workspace,agentId,'Safari','Hello','invalid']),/Invalid website settings/);
