@@ -20,9 +20,12 @@ export async function POST(request: Request) {
   let body: unknown;
   try { const raw = await request.text(); if (raw.length > 8192) return NextResponse.json({ error: "Message too long." }, { status: 413 }); body = JSON.parse(raw); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request." }, { status: 400 });
-  const { agentId, message } = body as Record<string, unknown>;
+  const { agentId, message, history = [] } = body as Record<string, unknown>;
   if (typeof agentId !== "string" || !uuid.test(agentId) || typeof message !== "string" || !message.trim() || message.length > 1000) {
     return NextResponse.json({ error: "Enter a message of up to 1,000 characters." }, { status: 400 });
+  }
+  if (!Array.isArray(history) || history.length > 4 || history.some((item, index) => !item || typeof item !== "object" || item.role !== (index % 2 === 0 ? "user" : "assistant") || typeof item.content !== "string" || !item.content.trim() || item.content.length > 1200) || history.length % 2 !== 0) {
+    return NextResponse.json({ error: "Invalid conversation history." }, { status: 400 });
   }
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -41,6 +44,7 @@ export async function POST(request: Request) {
       method: "POST", headers: { "content-type": "application/json", "authorization": `Bearer ${key}` }, signal: AbortSignal.timeout(30000),
       body: JSON.stringify({ model: "openrouter/free", max_tokens: 512, messages: [
         { role: "system", content: `You are a test assistant. Follow the creator's instructions and use their business facts. Do not invent business details; say when information is missing. Do not claim to perform actions or access services you do not have.\nAgent name: ${agent.name}\nRole: ${agent.job}\nCreator instructions: ${agent.instructions}\nBusiness facts: ${agent.knowledge || "No business facts provided."}` },
+        ...history.map(item => ({ role: item.role, content: item.content })),
         { role: "user", content: message.trim() },
       ] }),
     });
