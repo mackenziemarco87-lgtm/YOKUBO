@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { randomUUID } from "node:crypto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,6 +41,12 @@ export async function POST(request: Request) {
   const { data: allowed, error: limitError } = await supabase.rpc("reserve_agent_test", { target_agent_id: agentId });
   if (limitError) return NextResponse.json({ error: "An active test subscription and workspace access are required." }, { status: 403 });
   if (!allowed) return NextResponse.json({ error: "Daily test limit reached. Try again tomorrow." }, { status: 429 });
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://czviflglxvhbmmjdphbm.supabase.co" || !process.env.SUPABASE_SERVICE_ROLE_KEY) return NextResponse.json({ error: "AI credits are unavailable." }, { status: 503 });
+  const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
+  const reservation = randomUUID();
+  const { data: credit, error: creditError } = await admin.rpc("reserve_ai_answer_credit", { target_agent: agentId, request_uuid: reservation });
+  if (creditError || credit !== "reserved") return NextResponse.json({ error: "AI credits are unavailable or have run out." }, { status: 429 });
+  let settled = false;
   try {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST", headers: { "content-type": "application/json", "authorization": `Bearer ${key}` }, signal: AbortSignal.timeout(30000),
@@ -52,7 +60,12 @@ export async function POST(request: Request) {
     const result = await response.json();
     const reply = result.choices?.[0]?.message?.content;
     if (typeof reply !== "string" || !reply.trim()) return NextResponse.json({ error: "The AI service returned no answer. Try another question." }, { status: 502 });
+    let finished = await admin.rpc("finish_ai_answer_credit", { request_uuid: reservation, answered: true });
+    if (finished.error) finished = await admin.rpc("finish_ai_answer_credit", { request_uuid: reservation, answered: true });
+    if (finished.error || !finished.data) return NextResponse.json({ error: "Unable to record the AI credit. Please try again." }, { status: 503 });
+    settled = true;
     return NextResponse.json({ reply }, { headers: { "Cache-Control": "no-store" } });
   } catch { return NextResponse.json({ error: "AI service unavailable. Please try again later." }, { status: 502 }); }
+  finally { if (!settled) await admin.rpc("finish_ai_answer_credit", { request_uuid: reservation, answered: false }); }
 }
 
