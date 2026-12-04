@@ -684,3 +684,27 @@ body { background: #0b1220; color: #e6edf7; }
 .platform-nav-symbol { display: inline-flex; flex: 0 0 22px; align-items: center; justify-content: center; line-height: 0; }
 .platform-nav-symbol svg { display: block; }
 
+/* Agent tools use the same colorful cards as the creator workflow. */
+.agent-actions-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:18px; }
+.agent-actions-grid > .agent-test { min-width:0; margin:0; overflow:hidden; border:1px solid #34506d; border-radius:12px; background:#0d1b30; }
+.agent-actions-grid > .agent-test[open] { grid-column:1 / -1; padding-bottom:16px; }
+.agent-studio .agent-actions-grid > .agent-test > summary { position:relative; display:block; min-height:88px; padding:16px 34px 14px 15px; color:#103750; list-style:none; font-size:14px; font-weight:800; line-height:1.35; }
+.agent-actions-grid > .agent-test > summary::-webkit-details-marker { display:none; }
+.agent-actions-grid > .agent-test > summary::before { content:'+'; position:absolute; top:12px; right:14px; font-size:20px; font-weight:500; }
+.agent-actions-grid > .agent-test[open] > summary::before { content:'−'; }
+.agent-actions-grid > .agent-test > summary::after { display:block; margin-top:7px; font-size:11px; font-weight:500; line-height:1.4; }
+.agent-actions-grid > .agent-action-edit > summary { background:linear-gradient(145deg,#a4e7ff,#55b9ee); }
+.agent-actions-grid > .agent-action-edit > summary::after { content:'Update name, role and instructions'; }
+.agent-actions-grid > .agent-action-knowledge > summary { background:linear-gradient(145deg,#21dbe0,#06b8ad); }
+.agent-actions-grid > .agent-action-knowledge > summary::after { content:'Add facts about the business'; }
+.agent-studio .agent-actions-grid > .agent-action-ai > summary { color:#fff; background:linear-gradient(145deg,#9943ed 10%,#bb37db 50%,#e96c54); }
+.agent-actions-grid > .agent-action-ai > summary::after { content:'Try a real AI conversation'; }
+.agent-actions-grid > .agent-action-website > summary { background:linear-gradient(145deg,#90d9ff,#58abf0); }
+.agent-actions-grid > .agent-action-website > summary::after { content:'See how chat could look on a website'; }
+.agent-actions-grid > .agent-action-demo > summary { background:linear-gradient(145deg,#48e4d7,#1bb9c2); }
+.agent-actions-grid > .agent-action-demo > summary::after { content:'Try prepared replies for free'; }
+.agent-actions-grid > .agent-test > :not(summary) { margin-left:16px; margin-right:16px; }
+.agent-actions-grid > .agent-test > form { margin-top:16px; }
+@media (max-width:650px) { .agent-actions-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:390px) { .agent-actions-grid { grid-template-columns:1fr; } }
+

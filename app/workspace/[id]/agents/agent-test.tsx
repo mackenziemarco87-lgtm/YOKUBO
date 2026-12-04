@@ -35,12 +35,12 @@ export function AgentTest({ agentId, agentName, workspaceId, editable, websiteSe
     event.preventDefault();
     if (message.trim()) setReply(sampleReply(message));
   }
-  return <><details className="agent-test"><summary>Test with AI</summary>
+  return <><details className="agent-test agent-action-ai"><summary>Test with AI</summary>
     <p>Your test conversation uses this agent’s instructions and business information. Each successful AI answer uses one credit; failed requests do not. The sandbox allows up to 10 private test attempts per person per day. The last two exchanges are sent to the AI provider for context. Messages aren’t saved and disappear when you refresh. Use sample information.</p>
     {conversation.length > 0 && <div aria-label="Test conversation" aria-live="polite">{conversation.map((entry, index) => <div className="agent-test-reply" key={index}><strong>{entry.role === "user" ? "You" : agentName}</strong><p>{entry.content}</p></div>)}<button type="button" className="workspace-action" disabled={loading} onClick={() => { setConversation([]); setAiError(""); }}>Start new conversation</button></div>}
     <form onSubmit={testAi} className="workspace-create-form"><label htmlFor={`ai-question-${agentId}`}>Your question</label><textarea id={`ai-question-${agentId}`} value={aiMessage} onChange={event => setAiMessage(event.target.value)} maxLength={1000} rows={3} required placeholder="Ask a question about this business" /><button className="workspace-action" type="submit" disabled={loading}>{loading ? "Thinking…" : "Send test question"}</button></form>
     {aiError && <p className="workspace-error" role="alert">{aiError}</p>}
-  </details><WebsitePreview agentId={agentId} agentName={agentName} workspaceId={workspaceId} editable={editable} settings={websiteSettings} /><details className="agent-test"><summary>Try free demo chat</summary>
+  </details><WebsitePreview agentId={agentId} agentName={agentName} workspaceId={workspaceId} editable={editable} settings={websiteSettings} /><details className="agent-test agent-action-demo"><summary>Try free demo chat</summary>
     <p>Free demo: prepared sample replies only. No AI service is called, and your agent's instructions and business information aren't used. Messages aren't saved.</p>
     <form onSubmit={submit} className="workspace-create-form"><label htmlFor={`question-${agentId}`}>Your question</label><textarea id={`question-${agentId}`} value={message} onChange={event => setMessage(event.target.value)} maxLength={1000} rows={3} required placeholder="For example, what are your opening hours?" /><button className="workspace-action" type="submit">Send demo question</button></form>
     {reply && <div className="agent-test-reply" role="status"><strong>{agentName} · Sample reply</strong><p>{reply.replace(/^Sample reply: /, "")}</p></div>}
