@@ -722,3 +722,9 @@ body { background: #0b1220; color: #e6edf7; }
 .agent-builder-form .agent-field input, .agent-builder-form .agent-field textarea { background:#0b1a2e; border-color:#183c5b; color:#f1f8ff; }
 .agent-builder-form .agent-field input::placeholder, .agent-builder-form .agent-field textarea::placeholder { color:#a0b4ca; }
 
+/* Give each agent the available workspace width and keep its tools readable. */
+.agent-studio { width:calc(100% - clamp(36px, 5vw, 96px)); max-width:none; }
+.agent-studio .agent-card-grid { grid-template-columns:minmax(0, 1fr); }
+.agent-actions-grid { grid-template-columns:repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+.agent-studio .agent-actions-grid > .agent-test > summary { overflow-wrap:anywhere; }
+
