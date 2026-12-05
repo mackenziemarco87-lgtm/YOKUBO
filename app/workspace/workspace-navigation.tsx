@@ -94,7 +94,7 @@ export function WorkspaceNavigation() {
         <Link href="/workspace" className="platform-sidebar-brand" onClick={() => setOpen(false)}><span>y</span> YOKUBO</Link>
         <p className="platform-sidebar-caption">YOUR CREATOR WORKSPACE</p>
         <nav aria-label="Platform menu">
-          {hotelPath && !pathname.endsWith("/agents") && !pathname.endsWith("/demos") && !pathname.endsWith("/conversations") && <div className="platform-hotel-menu">
+          {hotelPath && !pathname.includes(`${hotelPath}/agents`) && !pathname.endsWith("/deploy") && !pathname.endsWith("/demos") && !pathname.endsWith("/conversations") && <div className="platform-hotel-menu">
             <p>THIS HOTEL</p>
             <Link href={hotelPath} className={`platform-hotel-link${pathname === hotelPath ? " is-active" : ""}`} onClick={() => setOpen(false)}><MenuIcon name="Overview" /> Overview</Link>
             <Link href={`${hotelPath}#tasks`} className="platform-hotel-link" onClick={() => setOpen(false)}><MenuIcon name="Tasks" /> Tasks</Link>
@@ -114,7 +114,7 @@ export function WorkspaceNavigation() {
           {sections.map((section) => <div className="platform-nav-section" key={section.label}>
             <h2>{section.label}</h2>
             {section.items.map((item) => item.href ? (
-              <Link className={`platform-nav-item${(item.name === "Workspaces" && pathname === "/workspace") || (item.name === "AI agents" && pathname.endsWith("/agents")) || (item.name === "Test agents" && pathname.endsWith("/demos")) || (item.name === "Conversations" && pathname.endsWith("/conversations")) ? " is-active" : ""}`} href={item.name === "AI agents" && hotelPath ? `${hotelPath}/agents` : item.name === "Test agents" && hotelPath ? `${hotelPath}/demos` : item.name === "Deploy" && hotelPath ? `${hotelPath}/agents#your-agents` : item.name === "Conversations" && hotelPath ? `${hotelPath}/conversations` : item.name === "Team" && hotelPath ? `${hotelPath}#team` : item.name === "Tasks" && hotelPath ? `${hotelPath}#tasks` : item.href} key={item.name} onClick={() => setOpen(false)}>
+              <Link className={`platform-nav-item${(item.name === "Workspaces" && pathname === "/workspace") || (item.name === "AI agents" && pathname.endsWith("/agents")) || (item.name === "Test agents" && pathname.endsWith("/demos")) || (item.name === "Conversations" && pathname.endsWith("/conversations")) ? " is-active" : ""}`} href={item.name === "AI agents" && hotelPath ? `${hotelPath}/agents` : item.name === "Test agents" && hotelPath ? `${hotelPath}/demos` : item.name === "Deploy" && hotelPath ? `${hotelPath}/deploy` : item.name === "Conversations" && hotelPath ? `${hotelPath}/conversations` : item.name === "Team" && hotelPath ? `${hotelPath}#team` : item.name === "Tasks" && hotelPath ? `${hotelPath}#tasks` : item.href} key={item.name} onClick={() => setOpen(false)}>
                 <MenuIcon name={item.name} /><span><strong>{item.name}</strong><small>{item.description}</small></span>
               </Link>
             ) : (
