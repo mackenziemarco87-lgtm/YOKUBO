@@ -25,8 +25,12 @@ test('sandbox API, real database credits and private history work together', asy
     await db.query("select public.start_sandbox_free_trial($1,'cus_abc123','cs_test_abc123',now())",[owner]);
     const workspace=(await db.query("select public.create_workspace('Safari') as id")).rows[0].id;
     const agent=(await db.query("select public.create_hotel_agent($1,'Guide','Answer safari questions','Be helpful') as id",[workspace])).rows[0].id;
-    await db.query("update public.hotel_agents set website_origin='https://client.example',knowledge='Safaris are available.' where id=$1",[agent]);
-    const publicId=(await db.query('insert into public.website_chat_sandbox(agent_id,enabled) values($1,true) returning public_id',[agent])).rows[0].public_id;
+    await db.query("update public.hotel_agents set knowledge='Safaris are available.' where id=$1",[agent]);
+    await db.exec('set role authenticated');
+    await assert.rejects(db.query('select * from public.manage_website_chat_sandbox($1,$2,true)',[workspace,agent]), /Add a website address first/);
+    await db.query("select public.update_agent_website_origin($1,$2,'https://client.example')",[workspace,agent]);
+    const publicId=(await db.query('select * from public.manage_website_chat_sandbox($1,$2,true)',[workspace,agent])).rows[0].public_id;
+    await db.exec('reset role');
 
     let providerOk=true, providerCalls=0;
     const client={

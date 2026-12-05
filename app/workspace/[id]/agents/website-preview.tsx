@@ -39,6 +39,22 @@ export function WebsitePreview({ agentId, agentName, workspaceId, editable, sett
     catch { setInstallMessage("Could not update website chat."); }
     finally { setInstallBusy(false); }
   }
+  async function prepareTest() {
+    if (!installBase || installBusy || (savedOrigin && savedOrigin !== installBase)) return;
+    setInstallBusy(true); setInstallMessage("");
+    try {
+      if (!savedOrigin) {
+        const saved = await saveWebsiteOrigin(workspaceId, agentId, installBase);
+        if (saved.error) { setInstallMessage(saved.error); return; }
+        setOrigin(installBase); setSavedOrigin(installBase);
+      }
+      const result = await manageWebsiteChat(workspaceId, agentId, true);
+      if (result.error) { setInstallMessage(result.error); return; }
+      setInstallEnabled(Boolean(result.enabled)); setPublicId(result.publicId || "");
+      setInstallMessage("Your YOKUBO sandbox test is ready to open.");
+    } catch { setInstallMessage("Could not prepare the test. Please try again."); }
+    finally { setInstallBusy(false); }
+  }
   function showInstallCode() {
     if (!publicId || !installBase) return;
     const scriptUrl = new URL("/website-chat.js", installBase).href;
@@ -78,7 +94,8 @@ export function WebsitePreview({ agentId, agentName, workspaceId, editable, sett
     <form className="website-preview-settings" onSubmit={save}><div className="creator-settings-heading"><span>01</span><div><h3>Make it yours</h3><p>Choose the name, welcome and color visitors will see.</p></div></div><label>Business name<input value={businessName} maxLength={60} required disabled={!editable || saving} onChange={event => setBusinessName(event.target.value)} /></label><label>Welcome message<input value={greeting} maxLength={160} required disabled={!editable || saving} onChange={event => setGreeting(event.target.value)} /></label><label>Chat colour<select value={color} disabled={!editable || saving} onChange={event => setColor(event.target.value)}><option value="#087e83">Teal</option><option value="#3158a6">Blue</option><option value="#7746a1">Purple</option><option value="#324c42">Forest</option></select></label>{editable && <button className="workspace-action" type="submit" disabled={saving}>{saving ? "Saving…" : "Save chat settings"}</button>}{saveMessage && <span role="status">{saveMessage}</span>}</form>
     <form className="website-preview-settings" onSubmit={saveOrigin}><div className="creator-settings-heading"><span>02</span><div><h3>Website address</h3><p>Choose where this sandbox chat can be tested.</p></div></div><label>Website address (optional)<input type="url" value={origin} maxLength={253} placeholder="https://example.com" disabled={!editable || originSaving} onChange={event => setOrigin(event.target.value)} /></label><small>For a future website connection. Saving this address does not publish or protect a chat yet.</small>{editable && <button className="workspace-action" type="submit" disabled={originSaving}>{originSaving ? "Saving…" : "Save website address"}</button>}{originMessage && <span role="status">{originMessage}</span>}</form>
     {editable && <div className="website-preview-settings"><div className="creator-settings-heading"><span>03</span><div><h3>Sandbox setup</h3><p>Enable the test and access the installation code.</p></div></div><button type="button" className="workspace-action" disabled={installBusy} onClick={loadInstall}>Website chat setup</button>{installOpen && <><small>This is sandbox testing, not a live installation. Save the exact website address first.</small>{installMessage && <span role="status">{installMessage}</span>}{installReady && <><span>{installEnabled ? "Sandbox chat enabled" : "Sandbox chat disabled"}</span><button type="button" className="workspace-action" disabled={installBusy} onClick={() => toggleInstall(!installEnabled)}>{installEnabled ? "Disable sandbox chat" : "Enable sandbox chat"}</button>{installEnabled && <button type="button" className="workspace-action" onClick={showInstallCode}>Show test installation code</button>}{installCode && <textarea readOnly aria-label="Test installation code" value={installCode} rows={3} />}</>}</>}</div>}
-    {editable && installOpen && installBase && origin !== installBase && <div className="website-preview-settings"><button type="button" className="workspace-action" onClick={() => setOrigin(installBase)}>Use YOKUBO test address</button><small>Then select “Save website address.” Use a separate test agent if you want to keep another website address.</small></div>}
+    {editable && installOpen && installReady && installBase && (!savedOrigin || savedOrigin === installBase) && <div className="website-preview-settings"><button type="button" className="workspace-action" disabled={installBusy} onClick={prepareTest}>{installBusy ? "Preparing…" : "Set up YOKUBO test"}</button><small>This uses the YOKUBO preview address for a sandbox test.</small></div>}
+    {editable && installOpen && installBase && savedOrigin && savedOrigin !== installBase && <div className="website-preview-settings"><small>A different website address is already saved. Use a separate test agent to keep it, or change the address above yourself.</small></div>}
     {editable && installEnabled && publicId && installBase && <p className="website-preview-settings">{savedOrigin === installBase ? <a href={`/website-chat-test.html?agent=${encodeURIComponent(publicId)}`} target="_blank" rel="noreferrer">Open sandbox installation test ↗</a> : <small>To test the installation on YOKUBO, save {installBase} as the website address first.</small>} <small>Sandbox website chat allows up to 10 attempts per workspace per day.</small></p>}
     <div className="creator-preview-heading"><span>LIVE PREVIEW</span><strong>See the experience</strong><small>Try the chat with sample information.</small></div>
     <div className="website-preview-canvas" style={{ "--preview-accent": color } as React.CSSProperties}>
