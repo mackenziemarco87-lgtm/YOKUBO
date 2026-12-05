@@ -2,7 +2,8 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ClearConversationForm } from "./clear-form";
+import { ConversationList } from "./conversation-list";
+import "./conversations.css";
 
 type Entry = { id: number; agent_id: string; conversation_id: string; role: string; content: string; created_at: string };
 export default async function Conversations({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ status?: string }> }) {
@@ -27,7 +28,7 @@ export default async function Conversations({ params, searchParams }: { params: 
     <section className="workspace-content"><Link className="agent-breadcrumb" href={`/workspace/${id}/agents`}>← Your agents</Link><p className="eyebrow">SANDBOX PREVIEW</p><h1>Test conversations</h1><p className="workspace-lede">Recent messages from the sandbox website widget for {workspace.name}. Private agent tests are not saved here.</p>
       <p className="workspace-notice">Use sample information. Sandbox chat messages are saved for workspace managers until deleted. The list shows the most recent 200 messages and may show only part of an older conversation.</p>
       {state.status === "cleared" && <p className="workspace-notice" role="status">Test conversation deleted.</p>}{state.status === "error" && <p className="workspace-error" role="alert">Couldn’t delete that conversation.</p>}
-      {error ? <p className="workspace-error" role="alert">Couldn’t load test conversations.</p> : groups.size ? Array.from(groups.entries()).map(([conversationId, entries]) => <section className="workspace-create-card" key={conversationId}><h2>{agents?.find(agent => agent.id === entries[0].agent_id)?.name || "Agent"}</h2><p>{new Date(entries[0].created_at).toLocaleString("en-GB", { timeZone: "UTC" })} UTC</p>{entries.slice().reverse().map(entry => <div className="agent-test-reply" key={entry.id}><strong>{entry.role === "visitor" ? "Visitor" : "Assistant"}</strong><p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{entry.content}</p></div>)}<ClearConversationForm workspaceId={id} conversationId={conversationId} /></section>) : <section className="workspace-create-card"><h2>No test conversations yet</h2><p>Try the sandbox website widget to see its messages here.</p><Link className="workspace-action" href={`/workspace/${id}/demos`}>Test an agent →</Link></section>}
+      {error ? <p className="workspace-error" role="alert">Couldn’t load test conversations.</p> : groups.size ? <ConversationList workspaceId={id} conversations={Array.from(groups.entries()).map(([conversationId, entries]) => ({ id: conversationId, agentId: entries[0].agent_id, agentName: agents?.find(agent => agent.id === entries[0].agent_id)?.name || "Agent", entries }))} /> : <section className="workspace-create-card"><h2>No test conversations yet</h2><p>Try the sandbox website widget to see its messages here.</p><Link className="workspace-action" href={`/workspace/${id}/demos`}>Test an agent →</Link></section>}
     </section>
   </main>;
 }

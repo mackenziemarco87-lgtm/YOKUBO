@@ -1,0 +1,23 @@
+.conversation-inbox { margin: 28px 0 56px; }
+.conversation-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); gap: 16px; }
+.conversation-filters label { display: grid; gap: 8px; color: #b8cce1; font-size: 14px; font-weight: 700; }
+.conversation-filters input, .conversation-filters select { width: 100%; min-width: 0; padding: 14px; color: #edf7ff; background: #0c1930; border: 1px solid #335575; border-radius: 12px; font: inherit; }
+.conversation-filters input:focus-visible, .conversation-filters select:focus-visible, .conversation-card summary:focus-visible { outline: 3px solid #55dbe6; outline-offset: 3px; }
+.conversation-count { color: #a4bbd3; font-size: 14px; }
+.conversation-card { margin: 14px 0; border: 1px solid #31516c; border-radius: 18px; background: linear-gradient(120deg, #132c45, #15203e); overflow: hidden; }
+.conversation-card summary { display: flex; align-items: center; gap: 16px; padding: 20px; cursor: pointer; list-style: none; }
+.conversation-card summary::-webkit-details-marker { display: none; }
+.conversation-card summary::after { content: '+'; color: #69dfe6; font-size: 24px; }
+.conversation-card[open] summary::after { content: '−'; }
+.conversation-avatar { display: grid; place-items: center; flex: 0 0 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #2bd8c3, #348be7); color: #08243c; font-weight: 800; }
+.conversation-summary { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.conversation-summary strong { color: #f0f7ff; font-size: 17px; }
+.conversation-summary > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #adc1d8; }
+.conversation-meta { display: grid; gap: 4px; color: #9fb7d0; font-size: 12px; text-align: right; }
+.conversation-body { border-top: 1px solid #31516c; padding: 20px; }
+.conversation-message { margin: 12px 0; padding: 16px; border-radius: 14px; background: #0d1d32; color: #e6f4ff; }
+.conversation-message-visitor { background: #123d50; }
+.conversation-message strong { color: #80e8e4; font-size: 13px; }
+.conversation-message p { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+@media (max-width: 650px) { .conversation-filters { grid-template-columns: 1fr; } .conversation-card summary { flex-wrap: wrap; } .conversation-summary { flex-basis: calc(100% - 90px); } .conversation-meta { text-align: left; margin-left: 62px; flex: 1; } }
+
