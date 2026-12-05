@@ -9,11 +9,12 @@ import { createClient as createAdmin } from "@supabase/supabase-js";
 const prices = {
   pro: "price_1UgAJMBuFp984TxnNQJI9Jn7",
   premier: "price_1UgAMGBuFp984TxniKRD3wxh",
+  hotel: "price_1UjOQXBuFp984Txnyd7RKGKZ",
 } as const;
 
 export async function startTestCheckout(formData: FormData) {
   const plan = formData.get("plan");
-  if (plan !== "pro" && plan !== "premier") redirect("/plans?error=plan");
+  if (plan !== "pro" && plan !== "premier" && plan !== "hotel") redirect("/plans?error=plan");
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key || !key.startsWith("sk_test_") && !key.startsWith("rk_test_")) redirect("/plans?error=setup");
 
@@ -34,7 +35,7 @@ export async function startTestCheckout(formData: FormData) {
   let checkoutUrl: string | null = null;
   try {
     const price = await stripe.prices.retrieve(prices[plan]);
-    const expected = plan === "pro" ? 2500 : 4999;
+    const expected = plan === "pro" ? 2500 : plan === "hotel" ? 4500 : 4999;
     if (!price.active || price.currency !== "eur" || price.unit_amount !== expected || price.recurring?.interval !== "month" || price.livemode) {
       redirect("/plans?error=price");
     }

@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 const validPrices = new Set([
   "price_1UgAJMBuFp984TxnNQJI9Jn7",
   "price_1UgAMGBuFp984TxniKRD3wxh",
+  "price_1UjOQXBuFp984Txnyd7RKGKZ",
 ]);
 
 export async function POST(request: Request) {
