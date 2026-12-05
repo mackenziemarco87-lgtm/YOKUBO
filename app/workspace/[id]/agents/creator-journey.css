@@ -1,0 +1,13 @@
+.creator-journey { margin-top: 24px; padding: clamp(18px, 3vw, 26px); border: 1px solid #335875; border-radius: 18px; background: linear-gradient(130deg, #173850, #172441 75%, #29204b); }
+.creator-journey-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.creator-journey-heading h4 { margin: 4px 0 0; color: #eef7ff; font-size: 20px; }
+.creator-journey-heading > span { border: 1px solid #43708a; border-radius: 20px; padding: 5px 10px; color: #9fe8e8; font-size: 12px; }
+.creator-journey ol { display: grid; gap: 9px; list-style: none; padding: 0; margin: 20px 0 0; }
+.creator-journey li { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #34516a; border-radius: 12px; background: #0c1a30bb; }
+.journey-number { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 11px; color: #063344; background: linear-gradient(135deg,#29dbcc,#65b9f4); font-weight: 800; font-size: 13px; }
+.creator-journey li div { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.creator-journey li strong { color: #edf7ff; font-size: 14px; }
+.creator-journey li small { color: #abc0d5; font-size: 12px; }
+.creator-journey li a { color: #81e9ef; font-size: 13px; font-weight: 700; }
+.creator-journey li a:focus-visible { outline: 3px solid #7ae9ee; outline-offset: 4px; }
+
