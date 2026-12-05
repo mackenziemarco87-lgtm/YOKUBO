@@ -28,7 +28,18 @@
   const send = document.createElement("button"); send.type = "submit"; send.textContent = "Send";
   form.append(input, send); panel.append(header, notice, messages, error, form); root.append(launch, panel);
   const history = [];
-  const addMessage = (content, role) => { const p = document.createElement("p"); p.className = `bubble ${role}`; p.textContent = content; messages.appendChild(p); messages.scrollTop = messages.scrollHeight; };
+  const addMessage = (content, role) => {
+    const p = document.createElement("p"); p.className = `bubble ${role}`;
+    // Render simple emphasis with DOM nodes; never interpret assistant text as HTML.
+    if (role === "assistant") {
+      const parts = content.split(/(\*\*[^*\n]+\*\*)/g);
+      for (const part of parts) {
+        if (part.startsWith("**") && part.endsWith("**") && part.length > 4) { const strong = document.createElement("strong"); strong.textContent = part.slice(2, -2); p.appendChild(strong); }
+        else p.appendChild(document.createTextNode(part));
+      }
+    } else p.textContent = content;
+    messages.appendChild(p); messages.scrollTop = messages.scrollHeight;
+  };
   launch.addEventListener("click", () => { panel.hidden = false; launch.hidden = true; input.focus(); });
   close.addEventListener("click", () => { panel.hidden = true; launch.hidden = false; launch.focus(); });
   form.addEventListener("submit", async event => {
