@@ -105,6 +105,22 @@ export async function getWebsiteChatStatus(workspaceId: string, agentId: string)
   return item && uuid.test(item.public_id) ? { publicId: item.public_id as string, enabled: item.enabled as boolean, baseUrl } : { enabled: false, baseUrl };
 }
 
+export async function checkWebsiteChatConnection(workspaceId: string, agentId: string) {
+  const status = await getWebsiteChatStatus(workspaceId, agentId);
+  if (status.error) return { error: status.error };
+  if (!status.enabled || !status.publicId) return { error: "Enable sandbox chat first." };
+  const supabase = await createClient();
+  const { data: agent, error } = await supabase.from("hotel_agents").select("website_origin").eq("workspace_id", workspaceId).eq("id", agentId).maybeSingle();
+  if (error || !agent?.website_origin) return { error: "Save a website address first." };
+  try {
+    const url = new URL("https://yokubo-sandbox-chat-gateway.vercel.app/api/website-chat");
+    url.searchParams.set("id", status.publicId);
+    const response = await fetch(url, { headers: { Origin: agent.website_origin }, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000) });
+    if (!response.ok || response.headers.get("access-control-allow-origin") !== agent.website_origin) return { error: "The service could not verify this address. Check the saved address and sandbox settings." };
+    return { success: true };
+  } catch { return { error: "The test service could not be reached. Try again shortly." }; }
+}
+
 function websiteSandboxBase(): string | null {
   if (process.env.VERCEL_ENV !== "preview" || process.env.YOKUBO_WEBSITE_CHAT_ENABLED !== "true" || !process.env.YOKUBO_TEST_OPENROUTER_KEY || (process.env.YOKUBO_WEBSITE_RATE_SALT?.length || 0) < 32 || process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://czviflglxvhbmmjdphbm.supabase.co" || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
   try { const url = new URL(process.env.YOKUBO_WEBSITE_CHAT_PUBLIC_BASE_URL || ""); return url.protocol === "https:" && !url.username && !url.password && url.pathname === "/" && !url.search && !url.hash ? url.origin : null; }
