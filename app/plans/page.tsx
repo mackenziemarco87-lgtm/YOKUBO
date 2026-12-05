@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { startFreeTrial, startTestCheckout, syncTestSubscription } from "./actions";
+import "./plans.css";
 
 export default async function Plans({ searchParams }: { searchParams: Promise<{ error?: string; checkout?: string; billing?: string; trial?: string }> }) {
   const supabase = await createClient();
@@ -22,10 +23,9 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
   const allowance = current?.stripe_price_id === "sandbox_free_trial" ? 200 : current?.status === "trialing" ? 500 : ["price_1UgAJMBuFp984TxnNQJI9Jn7", "price_1UjOQXBuFp984Txnyd7RKGKZ"].includes(current?.stripe_price_id ?? "") ? 1000 : 3000;
   return <main className="workspace-page">
     <header className="workspace-topbar"><Link className="yokubo-brand" href="/workspace"><span className="yokubo-mark">y</span><span>YOKUBO</span></Link><span className="workspace-account">{user.email}</span></header>
-    <section className="workspace-content">
-      <p className="eyebrow">SANDBOX PREVIEW</p>
-      <h1>Choose your plan</h1>
-      <p className="workspace-lede">Start a separate 30-day free trial with a test card. When it ends, choose Pro, Premium or Hotel if you want to continue.</p>
+    <section className="workspace-content plans-page">
+      <header className="plans-hero"><div><p className="plans-kicker">✦ &nbsp; FIND YOUR FIT</p><h1>Big ideas deserve<br /><span>room to grow.</span></h1><p>Start with 30 days free. Then choose the plan that fits the way you work.</p><a href="#paid-plans" className="plans-hero-link">Explore the plans <span aria-hidden="true">↗</span></a></div><div className="plans-hero-art" aria-hidden="true"><span>✦</span><small>CREATE · CONNECT · GROW</small></div></header>
+      <p className="plans-sandbox"><strong>Sandbox preview</strong> · Use a test card. No real charges.</p>
       <p className="workspace-notice">Sandbox checkout only. No real charges. Workspace access controls are still being built.</p>
       <p className="workspace-notice">Website chat credits are for sandbox testing. Other plan limits and integrations are still being built.</p>
       {state.billing === "synced" && <p className="workspace-notice" role="status">Test subscription refreshed.</p>}
@@ -44,19 +44,14 @@ export default async function Plans({ searchParams }: { searchParams: Promise<{ 
         {current && !validPeriod && <form action={syncTestSubscription}><button className="workspace-action" type="submit">Refresh test subscription</button></form>}
       </section>
       {hasActivePlan && <p><Link className="workspace-action" href="/workspace">Continue to your workspaces →</Link></p>}
-      <section className="workspace-create-card" aria-labelledby="free-trial-title">
-        <h2 id="free-trial-title">30-day Free</h2>
-        <p><strong>€0 for the first 30 days</strong></p>
-        <p>2 workspaces · 5 team members · 3 AI agents · 200 AI credits during the trial</p>
-        <p>A card is required and will be securely saved by Stripe for future use. No paid plan starts automatically; choose one after your trial if you want to continue.</p>
-        <form action={startFreeTrial}><button className="workspace-action" disabled={hasActivePlan || trialUsed}>Start free trial in sandbox</button></form>
-        {trialUsed && !hasActivePlan && <p>This account has already used its free trial.</p>}
-      </section>
-      <div id="paid-plans" className="hotel-overview-grid">
-        <section className="workspace-create-card"><h2>YOKUBO Pro</h2><p><strong>€25 / month</strong></p><p>7 workspaces · 10 team members · 3 AI agents · 1,000 AI credits per month</p><form action={startTestCheckout}><input type="hidden" name="plan" value="pro" /><button className="workspace-action" disabled={hasActivePlan}>Choose Pro in sandbox</button></form></section>
-        <section className="workspace-create-card"><h2>YOKUBO Premium</h2><p><strong>€49.99 / month</strong></p><p>15 workspaces · 15 team members · 5 AI agents · 3,000 AI credits per month</p><form action={startTestCheckout}><input type="hidden" name="plan" value="premier" /><button className="workspace-action" disabled={hasActivePlan}>Choose Premium in sandbox</button></form></section>
-        <section className="workspace-create-card"><h2>YOKUBO Hotel</h2><p><strong>€45 / month</strong></p><p>3 hotel workspaces · 32 team members including the owner · 3 AI agents · 1,000 AI credits per month</p><p>Hotel tools and integrations are still being built.</p><form action={startTestCheckout}><input type="hidden" name="plan" value="hotel" /><button className="workspace-action" disabled={hasActivePlan}>Choose Hotel in sandbox</button></form></section>
+      <div className="plans-section-heading" id="paid-plans"><div><p className="plans-kicker">YOUR NEXT CHAPTER</p><h2>Made for the way you work.</h2><p>Start with the trial, then choose a monthly plan.</p></div><span>Simple monthly plans</span></div>
+      <div className="plans-grid">
+        <section className="plan-card plan-trial" aria-labelledby="free-trial-title"><span className="plan-badge">GET STARTED</span><h3 id="free-trial-title">30-day Free</h3><p className="plan-intro">Explore your ideas before choosing a plan.</p><p className="plan-price">€0 <small>/ 30 days</small></p><ul><li>2 workspaces</li><li>5 team members</li><li>3 AI agents</li><li>200 AI credits during the trial</li></ul><form action={startFreeTrial}><button className="plan-button" disabled={hasActivePlan || trialUsed}>Start free trial <span aria-hidden="true">↗</span></button></form><p className="plan-footnote">A test card is required. No paid plan starts automatically.</p>{trialUsed && !hasActivePlan && <p className="plan-footnote">This account has already used its free trial.</p>}</section>
+        <section className="plan-card plan-pro"><span className="plan-badge">FOR CREATORS</span><h3>Pro</h3><p className="plan-intro">Build assistants and bring your ideas to life.</p><p className="plan-price">€25 <small>/ month</small></p><ul><li>7 workspaces</li><li>10 team members</li><li>3 AI agents</li><li>1,000 AI credits per month</li></ul><form action={startTestCheckout}><input type="hidden" name="plan" value="pro" /><button className="plan-button" disabled={hasActivePlan}>Choose Pro <span aria-hidden="true">↗</span></button></form></section>
+        <section className="plan-card plan-premium"><span className="plan-badge">MORE ROOM TO GROW</span><h3>Premium</h3><p className="plan-intro">More space and credits for bigger ambitions.</p><p className="plan-price">€49.99 <small>/ month</small></p><ul><li>15 workspaces</li><li>15 team members</li><li>5 AI agents</li><li>3,000 AI credits per month</li></ul><form action={startTestCheckout}><input type="hidden" name="plan" value="premier" /><button className="plan-button" disabled={hasActivePlan}>Choose Premium <span aria-hidden="true">↗</span></button></form></section>
+        <section className="plan-card plan-hotel"><span className="plan-badge">FOR HOSPITALITY</span><h3>Hotel</h3><p className="plan-intro">A workspace for your hotel team and AI assistants.</p><p className="plan-price">€45 <small>/ month</small></p><ul><li>3 hotel workspaces</li><li>32 team members, including the owner</li><li>3 AI agents</li><li>1,000 AI credits per month</li></ul><form action={startTestCheckout}><input type="hidden" name="plan" value="hotel" /><button className="plan-button" disabled={hasActivePlan}>Choose Hotel <span aria-hidden="true">↗</span></button></form><p className="plan-footnote">Hotel tools and integrations are still being built.</p></section>
       </div>
+      {hasActivePlan && <p className="plans-availability">Your account already has an active test trial or plan. Plan selection is unavailable while it is active.</p>}
       <Link className="workspace-back" href="/workspace">← Back to workspaces</Link>
     </section>
   </main>;
