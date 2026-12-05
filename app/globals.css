@@ -1,4 +1,91 @@
+:root {
+  color-scheme: light;
+  font-family: Arial, sans-serif;
+  background: #f6f5f1;
+  color: #272c2b;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; }
+body { min-width: 320px; }
+a { color: inherit; }
+.signin-page { min-height: 100vh; display: flex; flex-direction: column; padding: 28px clamp(20px, 6vw, 88px) 20px; }
+.signin-header { display: flex; justify-content: space-between; align-items: center; max-width: 1240px; width: 100%; margin: 0 auto; }
+.yokubo-brand { display: inline-flex; align-items: center; gap: 10px; color: #24372e; text-decoration: none; font-size: 19px; font-weight: 800; letter-spacing: -.5px; }
+.yokubo-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; color: white; background: #254d40; font-size: 22px; }
+.preview-label { color: #66766c; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; }
+.signin-layout { width: 100%; max-width: 1040px; margin: auto; padding: 72px 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); gap: clamp(40px, 8vw, 104px); align-items: center; }
+.eyebrow { color: #668b72; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
+.signin-intro h1 { max-width: 600px; margin: 18px 0; color: #20352b; font-size: clamp(34px, 5vw, 58px); line-height: 1.08; letter-spacing: -2.5px; }
+.signin-subtitle { max-width: 520px; color: #738079; font-size: 16px; line-height: 1.7; }
+.demo-link { display: inline-flex; gap: 9px; margin-top: 24px; color: #315e48; font-weight: 700; text-decoration: none; }
+.demo-link:hover { text-decoration: underline; }
+.signin-card { padding: 32px; border: 1px solid #e7e9e3; border-radius: 18px; background: #fff; box-shadow: 0 20px 60px #20352b0c; }
+.signin-card-heading h2 { margin: 0; color: #27352e; font-size: 23px; letter-spacing: -.6px; }
+.signin-card-heading p { margin: 9px 0 25px; color: #7c857f; font-size: 13px; }
+.signin-form { display: flex; flex-direction: column; gap: 9px; }
+.signin-form label { margin-top: 8px; color: #44534a; font-size: 12px; font-weight: 700; }
+.signin-form input { width: 100%; height: 46px; padding: 0 13px; border: 1px solid #dfe4dc; border-radius: 8px; color: #26352c; background: #fff; font: inherit; font-size: 14px; outline: none; }
+.signin-form input:focus { border-color: #5b886c; box-shadow: 0 0 0 3px #5b886c20; }
+.signin-form input:disabled { background: #f7f8f5; }
+.signin-submit { height: 47px; margin-top: 15px; border: 0; border-radius: 8px; color: white; background: #254d40; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.signin-submit:disabled { opacity: .52; cursor: not-allowed; }
+.signin-switch { margin: 13px 0 0; color: #778179; text-align: center; font-size: 12px; }
+.signin-switch button { padding: 0; border: 0; color: #315e48; background: none; font: inherit; font-weight: 700; cursor: pointer; }
+.signin-message { color: #385f48; font-size: 12px; line-height: 1.5; }
+.setup-note { margin: 18px 0 0; padding: 11px 12px; border-radius: 8px; color: #775f2c; background: #f8f1df; font-size: 11px; line-height: 1.5; }
+.signin-footnote { margin: 21px 0 0; padding-top: 17px; border-top: 1px solid #eceee9; color: #89918b; font-size: 11px; line-height: 1.5; }
+.signin-footer { width: 100%; max-width: 1240px; margin: 0 auto; color: #9aa19b; font-size: 11px; }
+.workspace-preview { width: min(720px, calc(100% - 40px)); margin: 12vh auto; padding: 38px; border: 1px solid #e7e9e3; border-radius: 18px; background: white; }
+.workspace-preview h1 { color: #20352b; font-size: 36px; }
+.workspace-preview p:not(.eyebrow) { color: #738079; line-height: 1.7; }
+.workspace-back { color: #315e48; font-size: 13px; text-decoration: none; }
+@media (max-width: 760px) {
+  .signin-layout { grid-template-columns: 1fr; padding: 54px 0; gap: 34px; }
+  .signin-intro h1 { font-size: 40px; }
+  .signin-card { padding: 24px; }
+}
 
+.workspace-page { min-height: 100vh; background: #f6f5f1; }
+.workspace-topbar { display: flex; justify-content: space-between; align-items: center; padding: 22px clamp(20px, 6vw, 88px); border-bottom: 1px solid #e7e9e3; background: #fff; }
+.workspace-account { color: #738079; font-size: 13px; }
+.workspace-content { width: min(860px, calc(100% - 40px)); margin: 64px auto; }
+.workspace-content h1 { margin: 12px 0; color: #20352b; font-size: clamp(32px, 5vw, 48px); letter-spacing: -1.5px; }
+.workspace-lede { max-width: 620px; margin: 0 0 30px; color: #738079; line-height: 1.7; }
+.workspace-create-card, .workspace-setup { margin-top: 28px; padding: clamp(22px, 5vw, 36px); border: 1px solid #e7e9e3; border-radius: 16px; background: #fff; }
+.workspace-create-card h2, .workspace-setup h2 { margin: 0 0 10px; color: #27352e; font-size: 21px; }
+.workspace-create-card > p, .workspace-setup p, .workspace-setup li { color: #738079; font-size: 14px; line-height: 1.65; }
+.workspace-create-form { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+.workspace-create-form label { color: #44534a; font-size: 12px; font-weight: 700; }
+.workspace-create-form input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #dfe4dc; border-radius: 8px; color: #26352c; font: inherit; }
+.workspace-create-form input:focus { outline: 2px solid #5b886c; outline-offset: 2px; }
+.workspace-action { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; margin-top: 8px; padding: 0 18px; border: 0; border-radius: 8px; color: #fff; background: #254d40; font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.workspace-action:hover { background: #1d4034; }
+.workspace-secondary-action { display: inline-flex; margin: 14px 0 0 14px; color: #315e48; font-size: 13px; font-weight: 700; }
+.workspace-notice { padding: 13px 16px; border-radius: 9px; color: #28513d; background: #e8f2e9; font-size: 14px; }
+.workspace-error { padding: 13px 16px; border-radius: 9px; color: #8a3f32; background: #fff0ed; font-size: 14px; }
+.workspace-list { display: grid; gap: 12px; margin: 28px 0; }
+.workspace-card { display: flex; align-items: center; gap: 16px; padding: 18px; border: 1px solid #e7e9e3; border-radius: 12px; background: #fff; }
+.workspace-card-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; color: #315e48; background: #e8f0ea; font-size: 16px; font-weight: 800; }
+.workspace-card h2 { margin: 0 0 5px; color: #27352e; font-size: 17px; }
+.workspace-card p { margin: 0; color: #738079; font-size: 12px; text-transform: capitalize; }
+.workspace-back { display: inline-flex; margin: 30px 0; }
+.workspace-setup ol { padding-left: 22px; }
+@media (max-width: 760px) {
+  .workspace-topbar { gap: 14px; padding-top: 16px; padding-bottom: 16px; }
+  .workspace-account { max-width: 58%; overflow-wrap: anywhere; text-align: right; }
+  .workspace-content { margin-top: 36px; }
+  .workspace-secondary-action { margin-left: 0; }
+}
+
+
+/* Technology palette: midnight navy, slate, and cool cyan accents */
+:root { color-scheme: dark; background: #0b1220; color: #e6edf7; }
+body { background: #0b1220; color: #e6edf7; }
+.signin-page, .workspace-page {
+  background: radial-gradient(ellipse at 78% 12%, #162b43 0, #0b1220 48%, #0b1220 100%);
+}
+.yokubo-brand { color: #e7f0fb; }
+.yokubo-mark { background: linear-gradient(145deg, #17324b, #12657c); }
 .preview-label, .signin-footer { color: #8294ab; }
 .signin-intro h1, .workspace-content h1, .signin-card h2,
 .workspace-create-card h2, .workspace-setup h2 { color: #eaf2fc; }
@@ -705,4 +792,28 @@
 .creator-deploy-card-footer { margin-top:18px; padding-top:16px; border-top:1px solid #31506a; color:#a3bacc; font-size:12px; }
 @media (max-width:900px) { .creator-tool-layout { grid-template-columns:1fr; } .creator-tool-guide { margin-top:0; } }
 @media (max-width:520px) { .creator-tool-hero { min-height:0; } .creator-tool-hero-mark { width:50px; height:50px; border-radius:15px; font-size:25px; } .creator-deploy-intro { align-items:flex-start; flex-direction:column; } }
+
+/* Creator pages share the colorful YOKUBO card palette. */
+.platform-shell, .workspace-page { font-family:Arial,Helvetica,sans-serif; }
+.creator-topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px clamp(20px,4vw,48px); border-bottom:1px solid #2e4260; background:#101b30; }
+.creator-topbar-title,.creator-topbar-account { display:flex; align-items:center; gap:10px; min-width:0; }
+.creator-topbar-title { color:#eaf7ff; font-size:14px; }
+.creator-topbar-title > span,.creator-topbar-account > span:first-child { display:grid; place-items:center; flex:none; width:34px; height:34px; border:1px solid #337386; border-radius:11px; background:linear-gradient(145deg,#18516a,#126e82); color:#a5f2f2; }
+.creator-topbar-account { color:#b4cadb; font-size:12px; }
+.creator-topbar-account > span:last-child { overflow-wrap:anywhere; text-align:right; }
+.creator-topbar-account > span:first-child { width:30px; height:30px; background:#1b344c; }
+.creator-topbar svg { width:18px; height:18px; }
+.creator-tool-hero-mark svg { width:38px; height:38px; }
+.creator-tool-guide-icon svg { width:23px; height:23px; }
+.creator-tool-nav a { display:inline-flex; align-items:center; gap:8px; min-height:44px; border-color:transparent; color:#103750; background:linear-gradient(145deg,#a4e7ff,#55b9ee); }
+.creator-tool-nav a svg { width:17px; height:17px; flex:none; }
+.creator-tool-nav a[data-tool="knowledge"],.creator-tool-nav a[data-tool="demo"] { color:#103750; background:linear-gradient(145deg,#48e4d7,#06b8ad); }
+.creator-tool-nav a[data-tool="ai"] { color:#fff; background:linear-gradient(145deg,#7734ca,#b42cd0 58%,#d45a50); }
+.creator-tool-nav a[data-tool="website"] { color:#103750; background:linear-gradient(145deg,#a4e7ff,#55b9ee); }
+.creator-tool-nav a:hover,.creator-tool-nav a.is-active { color:#103750; border-color:#fff; box-shadow:0 0 0 2px #4bd4e266,0 6px 20px #10bad444; }
+.creator-tool-nav a[data-tool="ai"]:hover,.creator-tool-nav a[data-tool="ai"].is-active { color:#fff; }
+.creator-settings-heading > span { box-shadow:0 5px 16px #27c9d633; }
+.creator-tool-page .website-preview-settings:nth-of-type(2) .creator-settings-heading > span { background:linear-gradient(145deg,#38e2d4,#03b4b1); }
+.creator-tool-page .website-preview-settings:nth-of-type(3) .creator-settings-heading > span { background:linear-gradient(145deg,#aa5af5,#e66764); color:#fff; }
+@media (max-width:520px) { .creator-topbar { padding:12px 18px; } .creator-topbar-account { max-width:65%; } .creator-topbar-title strong { display:none; } .creator-tool-hero-mark svg { width:26px; height:26px; } }
 
