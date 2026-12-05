@@ -10,17 +10,17 @@ const unavailable = () => Response.json({ error: "Website chat is unavailable." 
 // Sandbox only. The origin check is a browser policy, not authentication; public access
 // also needs independent edge abuse controls and a reviewed launch configuration.
 async function lookup(request: Request) {
-  if (process.env.VERCEL_ENV !== "preview" || process.env.YOKUBO_WEBSITE_CHAT_ENABLED !== "true" || !process.env.YOKUBO_TEST_OPENROUTER_KEY || (process.env.YOKUBO_WEBSITE_RATE_SALT?.length || 0) < 32 || process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://czviflglxvhbmmjdphbm.supabase.co" || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  if (process.env.VERCEL_ENV !== "preview" || process.env.YOKUBO_WEBSITE_CHAT_ENABLED !== "true" || !process.env.YOKUBO_TEST_OPENROUTER_KEY || (process.env.YOKUBO_WEBSITE_RATE_SALT?.length || 0) < 32 || process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://czviflglxvhbmmjdphbm.supabase.co" || !process.env.SUPABASE_SERVICE_ROLE_KEY) { console.warn("Website chat unavailable: sandbox configuration"); return null; }
   // Browsers may omit Origin for same-origin GET requests. The origin remains
   // an installation check, not an authentication or abuse-prevention control.
   const origin = request.headers.get("origin") || (request.method === "GET" && request.headers.get("sec-fetch-site") === "same-origin" ? new URL(request.url).origin : null);
   const id = new URL(request.url).searchParams.get("id");
-  if (!origin || !id || !uuid.test(id)) return null;
+  if (!origin || !id || !uuid.test(id)) { console.warn("Website chat unavailable: request origin or identifier"); return null; }
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } });
   const { data: config, error } = await db.from("website_chat_sandbox").select("agent_id,enabled").eq("public_id", id).maybeSingle();
-  if (error || !config?.enabled) return null;
+  if (error || !config?.enabled) { console.warn("Website chat unavailable: configuration lookup", error?.code || "missing or disabled"); return null; }
   const { data: agent, error: agentError } = await db.from("hotel_agents").select("id,workspace_id,name,job,instructions,knowledge,website_origin,website_business_name,website_greeting,website_color").eq("id", config.agent_id).maybeSingle();
-  if (agentError || !agent || !agent.website_origin || agent.website_origin !== origin) return null;
+  if (agentError || !agent || !agent.website_origin || agent.website_origin !== origin) { console.warn("Website chat unavailable: agent or origin", agentError?.code || (!agent ? "missing agent" : !agent.website_origin ? "missing origin" : "origin mismatch")); return null; }
   return { db, agent, origin, id };
 }
 function cors(origin: string) { return { "Access-Control-Allow-Origin": origin, "Vary": "Origin", "Cache-Control": "no-store" }; }
