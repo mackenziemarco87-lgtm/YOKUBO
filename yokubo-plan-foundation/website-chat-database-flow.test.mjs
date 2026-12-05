@@ -20,6 +20,7 @@ test('sandbox API, real database credits and private history work together', asy
     await db.exec(await readFile('supabase/setup/website_chat_sandbox.sql','utf8'));
     for (const file of ['20261226000000_idempotent_credit_settlement.sql','20261227000000_separate_free_trial.sql','20261228000000_trial_workspace_access.sql','20261229000000_sandbox_chat_history.sql']) await db.exec(await readFile(`supabase/migrations/${file}`,'utf8'));
     await db.exec(await readFile('supabase/migrations/20261231000000_sandbox_hotel_plan.sql','utf8'));
+    await db.exec(await readFile('supabase/migrations/20270101000000_sandbox_creator_team_limits.sql','utf8'));
     await db.exec('grant usage on schema public,auth to authenticated; grant execute on function auth.uid() to authenticated');
     await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,'owner@example.test',now()),($2,'other@example.test',now())",[owner,outsider]);
     await db.query("select set_config('test.user_id',$1,false)",[owner]);
@@ -67,6 +68,15 @@ test('sandbox API, real database credits and private history work together', asy
     for (let i=0;i<31;i++) await db.query('select public.invite_workspace_member($1,$2,$3)',[workspace,`person${i}@example.test`,'member']);
     await assert.rejects(db.query('select public.invite_workspace_member($1,$2,$3)',[workspace,'over-limit@example.test','member']), /team limit/);
     assert.equal((await db.query('select public.sandbox_trial_team_count($1) as n',[owner])).rows[0].n,32);
+    await db.query('delete from public.workspace_invitations where workspace_id=$1',[workspace]);
+    await db.query("update public.billing_subscriptions set stripe_price_id='price_1UgAJMBuFp984TxnNQJI9Jn7' where user_id=$1",[owner]);
+    await db.query('select public.invite_workspace_member($1,$2,$3)',[workspace,'one@example.test','member']);
+    await assert.rejects(db.query('select public.invite_workspace_member($1,$2,$3)',[workspace,'two@example.test','member']), /team limit/);
+    await db.query("update public.billing_subscriptions set stripe_price_id='price_1UgAMGBuFp984TxniKRD3wxh' where user_id=$1",[owner]);
+    await db.query('select public.invite_workspace_member($1,$2,$3)',[workspace,'two@example.test','member']);
+    await db.query('select public.invite_workspace_member($1,$2,$3)',[workspace,'three@example.test','member']);
+    await assert.rejects(db.query('select public.invite_workspace_member($1,$2,$3)',[workspace,'four@example.test','member']), /team limit/);
+    await db.query("update public.billing_subscriptions set stripe_price_id='price_1UjOQXBuFp984Txnyd7RKGKZ' where user_id=$1",[owner]);
     await db.query('update public.ai_usage_periods set units_used=999 where owner_id=$1',[owner]);
     const creditId=crypto.randomUUID();
     assert.equal((await db.query('select public.reserve_ai_answer_credit($1,$2) as result',[agent,creditId])).rows[0].result,'reserved');
