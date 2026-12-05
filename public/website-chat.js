@@ -47,9 +47,11 @@
     } catch { error.textContent = "Please try again later."; }
     finally { send.disabled = false; input.disabled = false; input.focus(); }
   });
-  fetch(endpoint, { credentials: "same-origin" }).then(response => { if (!response.ok) throw new Error(); return response.json(); }).then(data => {
-    if (typeof data.name !== "string" || typeof data.greeting !== "string" || !["#087e83", "#3158a6", "#7746a1", "#324c42"].includes(data.color)) return;
+  const report = (detail) => document.dispatchEvent(new CustomEvent("yokubo-chat-status", { detail }));
+  fetch(endpoint, { credentials: "same-origin" }).then(response => { if (!response.ok) throw new Error(`Chat service returned ${response.status}`); return response.json(); }).then(data => {
+    if (typeof data.name !== "string" || typeof data.greeting !== "string" || !["#087e83", "#3158a6", "#7746a1", "#324c42"].includes(data.color)) throw new Error("Chat settings are incomplete");
     host.style.setProperty("--accent", data.color); title.textContent = data.name; addMessage(data.greeting, "assistant"); document.body.appendChild(host);
-  }).catch(() => {});
+    report({ ready: true });
+  }).catch(error => { report({ ready: false, message: error.message }); });
 })();
 

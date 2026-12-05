@@ -27,6 +27,11 @@
   <script>
     const suppliedId = new URLSearchParams(location.search).get('agent');
     if (suppliedId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(suppliedId)) document.getElementById('agent-id').value = suppliedId;
+    document.addEventListener('yokubo-chat-status', function (event) {
+      document.getElementById('status').textContent = event.detail.ready
+        ? 'The chat is ready. Select “Chat with us” in the bottom-right corner.'
+        : 'The chat could not load: ' + event.detail.message + '. Please share this message with support.';
+    });
     document.getElementById('test-form').addEventListener('submit', function (event) {
       event.preventDefault();
       const id = document.getElementById('agent-id').value.trim();
