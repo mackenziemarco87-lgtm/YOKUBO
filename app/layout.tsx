@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./yokubo-theme.css";
+import "./yokubo-theme.css";
 
 export const metadata: Metadata = {
   title: "YOKUBO",
@@ -13,3 +15,4 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     </html>
   );
 }
+
