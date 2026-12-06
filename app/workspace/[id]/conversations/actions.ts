@@ -27,3 +27,16 @@ export async function setFollowUp(formData: FormData) {
   redirect(`/workspace/${workspaceId}/conversations?status=${error ? "followup_error" : "followup_saved"}`);
 }
 
+export async function saveConversationNote(formData: FormData) {
+  const workspaceId = String(formData.get("workspace_id") || "");
+  const conversationId = String(formData.get("conversation_id") || "");
+  const note = String(formData.get("note") || "");
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(workspaceId) || !uuid.test(conversationId) || note.length > 1000) redirect("/workspace");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/sign-in");
+  const { error } = await supabase.rpc("set_sandbox_conversation_note", { target_workspace: workspaceId, target_conversation: conversationId, note_text: note });
+  redirect(`/workspace/${workspaceId}/conversations?status=${error ? "note_error" : "note_saved"}`);
+}
+

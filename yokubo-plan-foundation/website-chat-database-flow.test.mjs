@@ -22,6 +22,7 @@ test('sandbox API, real database credits and private history work together', asy
     await db.exec(await readFile('supabase/migrations/20261231000000_sandbox_hotel_plan.sql','utf8'));
     await db.exec(await readFile('supabase/migrations/20270101000000_sandbox_creator_team_limits.sql','utf8'));
     await db.exec(await readFile('supabase/migrations/20270102000000_sandbox_conversation_followup.sql','utf8'));
+    await db.exec(await readFile('supabase/migrations/20270103000000_sandbox_conversation_notes.sql','utf8'));
     await db.exec('grant usage on schema public,auth to authenticated; grant execute on function auth.uid() to authenticated');
     await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,'owner@example.test',now()),($2,'other@example.test',now())",[owner,outsider]);
     await db.query("select set_config('test.user_id',$1,false)",[owner]);
@@ -60,6 +61,10 @@ test('sandbox API, real database credits and private history work together', asy
     await db.exec('set role authenticated');
     await db.query('select public.set_sandbox_conversation_followup($1,$2,true)',[workspace,conversation]);
     assert.equal((await db.query('select needs_followup from public.sandbox_conversation_flags where conversation_id=$1',[conversation])).rows[0].needs_followup,true);
+    await db.query('select public.set_sandbox_conversation_note($1,$2,$3)',[workspace,conversation,'Check the policy']);
+    assert.equal((await db.query('select internal_note from public.sandbox_conversation_flags where conversation_id=$1',[conversation])).rows[0].internal_note,'Check the policy');
+    assert.equal((await db.query('select needs_followup from public.sandbox_conversation_flags where conversation_id=$1',[conversation])).rows[0].needs_followup,true);
+    await assert.rejects(db.query('select public.set_sandbox_conversation_note($1,$2,$3)',[workspace,conversation,'a'.repeat(1001)]), /Invalid note/);
     await db.exec('reset role');
     providerOk=false; assert.equal((await exports.POST(request())).status,502);
     assert.equal((await db.query('select units_used from public.ai_usage_periods where owner_id=$1',[owner])).rows[0].units_used,1);
@@ -98,6 +103,7 @@ test('sandbox API, real database credits and private history work together', asy
     await db.query("select set_config('test.user_id',$1,false)",[outsider]); await db.exec('set role authenticated');
     assert.equal((await db.query('select count(*)::int as n from public.sandbox_chat_messages')).rows[0].n,0);
     assert.equal((await db.query('select count(*)::int as n from public.sandbox_conversation_flags')).rows[0].n,0);
+    await assert.rejects(db.query('select public.set_sandbox_conversation_note($1,$2,$3)',[workspace,conversation,'unauthorized']), /access denied/);
     await assert.rejects(db.query('select public.set_sandbox_conversation_followup($1,$2,false)',[workspace,conversation]), /access denied/); await db.exec('reset role');
     await db.query("select set_config('test.user_id',$1,false)",[owner]); await db.exec('set role authenticated');
     await db.query('select public.clear_sandbox_chat_conversation($1,$2)',[workspace,conversation]); await db.exec('reset role');

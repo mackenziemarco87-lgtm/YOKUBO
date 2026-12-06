@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { ClearConversationForm } from "./clear-form";
-import { setFollowUp } from "./actions";
+import { setFollowUp, saveConversationNote } from "./actions";
 
 type Entry = { id: number; role: string; content: string; created_at: string };
-type Conversation = { id: string; agentId: string; agentName: string; needsFollowup: boolean; entries: Entry[] };
+type Conversation = { id: string; agentId: string; agentName: string; needsFollowup: boolean; internalNote: string; entries: Entry[] };
 
 export function ConversationList({ workspaceId, conversations, followupAvailable }: { workspaceId: string; conversations: Conversation[]; followupAvailable: boolean }) {
   const [query, setQuery] = useState("");
@@ -27,7 +27,7 @@ export function ConversationList({ workspaceId, conversations, followupAvailable
     {filtered.length === 0 && <p className="workspace-notice">No conversations match your search. Try another word or agent.</p>}
     {filtered.map(item => <details className="conversation-card" key={item.id}>
       <summary><span className="conversation-avatar" aria-hidden="true">{item.agentName.charAt(0).toUpperCase()}</span><span className="conversation-summary"><strong>{item.agentName}</strong><span>{item.entries[0].content}</span></span><span className="conversation-meta">{item.needsFollowup && <strong className="conversation-followup-badge">Needs follow-up</strong>}<span>{new Date(item.entries[0].created_at).toLocaleString("en-GB", { timeZone: "UTC" })} UTC</span><span>{item.entries.length} saved {item.entries.length === 1 ? "message" : "messages"}</span></span></summary>
-      <div className="conversation-body">{item.entries.slice().reverse().map(entry => <div className={`conversation-message ${entry.role === "visitor" ? "conversation-message-visitor" : ""}`} key={entry.id}><strong>{entry.role === "visitor" ? "Visitor" : "Assistant"}</strong><p>{entry.content}</p></div>)}{followupAvailable && <form action={setFollowUp}><input type="hidden" name="workspace_id" value={workspaceId} /><input type="hidden" name="conversation_id" value={item.id} /><input type="hidden" name="followup" value={item.needsFollowup ? "false" : "true"} /><button className="workspace-action" type="submit">{item.needsFollowup ? "Remove follow-up mark" : "Mark for follow-up"}</button><p className="conversation-followup-note">This is an internal reminder; it does not contact the visitor.</p></form>}<ClearConversationForm workspaceId={workspaceId} conversationId={item.id} /></div>
+      <div className="conversation-body">{item.entries.slice().reverse().map(entry => <div className={`conversation-message ${entry.role === "visitor" ? "conversation-message-visitor" : ""}`} key={entry.id}><strong>{entry.role === "visitor" ? "Visitor" : "Assistant"}</strong><p>{entry.content}</p></div>)}{followupAvailable && <><form action={setFollowUp}><input type="hidden" name="workspace_id" value={workspaceId} /><input type="hidden" name="conversation_id" value={item.id} /><input type="hidden" name="followup" value={item.needsFollowup ? "false" : "true"} /><button className="workspace-action" type="submit">{item.needsFollowup ? "Remove follow-up mark" : "Mark for follow-up"}</button><p className="conversation-followup-note">This is an internal reminder; it does not contact the visitor.</p></form><form action={saveConversationNote} className="conversation-note"><input type="hidden" name="workspace_id" value={workspaceId} /><input type="hidden" name="conversation_id" value={item.id} /><label htmlFor={`note-${item.id}`}>Internal note</label><p>For workspace managers only; not sent to the visitor.</p><textarea id={`note-${item.id}`} name="note" defaultValue={item.internalNote} maxLength={1000} rows={3} placeholder="For example: add the cancellation policy to the agent’s information." /><button className="workspace-action" type="submit">Save note</button></form></>}<ClearConversationForm workspaceId={workspaceId} conversationId={item.id} /></div>
     </details>)}
   </div>;
 }
