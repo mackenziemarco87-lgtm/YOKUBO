@@ -3,6 +3,17 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 
+export async function deleteWhatsAppTestMessage(formData: FormData) {
+  const workspaceId = String(formData.get("workspace_id") || "");
+  const messageId = String(formData.get("message_id") || "");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(workspaceId) || !/^[1-9]\d{0,17}$/.test(messageId)) redirect("/workspace");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/sign-in");
+  const { error } = await supabase.rpc("delete_whatsapp_test_message", { target_workspace: workspaceId, target_message: messageId });
+  redirect(`/workspace/${workspaceId}/conversations?status=${error ? "whatsapp_delete_error" : "whatsapp_deleted"}`);
+}
+
 export async function sendWhatsAppTestReply(formData: FormData) {
   const workspaceId = String(formData.get("workspace_id") || "");
   const messageId = String(formData.get("message_id") || "");
