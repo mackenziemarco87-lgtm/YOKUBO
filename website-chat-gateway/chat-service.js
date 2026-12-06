@@ -88,6 +88,18 @@ export async function POST(request) {
     }
     if (!body || typeof body !== "object")
         return Response.json({ error: "Invalid request." }, { status: 400, headers });
+    if (body.action === "get_team_replies") {
+        const data = body;
+        if (typeof data.conversationId !== "string" || !uuid.test(data.conversationId) || (data.after !== undefined && (typeof data.after !== "string" || !/^[1-9]\d{0,17}$/.test(data.after))))
+            return Response.json({ error: "Invalid request." }, { status: 400, headers });
+        let query = db.from("sandbox_chat_messages").select("id,content").eq("workspace_id", context.agent.workspace_id).eq("agent_id", context.agent.id).eq("conversation_id", data.conversationId).eq("role", "staff").order("id", { ascending: true }).limit(50);
+        if (typeof data.after === "string")
+            query = query.gt("id", data.after);
+        const { data: replies, error } = await query;
+        if (error)
+            return Response.json({ error: "Unable to check team replies." }, { status: 503, headers });
+        return Response.json({ replies: (replies || []).map(reply => ({ id: String(reply.id), content: reply.content })) }, { headers });
+    }
     const { message, history = [], conversationId } = body;
     if ((conversationId !== undefined && (typeof conversationId !== "string" || !uuid.test(conversationId))) || typeof message !== "string" || !message.trim() || message.length > 1000 || !Array.isArray(history) || history.length > 4 || history.length % 2 !== 0 || history.some((x, i) => !x || typeof x !== "object" || x.role !== (i % 2 ? "assistant" : "user") || typeof x.content !== "string" || !x.content.trim() || x.content.length > 1200))
         return Response.json({ error: "Invalid message." }, { status: 400, headers });

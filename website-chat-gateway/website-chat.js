@@ -28,9 +28,12 @@
   const input = document.createElement("input"); input.maxLength = 1000; input.required = true; input.placeholder = "Type a message…"; input.setAttribute("aria-label", "Your message");
   const send = document.createElement("button"); send.type = "submit"; send.textContent = "Send";
   const reset = document.createElement("button"); reset.type = "button"; reset.className = "reset"; reset.textContent = "Start a new test conversation";
-  form.append(input, send); panel.append(header, notice, messages, error, form, reset); root.append(launch, panel);
+  const checkTeam = document.createElement("button"); checkTeam.type = "button"; checkTeam.className = "reset"; checkTeam.textContent = "Check for team replies";
+  const teamStatus = document.createElement("p"); teamStatus.className = "notice"; teamStatus.setAttribute("role", "status"); teamStatus.textContent = "Sandbox only: keep this chat open to check for team replies.";
+  form.append(input, send); panel.append(header, notice, messages, error, teamStatus, form, checkTeam, reset); root.append(launch, panel);
   const history = [];
   let greeting = "";
+  let lastTeamReply = "";
   const addMessage = (content, role) => {
     const p = document.createElement("p"); p.className = `bubble ${role}`;
     // Render simple emphasis with DOM nodes; never interpret assistant text as HTML.
@@ -45,10 +48,25 @@
   };
   launch.addEventListener("click", () => { panel.hidden = false; launch.hidden = true; input.focus(); });
   close.addEventListener("click", () => { panel.hidden = true; launch.hidden = false; launch.focus(); });
-  reset.addEventListener("click", () => { if (send.disabled) return; conversationId = globalThis.crypto.randomUUID(); history.length = 0; messages.replaceChildren(); error.textContent = ""; input.value = ""; if (greeting) addMessage(greeting, "assistant"); input.focus(); });
+  reset.addEventListener("click", () => { if (send.disabled) return; conversationId = globalThis.crypto.randomUUID(); lastTeamReply = ""; history.length = 0; messages.replaceChildren(); error.textContent = ""; teamStatus.textContent = "Sandbox only: keep this chat open to check for team replies."; input.value = ""; if (greeting) addMessage(greeting, "assistant"); input.focus(); });
+  checkTeam.addEventListener("click", async () => {
+    if (checkTeam.disabled || send.disabled) return;
+    checkTeam.disabled = true; send.disabled = true; reset.disabled = true; teamStatus.textContent = "Checking for team replies…";
+    try {
+      const response = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ action: "get_team_replies", conversationId, ...(lastTeamReply ? { after: lastTeamReply } : {}) }) });
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data.replies)) { teamStatus.textContent = data.error || "Could not check for replies. Try again shortly."; return; }
+      for (const reply of data.replies) {
+        if (typeof reply.id !== "string" || !/^[1-9]\d{0,17}$/.test(reply.id) || typeof reply.content !== "string") continue;
+        const bubble = document.createElement("p"); bubble.className = "bubble assistant"; const label = document.createElement("strong"); label.textContent = "Team"; bubble.append(label, document.createElement("br"), document.createTextNode(reply.content)); messages.appendChild(bubble); lastTeamReply = reply.id;
+      }
+      messages.scrollTop = messages.scrollHeight; teamStatus.textContent = data.replies.length ? "Team replies shown above. The test AI does not see team replies." : "No new team replies. Keep this test chat open and check again later.";
+    } catch { teamStatus.textContent = "Could not check for replies. Try again shortly."; }
+    finally { checkTeam.disabled = false; send.disabled = false; reset.disabled = false; }
+  });
   form.addEventListener("submit", async event => {
     event.preventDefault(); const question = input.value.trim(); if (!question || send.disabled) return;
-    send.disabled = true; input.disabled = true; reset.disabled = true; error.textContent = "";
+    send.disabled = true; input.disabled = true; reset.disabled = true; checkTeam.disabled = true; error.textContent = "";
     try {
       const recent = history.slice(-4).map(item => ({ role: item.role, content: item.content.slice(0, 1200) }));
       const response = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ message: question, history: recent, conversationId }) });
@@ -60,7 +78,7 @@
       if (history.length > 4) history.splice(0, history.length - 4);
       input.value = "";
     } catch { error.textContent = "Please try again later."; }
-    finally { send.disabled = false; input.disabled = false; reset.disabled = false; input.focus(); }
+    finally { send.disabled = false; input.disabled = false; reset.disabled = false; checkTeam.disabled = false; input.focus(); }
   });
   const report = (detail) => document.dispatchEvent(new CustomEvent("yokubo-chat-status", { detail }));
   fetch(endpoint, { credentials: "same-origin" }).then(response => { if (!response.ok) throw new Error(`Chat service returned ${response.status}`); return response.json(); }).then(data => {
