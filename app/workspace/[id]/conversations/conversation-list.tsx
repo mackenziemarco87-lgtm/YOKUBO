@@ -13,9 +13,11 @@ export function ConversationList({ workspaceId, conversations, followupAvailable
   const [followupOnly, setFollowupOnly] = useState(false);
   const agents = Array.from(new Map(conversations.map(item => [item.agentId, item.agentName])).entries());
   const search = query.trim().toLocaleLowerCase();
+  const followupCount = conversations.filter(item => item.needsFollowup).length;
   const filtered = conversations.filter(item => (!followupOnly || item.needsFollowup) && (agent === "all" || item.agentId === agent) && (!search || item.agentName.toLocaleLowerCase().includes(search) || item.entries.some(entry => entry.content.toLocaleLowerCase().includes(search))));
 
   return <div className="conversation-inbox">
+    <div className="conversation-overview" aria-label="Recent test inbox overview"><div><span>RECENT TEST CHATS</span><strong>{conversations.length}</strong><small>Conversations in the loaded messages</small></div><div><span>NEED FOLLOW-UP</span><strong>{followupAvailable ? followupCount : "—"}</strong><small>{followupAvailable ? "Marked for your team to review" : "Status currently unavailable"}</small></div></div>
     <div className="conversation-filters">
       <label>Search conversations<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search messages or agent names" /></label>
       <label>Agent<select value={agent} onChange={event => setAgent(event.target.value)}><option value="all">All agents</option>{agents.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
