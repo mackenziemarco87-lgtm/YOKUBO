@@ -5,7 +5,7 @@
   const id = script.getAttribute("data-agent");
   if (!id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return;
   if (!globalThis.crypto?.randomUUID) return;
-  const conversationId = globalThis.crypto.randomUUID();
+  let conversationId = globalThis.crypto.randomUUID();
   const endpoint = new URL("/api/website-chat", script.src);
   endpoint.searchParams.set("id", id);
   const host = document.createElement("div");
@@ -13,6 +13,7 @@
   const root = host.attachShadow({ mode: "closed" });
   const style = document.createElement("style");
   style.textContent = `:host{all:initial;font-family:system-ui,sans-serif}.launch{position:fixed;right:20px;bottom:20px;border:0;border-radius:26px;padding:14px 18px;background:var(--accent);color:white;cursor:pointer;font:600 14px system-ui}.panel{position:fixed;right:20px;bottom:20px;width:min(340px,calc(100vw - 40px));border-radius:14px;overflow:hidden;background:white;box-shadow:0 12px 40px #0004;color:#163332}.head{display:flex;justify-content:space-between;align-items:center;padding:14px;background:var(--accent);color:white}.head button{border:0;background:transparent;color:white;font-size:22px;cursor:pointer}.notice{margin:0;padding:8px 12px;background:#eef5f3;color:#385751;font:11px system-ui}.messages{height:240px;overflow:auto;padding:12px;background:#f7faf9}.bubble{max-width:85%;padding:10px;border-radius:10px;background:#e4efed;color:#173c36;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.user{margin-left:auto;background:#d0eeea}.form{display:flex;gap:6px;padding:10px}.form input{min-width:0;flex:1;padding:10px;border:1px solid #bacdcc;border-radius:8px}.form button{border:0;border-radius:8px;padding:10px;background:var(--accent);color:white;cursor:pointer}.error{padding:0 10px;color:#a52c3b;font-size:12px}.label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}`;
+  style.textContent += `.reset{display:block;width:100%;padding:0 12px 12px;border:0;background:#fff;color:#245e70;font:12px system-ui;cursor:pointer}.reset:disabled{opacity:.5;cursor:not-allowed}.reset:focus-visible{outline:2px solid #087e83;outline-offset:-3px}`;
   root.appendChild(style);
   const launch = document.createElement("button"); launch.className = "launch"; launch.type = "button"; launch.textContent = "Chat with us";
   const panel = document.createElement("section"); panel.className = "panel"; panel.hidden = true; panel.setAttribute("aria-label", "Website chat");
@@ -26,8 +27,10 @@
   const form = document.createElement("form"); form.className = "form";
   const input = document.createElement("input"); input.maxLength = 1000; input.required = true; input.placeholder = "Type a message…"; input.setAttribute("aria-label", "Your message");
   const send = document.createElement("button"); send.type = "submit"; send.textContent = "Send";
-  form.append(input, send); panel.append(header, notice, messages, error, form); root.append(launch, panel);
+  const reset = document.createElement("button"); reset.type = "button"; reset.className = "reset"; reset.textContent = "Start a new test conversation";
+  form.append(input, send); panel.append(header, notice, messages, error, form, reset); root.append(launch, panel);
   const history = [];
+  let greeting = "";
   const addMessage = (content, role) => {
     const p = document.createElement("p"); p.className = `bubble ${role}`;
     // Render simple emphasis with DOM nodes; never interpret assistant text as HTML.
@@ -42,9 +45,10 @@
   };
   launch.addEventListener("click", () => { panel.hidden = false; launch.hidden = true; input.focus(); });
   close.addEventListener("click", () => { panel.hidden = true; launch.hidden = false; launch.focus(); });
+  reset.addEventListener("click", () => { if (send.disabled) return; conversationId = globalThis.crypto.randomUUID(); history.length = 0; messages.replaceChildren(); error.textContent = ""; input.value = ""; if (greeting) addMessage(greeting, "assistant"); input.focus(); });
   form.addEventListener("submit", async event => {
     event.preventDefault(); const question = input.value.trim(); if (!question || send.disabled) return;
-    send.disabled = true; input.disabled = true; error.textContent = "";
+    send.disabled = true; input.disabled = true; reset.disabled = true; error.textContent = "";
     try {
       const recent = history.slice(-4).map(item => ({ role: item.role, content: item.content.slice(0, 1200) }));
       const response = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ message: question, history: recent, conversationId }) });
@@ -56,12 +60,12 @@
       if (history.length > 4) history.splice(0, history.length - 4);
       input.value = "";
     } catch { error.textContent = "Please try again later."; }
-    finally { send.disabled = false; input.disabled = false; input.focus(); }
+    finally { send.disabled = false; input.disabled = false; reset.disabled = false; input.focus(); }
   });
   const report = (detail) => document.dispatchEvent(new CustomEvent("yokubo-chat-status", { detail }));
   fetch(endpoint, { credentials: "same-origin" }).then(response => { if (!response.ok) throw new Error(`Chat service returned ${response.status}`); return response.json(); }).then(data => {
     if (typeof data.name !== "string" || typeof data.greeting !== "string" || !["#087e83", "#3158a6", "#7746a1", "#324c42"].includes(data.color)) throw new Error("Chat settings are incomplete");
-    host.style.setProperty("--accent", data.color); title.textContent = data.name; addMessage(data.greeting, "assistant"); document.body.appendChild(host);
+    host.style.setProperty("--accent", data.color); title.textContent = data.name; greeting = data.greeting; addMessage(greeting, "assistant"); document.body.appendChild(host);
     report({ ready: true });
   }).catch(error => { report({ ready: false, message: error.message }); });
 })();
