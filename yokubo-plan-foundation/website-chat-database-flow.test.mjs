@@ -6,6 +6,7 @@ import ts from 'typescript';
 import * as crypto from 'node:crypto';
 import * as net from 'node:net';
 import { PGlite } from '@electric-sql/pglite';
+import { formatBusinessKnowledge } from '../website-chat-gateway/knowledge.js';
 
 const source = ts.transpileModule(await readFile('app/api/website-chat/route.ts','utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
 const owner='11111111-1111-4111-8111-111111111111', outsider='22222222-2222-4222-8222-222222222222', conversation='33333333-3333-4333-8333-333333333333';
@@ -23,6 +24,7 @@ test('sandbox API, real database credits and private history work together', asy
     await db.exec(await readFile('supabase/migrations/20270101000000_sandbox_creator_team_limits.sql','utf8'));
     await db.exec(await readFile('supabase/migrations/20270102000000_sandbox_conversation_followup.sql','utf8'));
     await db.exec(await readFile('supabase/migrations/20270103000000_sandbox_conversation_notes.sql','utf8'));
+    await db.exec(await readFile('supabase/migrations/20270104000000_sandbox_conversation_paging.sql','utf8'));
     await db.exec('grant usage on schema public,auth to authenticated; grant execute on function auth.uid() to authenticated');
     await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,'owner@example.test',now()),($2,'other@example.test',now())",[owner,outsider]);
     await db.query("select set_config('test.user_id',$1,false)",[owner]);
@@ -46,7 +48,7 @@ test('sandbox API, real database credits and private history work together', asy
       async rpc(name,args) { const specs={reserve_website_chat_rate:['visitor_hash_value'],reserve_website_chat_sandbox:['target_public_id','request_origin'],reserve_ai_answer_credit:['target_agent','request_uuid'],finish_ai_answer_credit:['request_uuid','answered']}; const fields=specs[name]; if(!fields)throw Error('Unexpected RPC'); try { const result=await db.query(`select public.${name}(${fields.map((_,i)=>'$'+(i+1)).join(',')}) as value`,fields.map(field=>args[field]));return {data:result.rows[0].value,error:null}; } catch(error) { return {data:null,error}; } }
     };
     const exports={}; const env={VERCEL_ENV:'preview',YOKUBO_WEBSITE_CHAT_ENABLED:'true',YOKUBO_TEST_OPENROUTER_KEY:'test',YOKUBO_WEBSITE_RATE_SALT:'x'.repeat(32),NEXT_PUBLIC_SUPABASE_URL:'https://czviflglxvhbmmjdphbm.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'test'};
-    vm.runInNewContext(source,{exports,process:{env},URL,Response,Request,Buffer,AbortSignal,console,fetch:async()=>{providerCalls++;return {ok:providerOk,json:async()=>({choices:[{message:{content:'We offer safaris.'}}]})};},require(name){if(name==='@supabase/supabase-js')return {createClient:()=>client};if(name==='node:crypto')return crypto;if(name==='node:net')return net;throw Error(name);}});
+    vm.runInNewContext(source,{exports,process:{env},URL,Response,Request,Buffer,AbortSignal,console,fetch:async()=>{providerCalls++;return {ok:providerOk,json:async()=>({choices:[{message:{content:'We offer safaris.'}}]})};},require(name){if(name==='@supabase/supabase-js')return {createClient:()=>client};if(name==='@/lib/knowledge')return {formatBusinessKnowledge};if(name==='node:crypto')return crypto;if(name==='node:net')return net;throw Error(name);}});
     const request=(origin='https://client.example')=>new Request(`https://preview.example/api/website-chat?id=${publicId}`,{method:'POST',headers:{origin,'x-vercel-forwarded-for':'203.0.113.1'},body:JSON.stringify({message:'Tell me about safaris',conversationId:conversation})});
     const widgetUrl=`https://preview.example/api/website-chat?id=${publicId}`;
     const allowedGet=await exports.GET(new Request(widgetUrl,{headers:{origin:'https://client.example'}}));
@@ -108,6 +110,15 @@ test('sandbox API, real database credits and private history work together', asy
     await db.query("select set_config('test.user_id',$1,false)",[owner]); await db.exec('set role authenticated');
     await db.query('select public.clear_sandbox_chat_conversation($1,$2)',[workspace,conversation]); await db.exec('reset role');
     assert.equal((await db.query('select count(*)::int as n from public.sandbox_conversation_flags where conversation_id=$1',[conversation])).rows[0].n,0);
+    for (let i=0;i<12;i++) await db.query("insert into public.sandbox_chat_messages(workspace_id,agent_id,conversation_id,role,content) values($1,$2,gen_random_uuid(),'visitor',$3)",[workspace,agent,`Message ${i}`]);
+    await db.exec('set role authenticated');
+    const firstPage=(await db.query('select * from public.list_sandbox_conversation_page($1,null)',[workspace])).rows;
+    assert.equal(firstPage.length,10); assert.ok(firstPage[0].next_cursor);
+    const olderPage=(await db.query('select * from public.list_sandbox_conversation_page($1,$2)',[workspace,firstPage[0].next_cursor])).rows;
+    assert.equal(olderPage.length,2); assert.equal(olderPage[0].next_cursor,null);
+    assert.equal(new Set([...firstPage,...olderPage].map(row=>row.conversation_id)).size,12);
+    await db.exec('reset role'); await db.query("select set_config('test.user_id',$1,false)",[outsider]); await db.exec('set role authenticated');
+    assert.equal((await db.query('select * from public.list_sandbox_conversation_page($1,null)',[workspace])).rows.length,0); await db.exec('reset role');
   } finally { await db.close(); }
 });
 
