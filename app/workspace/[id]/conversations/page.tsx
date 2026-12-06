@@ -25,7 +25,7 @@ export default async function Conversations({ params, searchParams }: { params: 
     supabase.from("hotel_agents").select("id,name").eq("workspace_id", id),
   ]);
   const { data: whatsappMessages, error: whatsappError } = ["owner", "admin"].includes(membership.role)
-    ? await supabase.from("whatsapp_test_messages").select("id,sender,content,received_at,direction").eq("workspace_id", id).order("id", { ascending: false }).limit(50)
+    ? await supabase.from("whatsapp_test_messages").select("id,sender,content,received_at,direction").eq("workspace_id", id).neq("phone_number_id", "123456123").order("id", { ascending: false }).limit(50)
     : { data: [], error: null };
   const conversationIds = Array.from(new Set((messages || []).map((entry: Entry) => entry.conversation_id)));
   const { data: flags, error: flagsError } = conversationIds.length ? await supabase.from("sandbox_conversation_flags").select("conversation_id,needs_followup,internal_note").eq("workspace_id", id).in("conversation_id", conversationIds) : { data: [], error: null };
