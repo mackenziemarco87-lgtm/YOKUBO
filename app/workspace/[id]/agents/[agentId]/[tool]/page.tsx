@@ -2,8 +2,10 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { updateAgent, updateAgentKnowledge } from "../../actions";
+import { updateAgent } from "../../actions";
 import { AgentTest } from "../../agent-test";
+import { KnowledgeEditor } from "../../knowledge-editor";
+import "../../knowledge-editor.css";
 import { CreatorIcon, CreatorTopbar } from "../../creator-icons";
 
 const titles: Record<string, string> = { edit: "Edit agent", knowledge: "Business information", ai: "Test with AI", website: "Website chat", demo: "Free demo chat" };
@@ -32,7 +34,7 @@ export default async function AgentTool({ params }: { params: Promise<{ id: stri
       <nav className="creator-tool-nav" aria-label="Agent tools">{Object.entries(titles).filter(([key]) => !((key === "edit" || key === "knowledge") && !editable) && !((key === "ai" || key === "website") && !["owner", "admin", "executive_housekeeper", "reception"].includes(member.role))).map(([key, title]) => <Link key={key} data-tool={key} href={`/workspace/${id}/agents/${agent.id}/${key}`} className={tool === key ? "is-active" : ""} aria-current={tool === key ? "page" : undefined}><CreatorIcon name={key} />{title}</Link>)}</nav>
       <div className="creator-tool-layout"><section className="workspace-create-card agent-tool-page">
         {tool === "edit" && <form action={updateAgent} className="workspace-create-form"><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="agent_id" value={agent.id} /><label htmlFor="agent-name">Agent name</label><input id="agent-name" name="name" defaultValue={agent.name} maxLength={80} required /><label htmlFor="agent-role">Role</label><input id="agent-role" name="job" defaultValue={agent.job} maxLength={120} required /><label htmlFor="agent-instructions">Instructions</label><textarea id="agent-instructions" name="instructions" defaultValue={agent.instructions} maxLength={4000} rows={7} required /><button className="workspace-action" type="submit">Save changes</button></form>}
-        {tool === "knowledge" && <><p>Add the business’s services, opening hours, policies and other facts for the AI to use.</p><form action={updateAgentKnowledge} className="workspace-create-form"><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="agent_id" value={agent.id} /><label htmlFor="agent-knowledge">Business information</label><textarea id="agent-knowledge" name="knowledge" defaultValue={agent.knowledge} maxLength={12000} rows={12} /><button className="workspace-action" type="submit">Save information</button></form></>}
+        {tool === "knowledge" && <KnowledgeEditor workspaceId={id} agentId={agent.id} initialKnowledge={agent.knowledge} />}
         {(tool === "ai" || tool === "website" || tool === "demo") && <AgentTest agentId={agent.id} agentName={agent.name} workspaceId={id} editable={editable} websiteSettings={{ businessName: agent.website_business_name, greeting: agent.website_greeting, color: agent.website_color, origin: agent.website_origin }} mode={tool} />}
       </section><aside className="creator-tool-guide"><span className="creator-tool-guide-icon"><CreatorIcon name="guide" /></span><p className="agent-overline">CREATOR GUIDE</p><h2>{tool === "website" ? "From preview to setup" : "Make it yours"}</h2><p>A few helpful steps for {agent.name}.</p><ol>{tips[tool].map((tip, index) => <li key={tip}><span>{String(index + 1).padStart(2, "0")}</span><p>{tip}</p></li>)}</ol><Link href={`/workspace/${id}/agents`}>View all agent tools →</Link></aside></div>
     </section></main>;

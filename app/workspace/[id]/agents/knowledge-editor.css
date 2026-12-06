@@ -1,0 +1,3 @@
+.knowledge-templates { margin: 20px 0; padding: 20px; border: 1px solid #335c78; border-radius: 16px; background: linear-gradient(120deg, #15364c, #1d2341); }
+.knowledge-templates strong { color: #eef9ff; }.knowledge-templates p { color: #b7cade; font-size: 13px; }.knowledge-templates > div { display: flex; flex-wrap: wrap; gap: 9px; }.knowledge-templates button { padding: 10px 13px; border: 1px solid #4d899d; border-radius: 10px; background: #193d52; color: #aaf2ef; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }.knowledge-templates button:hover { background: #22566b; }.knowledge-templates button:focus-visible { outline: 3px solid #7ae9ee; outline-offset: 3px; }.knowledge-editor small { color: #afc4d9; }
+
