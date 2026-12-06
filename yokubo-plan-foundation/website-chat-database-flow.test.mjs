@@ -25,6 +25,7 @@ test('sandbox API, real database credits and private history work together', asy
     await db.exec(await readFile('supabase/migrations/20270102000000_sandbox_conversation_followup.sql','utf8'));
     await db.exec(await readFile('supabase/migrations/20270103000000_sandbox_conversation_notes.sql','utf8'));
     await db.exec(await readFile('supabase/migrations/20270104000000_sandbox_conversation_paging.sql','utf8'));
+    await db.exec(await readFile('supabase/migrations/20270105000000_sandbox_staff_replies.sql','utf8'));
     await db.exec('grant usage on schema public,auth to authenticated; grant execute on function auth.uid() to authenticated');
     await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,'owner@example.test',now()),($2,'other@example.test',now())",[owner,outsider]);
     await db.query("select set_config('test.user_id',$1,false)",[owner]);
@@ -40,11 +41,13 @@ test('sandbox API, real database credits and private history work together', asy
 
     let providerOk=true, providerCalls=0;
     const client={
-      from(table) { let filter; return { select() { return this; }, eq(column,value) { filter={column,value}; return this; }, async maybeSingle() {
-        const allowed = table==='website_chat_sandbox' && filter.column==='public_id' || table==='hotel_agents' && filter.column==='id';
+      from(table) { let filters=[]; let after=null; let limit=50; async function run() {
+        const allowed = table==='website_chat_sandbox' && filters.length===1 && filters[0].column==='public_id' || table==='hotel_agents' && filters.length===1 && filters[0].column==='id' || table==='sandbox_chat_messages' && filters.every(x=>['workspace_id','agent_id','conversation_id','role'].includes(x.column));
         if (!allowed) throw Error('Unexpected query');
-        const result=await db.query(`select * from public.${table} where ${filter.column}=$1`,[filter.value]); return { data:result.rows[0] || null,error:null };
-      }, async insert(rows) { try { for(const row of rows) await db.query('insert into public.sandbox_chat_messages(workspace_id,agent_id,conversation_id,role,content) values($1,$2,$3,$4,$5)',[row.workspace_id,row.agent_id,row.conversation_id,row.role,row.content]); return {error:null}; } catch(error) { return {error}; } } }; },
+        const where=filters.map((x,i)=>`${x.column}=$${i+1}`).join(' and '); const values=filters.map(x=>x.value);
+        if (after!==null) values.push(after);
+        const result=await db.query(`select * from public.${table} where ${where}${after!==null?` and id>$${values.length}`:''} order by ${table==='sandbox_chat_messages'?'id':'1'} limit ${limit}`,values); return { data:result.rows,error:null };
+      } return { select() { return this; }, eq(column,value) { filters.push({column,value}); return this; }, gt(column,value) { if(column!=='id')throw Error('Unexpected query'); after=value; return this; }, order() { return this; }, limit(value) { limit=value; return this; }, then(resolve,reject) { return run().then(resolve,reject); }, async maybeSingle() { const result=await run(); return {data:result.data[0] || null,error:null}; }, async insert(rows) { try { for(const row of rows) await db.query('insert into public.sandbox_chat_messages(workspace_id,agent_id,conversation_id,role,content) values($1,$2,$3,$4,$5)',[row.workspace_id,row.agent_id,row.conversation_id,row.role,row.content]); return {error:null}; } catch(error) { return {error}; } } }; },
       async rpc(name,args) { const specs={reserve_website_chat_rate:['visitor_hash_value'],reserve_website_chat_sandbox:['target_public_id','request_origin'],reserve_ai_answer_credit:['target_agent','request_uuid'],finish_ai_answer_credit:['request_uuid','answered']}; const fields=specs[name]; if(!fields)throw Error('Unexpected RPC'); try { const result=await db.query(`select public.${name}(${fields.map((_,i)=>'$'+(i+1)).join(',')}) as value`,fields.map(field=>args[field]));return {data:result.rows[0].value,error:null}; } catch(error) { return {data:null,error}; } }
     };
     const exports={}; const env={VERCEL_ENV:'preview',YOKUBO_WEBSITE_CHAT_ENABLED:'true',YOKUBO_TEST_OPENROUTER_KEY:'test',YOKUBO_WEBSITE_RATE_SALT:'x'.repeat(32),NEXT_PUBLIC_SUPABASE_URL:'https://czviflglxvhbmmjdphbm.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'test'};
@@ -67,7 +70,11 @@ test('sandbox API, real database credits and private history work together', asy
     assert.equal((await db.query('select internal_note from public.sandbox_conversation_flags where conversation_id=$1',[conversation])).rows[0].internal_note,'Check the policy');
     assert.equal((await db.query('select needs_followup from public.sandbox_conversation_flags where conversation_id=$1',[conversation])).rows[0].needs_followup,true);
     await assert.rejects(db.query('select public.set_sandbox_conversation_note($1,$2,$3)',[workspace,conversation,'a'.repeat(1001)]), /Invalid note/);
+    await db.query('select public.send_sandbox_staff_reply($1,$2,$3)',[workspace,conversation,'A team member can help.']);
     await db.exec('reset role');
+    const teamRequest=new Request(`https://preview.example/api/website-chat?id=${publicId}`,{method:'POST',headers:{origin:'https://client.example','x-vercel-forwarded-for':'203.0.113.1'},body:JSON.stringify({action:'get_team_replies',conversationId:conversation})});
+    const teamResponse=await exports.POST(teamRequest); assert.equal(teamResponse.status,200); const teamData=await teamResponse.json(); assert.equal(teamData.replies.length,1); assert.equal(teamData.replies[0].content,'A team member can help.');
+    await db.exec('delete from public.website_chat_rate_limits');
     providerOk=false; assert.equal((await exports.POST(request())).status,502);
     assert.equal((await db.query('select units_used from public.ai_usage_periods where owner_id=$1',[owner])).rows[0].units_used,1);
     assert.equal((await db.query("select count(*)::int as n from public.ai_credit_reservations where status='pending'")).rows[0].n,0);
@@ -106,6 +113,7 @@ test('sandbox API, real database credits and private history work together', asy
     assert.equal((await db.query('select count(*)::int as n from public.sandbox_chat_messages')).rows[0].n,0);
     assert.equal((await db.query('select count(*)::int as n from public.sandbox_conversation_flags')).rows[0].n,0);
     await assert.rejects(db.query('select public.set_sandbox_conversation_note($1,$2,$3)',[workspace,conversation,'unauthorized']), /access denied/);
+    await assert.rejects(db.query('select public.send_sandbox_staff_reply($1,$2,$3)',[workspace,conversation,'unauthorized']), /access denied/);
     await assert.rejects(db.query('select public.set_sandbox_conversation_followup($1,$2,false)',[workspace,conversation]), /access denied/); await db.exec('reset role');
     await db.query("select set_config('test.user_id',$1,false)",[owner]); await db.exec('set role authenticated');
     await db.query('select public.clear_sandbox_chat_conversation($1,$2)',[workspace,conversation]); await db.exec('reset role');
