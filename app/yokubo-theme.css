@@ -14,4 +14,8 @@
 .workspace-error { color: #ffdade; border: 1px solid #97556e; background: #4a263d; }
 .agent-summary > div, .creator-next, .creator-tool-hero, .hotel-dashboard-card { border-color: #426989; box-shadow: 0 12px 32px #02081755, inset 0 1px #96e5ff18; }
 .creator-tool-nav a.is-active { border-color: #5de3e1; box-shadow: inset 0 -2px #76eee5, 0 0 20px #38d8de22; }
+.workspace-topbar { background: linear-gradient(105deg, #10243d, #174f65 56%, #35275b); border-bottom-color: #37cbd5; }
+.workspace-create-card, .workspace-setup, .workspace-card, .agent-saved-card, .agent-create-section { border-top: 3px solid #40dcd7; background: linear-gradient(125deg, #17445a, #1a3055 65%, #30254c); }
+.workspace-content h1, .signin-intro h1 { color: #effaff; }.workspace-content .eyebrow, .agent-overline { color: #7ff6ec; }
+.creator-tool-guide { border-top: 3px solid #bb75ec; background: linear-gradient(145deg, #1b4e60, #24345c 65%, #4a2e66); }
 

@@ -1,10 +1,14 @@
 .conversation-inbox { margin: 28px 0 56px; }
+.conversation-hero { position: relative; overflow: hidden; margin: 28px 0 20px; padding: clamp(26px, 5vw, 44px); border: 1px solid #6cdff0; border-radius: 22px; background: radial-gradient(circle at 90% 15%, #bd59dc99, transparent 38%), linear-gradient(120deg, #087d89, #1765a2 60%, #473c98); box-shadow: 0 15px 40px #0abdc331; }
+.conversation-hero .eyebrow { color: #b6fff4; }.conversation-hero h1 { color: #fff; }.conversation-hero h1 span { color: #80ffe9; }.conversation-hero .workspace-lede { color: #edfaff; margin-bottom: 0; }
+.conversation-filters { padding: 18px; border: 1px solid #46c6d4; border-radius: 18px; background: linear-gradient(110deg, #116477, #244381 60%, #633c86); }
 .conversation-filters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(180px, 1fr); gap: 16px; }
 .conversation-filters label { display: grid; gap: 8px; color: #b8cce1; font-size: 14px; font-weight: 700; }
 .conversation-filters input, .conversation-filters select { width: 100%; min-width: 0; padding: 14px; color: #edf7ff; background: #0c1930; border: 1px solid #335575; border-radius: 12px; font: inherit; }
 .conversation-filters input:focus-visible, .conversation-filters select:focus-visible, .conversation-card summary:focus-visible { outline: 3px solid #55dbe6; outline-offset: 3px; }
 .conversation-count { color: #a4bbd3; font-size: 14px; }
 .conversation-card { margin: 14px 0; border: 1px solid #31516c; border-radius: 18px; background: linear-gradient(120deg, #132c45, #15203e); overflow: hidden; }
+.conversation-card { border-color: #54b9cf; border-left: 5px solid #42e1d3; background: linear-gradient(115deg, #145068, #1d365f 65%, #382953); }
 .conversation-card summary { display: flex; align-items: center; gap: 16px; padding: 20px; cursor: pointer; list-style: none; }
 .conversation-card summary::-webkit-details-marker { display: none; }
 .conversation-card summary::after { content: '+'; color: #69dfe6; font-size: 24px; }
