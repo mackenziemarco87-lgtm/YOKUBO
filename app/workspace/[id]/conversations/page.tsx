@@ -18,9 +18,10 @@ export default async function Conversations({ params, searchParams }: { params: 
     searchParams,
   ]);
   if (!workspace || !membership || !["owner","admin","executive_housekeeper","reception"].includes(membership.role)) notFound();
-  const [{ data: messages, error }, { data: agents }] = await Promise.all([
+  const [{ data: messages, error }, { data: agents }, { data: flags, error: flagsError }] = await Promise.all([
     supabase.from("sandbox_chat_messages").select("id,agent_id,conversation_id,role,content,created_at").eq("workspace_id", id).order("id", { ascending: false }).limit(200),
     supabase.from("hotel_agents").select("id,name").eq("workspace_id", id),
+    supabase.from("sandbox_conversation_flags").select("conversation_id,needs_followup").eq("workspace_id", id),
   ]);
   const groups = new Map<string, Entry[]>();
   for (const entry of (messages || []) as Entry[]) { const group = groups.get(entry.conversation_id) || []; group.push(entry); groups.set(entry.conversation_id, group); }
@@ -28,7 +29,9 @@ export default async function Conversations({ params, searchParams }: { params: 
     <section className="workspace-content"><Link className="agent-breadcrumb" href={`/workspace/${id}/agents`}>← Your agents</Link><header className="conversation-hero"><p className="eyebrow">SANDBOX PREVIEW</p><h1>Test conversations<span>.</span></h1><p className="workspace-lede">Recent messages from the sandbox website widget for {workspace.name}. Private agent tests are not saved here.</p></header>
       <p className="workspace-notice">Use sample information. Sandbox chat messages are saved for workspace managers until deleted. The list shows the most recent 200 messages and may show only part of an older conversation.</p>
       {state.status === "cleared" && <p className="workspace-notice" role="status">Test conversation deleted.</p>}{state.status === "error" && <p className="workspace-error" role="alert">Couldn’t delete that conversation.</p>}
-      {error ? <p className="workspace-error" role="alert">Couldn’t load test conversations.</p> : groups.size ? <ConversationList workspaceId={id} conversations={Array.from(groups.entries()).map(([conversationId, entries]) => ({ id: conversationId, agentId: entries[0].agent_id, agentName: agents?.find(agent => agent.id === entries[0].agent_id)?.name || "Agent", entries }))} /> : <section className="workspace-create-card"><h2>No test conversations yet</h2><p>Try the sandbox website widget to see its messages here.</p><Link className="workspace-action" href={`/workspace/${id}/demos`}>Test an agent →</Link></section>}
+      {state.status === "followup_saved" && <p className="workspace-notice" role="status">Follow-up status updated.</p>}{state.status === "followup_error" && <p className="workspace-error" role="alert">Couldn’t update follow-up status.</p>}
+      {flagsError && <p className="workspace-error" role="alert">Follow-up status is unavailable. Test conversations are still shown below.</p>}
+      {error ? <p className="workspace-error" role="alert">Couldn’t load test conversations.</p> : groups.size ? <ConversationList workspaceId={id} followupAvailable={!flagsError} conversations={Array.from(groups.entries()).map(([conversationId, entries]) => ({ id: conversationId, agentId: entries[0].agent_id, agentName: agents?.find(agent => agent.id === entries[0].agent_id)?.name || "Agent", needsFollowup: Boolean(flags?.find(flag => flag.conversation_id === conversationId)?.needs_followup), entries }))} /> : <section className="workspace-create-card"><h2>No test conversations yet</h2><p>Try the sandbox website widget to see its messages here.</p><Link className="workspace-action" href={`/workspace/${id}/demos`}>Test an agent →</Link></section>}
     </section>
   </main>;
 }

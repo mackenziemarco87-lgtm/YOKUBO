@@ -21,6 +21,7 @@ test('sandbox API, real database credits and private history work together', asy
     for (const file of ['20261226000000_idempotent_credit_settlement.sql','20261227000000_separate_free_trial.sql','20261228000000_trial_workspace_access.sql','20261229000000_sandbox_chat_history.sql']) await db.exec(await readFile(`supabase/migrations/${file}`,'utf8'));
     await db.exec(await readFile('supabase/migrations/20261231000000_sandbox_hotel_plan.sql','utf8'));
     await db.exec(await readFile('supabase/migrations/20270101000000_sandbox_creator_team_limits.sql','utf8'));
+    await db.exec(await readFile('supabase/migrations/20270102000000_sandbox_conversation_followup.sql','utf8'));
     await db.exec('grant usage on schema public,auth to authenticated; grant execute on function auth.uid() to authenticated');
     await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,'owner@example.test',now()),($2,'other@example.test',now())",[owner,outsider]);
     await db.query("select set_config('test.user_id',$1,false)",[owner]);
@@ -46,9 +47,20 @@ test('sandbox API, real database credits and private history work together', asy
     const exports={}; const env={VERCEL_ENV:'preview',YOKUBO_WEBSITE_CHAT_ENABLED:'true',YOKUBO_TEST_OPENROUTER_KEY:'test',YOKUBO_WEBSITE_RATE_SALT:'x'.repeat(32),NEXT_PUBLIC_SUPABASE_URL:'https://czviflglxvhbmmjdphbm.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'test'};
     vm.runInNewContext(source,{exports,process:{env},URL,Response,Request,Buffer,AbortSignal,console,fetch:async()=>{providerCalls++;return {ok:providerOk,json:async()=>({choices:[{message:{content:'We offer safaris.'}}]})};},require(name){if(name==='@supabase/supabase-js')return {createClient:()=>client};if(name==='node:crypto')return crypto;if(name==='node:net')return net;throw Error(name);}});
     const request=(origin='https://client.example')=>new Request(`https://preview.example/api/website-chat?id=${publicId}`,{method:'POST',headers:{origin,'x-vercel-forwarded-for':'203.0.113.1'},body:JSON.stringify({message:'Tell me about safaris',conversationId:conversation})});
+    const widgetUrl=`https://preview.example/api/website-chat?id=${publicId}`;
+    const allowedGet=await exports.GET(new Request(widgetUrl,{headers:{origin:'https://client.example'}}));
+    assert.equal(allowedGet.status,200); assert.equal(allowedGet.headers.get('access-control-allow-origin'),'https://client.example');
+    const allowedPreflight=await exports.OPTIONS(new Request(widgetUrl,{method:'OPTIONS',headers:{origin:'https://client.example'}}));
+    assert.equal(allowedPreflight.status,204); assert.equal(allowedPreflight.headers.get('access-control-allow-origin'),'https://client.example');
+    assert.equal((await exports.GET(new Request(widgetUrl,{headers:{origin:'https://unapproved.example'}}))).status,404);
+    assert.equal((await exports.OPTIONS(new Request(widgetUrl,{method:'OPTIONS',headers:{origin:'https://unapproved.example'}}))).status,404);
     const success=await exports.POST(request()); assert.equal(success.status,200); assert.equal((await success.json()).historySaved,true);
     assert.equal((await db.query('select units_used from public.ai_usage_periods where owner_id=$1',[owner])).rows[0].units_used,1);
     assert.equal((await db.query('select count(*)::int as n from public.sandbox_chat_messages where workspace_id=$1',[workspace])).rows[0].n,2);
+    await db.exec('set role authenticated');
+    await db.query('select public.set_sandbox_conversation_followup($1,$2,true)',[workspace,conversation]);
+    assert.equal((await db.query('select needs_followup from public.sandbox_conversation_flags where conversation_id=$1',[conversation])).rows[0].needs_followup,true);
+    await db.exec('reset role');
     providerOk=false; assert.equal((await exports.POST(request())).status,502);
     assert.equal((await db.query('select units_used from public.ai_usage_periods where owner_id=$1',[owner])).rows[0].units_used,1);
     assert.equal((await db.query("select count(*)::int as n from public.ai_credit_reservations where status='pending'")).rows[0].n,0);
@@ -84,7 +96,12 @@ test('sandbox API, real database credits and private history work together', asy
     assert.equal((await db.query('select public.reserve_ai_answer_credit($1,$2) as result',[agent,crypto.randomUUID()])).rows[0].result,'limit');
     assert.equal((await db.query("select count(*)::int as n from public.ai_credit_reservations where status='pending'")).rows[0].n,0);
     await db.query("select set_config('test.user_id',$1,false)",[outsider]); await db.exec('set role authenticated');
-    assert.equal((await db.query('select count(*)::int as n from public.sandbox_chat_messages')).rows[0].n,0); await db.exec('reset role');
+    assert.equal((await db.query('select count(*)::int as n from public.sandbox_chat_messages')).rows[0].n,0);
+    assert.equal((await db.query('select count(*)::int as n from public.sandbox_conversation_flags')).rows[0].n,0);
+    await assert.rejects(db.query('select public.set_sandbox_conversation_followup($1,$2,false)',[workspace,conversation]), /access denied/); await db.exec('reset role');
+    await db.query("select set_config('test.user_id',$1,false)",[owner]); await db.exec('set role authenticated');
+    await db.query('select public.clear_sandbox_chat_conversation($1,$2)',[workspace,conversation]); await db.exec('reset role');
+    assert.equal((await db.query('select count(*)::int as n from public.sandbox_conversation_flags where conversation_id=$1',[conversation])).rows[0].n,0);
   } finally { await db.close(); }
 });
 

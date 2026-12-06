@@ -14,3 +14,16 @@ export async function clearConversation(formData: FormData) {
   redirect(`/workspace/${workspaceId}/conversations?status=${error ? "error" : "cleared"}`);
 }
 
+export async function setFollowUp(formData: FormData) {
+  const workspaceId = String(formData.get("workspace_id") || "");
+  const conversationId = String(formData.get("conversation_id") || "");
+  const next = String(formData.get("followup") || "");
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(workspaceId) || !uuid.test(conversationId) || !["true", "false"].includes(next)) redirect("/workspace");
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/sign-in");
+  const { error } = await supabase.rpc("set_sandbox_conversation_followup", { target_workspace: workspaceId, target_conversation: conversationId, followup: next === "true" });
+  redirect(`/workspace/${workspaceId}/conversations?status=${error ? "followup_error" : "followup_saved"}`);
+}
+
