@@ -1,0 +1,24 @@
+export const dynamic = "force-dynamic";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { updateDisplayName } from "./actions";
+import "./settings.css";
+
+export default async function AccountSettings({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
+  const supabase = await createClient();
+  const [{ data: { user } }, params] = await Promise.all([supabase.auth.getUser(), searchParams]);
+  if (!user) redirect("/sign-in");
+  const displayName = typeof user.user_metadata?.display_name === "string" ? user.user_metadata.display_name : "";
+  return <main className="workspace-page"><header className="workspace-topbar"><Link href="/workspace" className="yokubo-brand"><span className="yokubo-mark">y</span> YOKUBO</Link><span className="workspace-account">{user.email}</span></header>
+    <section className="workspace-content settings-page"><p className="settings-kicker">YOUR ACCOUNT</p><h1>Make it yours<span>.</span></h1><p className="settings-intro">Manage how you appear in YOKUBO.</p>
+      <section className="settings-card"><div className="settings-card-heading"><span className="settings-avatar" aria-hidden="true">{(displayName || user.email || "Y").slice(0, 1).toUpperCase()}</span><div><h2>Profile</h2><p>Your account details</p></div></div>
+        {params.result === "saved" && <p className="settings-message" role="status">Your display name has been saved.</p>}
+        {params.result === "invalid" && <p className="settings-message settings-error" role="alert">Enter a name between 1 and 80 characters.</p>}
+        {params.result === "error" && <p className="settings-message settings-error" role="alert">We couldn’t save your name. Please try again.</p>}
+        <form action={updateDisplayName}><label htmlFor="displayName">Display name</label><p className="settings-help">The name saved on your YOKUBO account.</p><input id="displayName" name="displayName" defaultValue={displayName} required maxLength={80} autoComplete="name" placeholder="Your name"/><button type="submit">Save changes</button></form>
+        <div className="settings-email"><strong>Sign-in email</strong><p>{user.email ?? "Not available"}</p></div>
+      </section><div className="settings-links"><Link href="/plans">Plans and billing <span>↗</span></Link><Link href="/workspace">Your workspaces <span>↗</span></Link></div>
+    </section></main>;
+}
+
