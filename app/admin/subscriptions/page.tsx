@@ -18,6 +18,7 @@ export default async function AdminSubscriptions() {
   return <main className="admin-page"><header className="admin-top"><Link href="/workspace">← YOKUBO workspace</Link><span>Owner overview</span></header>
     <section className="admin-content"><p className="admin-eyebrow">YOKUBO ADMIN</p><h1>Subscriptions<span>.</span></h1>
       <p className="admin-intro">See the plans recorded for your customers in one place.</p>
+      <p><Link href="/admin/customers" className="admin-customer-link">Customers, usage and support notes →</Link></p>
       <p className="admin-notice">Test data only · These are sandbox subscriptions, not live payments. Stripe remains the source of truth.</p>
       {error ? <section className="admin-panel"><h2>Overview unavailable</h2><p>Access is restricted to approved platform administrators. If you are the owner, the database setup may still be needed.</p></section> : <SubscriptionList rows={rows.map(row => ({ ...row, plan: plans[row.plan_price_id] ?? "Other plan", ends: date(row.trial_ends ?? row.period_end), updated: date(row.last_updated) }))} />}
     </section></main>;
