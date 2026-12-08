@@ -13,3 +13,8 @@ export async function updateDisplayName(formData: FormData) {
   redirect(error ? "/workspace/settings?result=error" : "/workspace/settings?result=saved");
 }
 
+export async function signOut() {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  redirect(error ? "/workspace/settings?result=signout_error" : "/sign-in");
+}

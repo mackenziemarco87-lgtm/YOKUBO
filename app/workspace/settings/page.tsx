@@ -2,7 +2,8 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { updateDisplayName } from "./actions";
+import { signOut, updateDisplayName } from "./actions";
+import { PasswordReset } from "./password-reset";
 import "./settings.css";
 
 export default async function AccountSettings({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
@@ -16,9 +17,12 @@ export default async function AccountSettings({ searchParams }: { searchParams: 
         {params.result === "saved" && <p className="settings-message" role="status">Your display name has been saved.</p>}
         {params.result === "invalid" && <p className="settings-message settings-error" role="alert">Enter a name between 1 and 80 characters.</p>}
         {params.result === "error" && <p className="settings-message settings-error" role="alert">We couldn’t save your name. Please try again.</p>}
+        {params.result === "signout_error" && <p className="settings-message settings-error" role="alert">We couldn’t sign you out. Please try again.</p>}
         <form action={updateDisplayName}><label htmlFor="displayName">Display name</label><p className="settings-help">The name saved on your YOKUBO account.</p><input id="displayName" name="displayName" defaultValue={displayName} required maxLength={80} autoComplete="name" placeholder="Your name"/><button type="submit">Save changes</button></form>
         <div className="settings-email"><strong>Sign-in email</strong><p>{user.email ?? "Not available"}</p></div>
-      </section><div className="settings-links"><Link href="/plans">Plans and billing <span>↗</span></Link><Link href="/workspace">Your workspaces <span>↗</span></Link></div>
+      </section>
+      <section className="settings-card"><div className="settings-section-label">SECURITY</div><h2>Password & sign-in</h2><p>Send a password reset link to your sign-in email, or sign out of this browser.</p><div className="settings-actions"><PasswordReset email={user.email ?? ""}/><form action={signOut}><button className="settings-secondary" type="submit">Sign out of this browser</button></form></div></section>
+      <section className="settings-card"><div className="settings-section-label">YOUR SUBSCRIPTION</div><h2>Plan & usage</h2><p>Review your test plan and see your AI credit allowance.</p><div className="settings-links"><Link href="/plans">Plans and billing <span>↗</span></Link><Link href="/plans#ai-credits">AI credit usage <span>↗</span></Link></div></section>
+      <section className="settings-card"><div className="settings-section-label">YOUR WORK</div><h2>Workspaces & team</h2><p>Open your workspaces to manage your business and teammates.</p><div className="settings-links"><Link href="/workspace">Your workspaces <span>↗</span></Link></div></section>
     </section></main>;
 }
-
