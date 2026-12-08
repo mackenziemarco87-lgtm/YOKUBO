@@ -1,5 +1,6 @@
 import Link from "next/link";
 import SignInForm from "./sign-in-form";
+import "./signin-future.css";
 
 type SignInPageProps = {
   searchParams: Promise<{ auth?: string }>;
@@ -21,18 +22,18 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
           <span className="yokubo-mark">y</span>
           <span>YOKUBO</span>
         </Link>
-        <span className="preview-label">FOUNDATION PREVIEW</span>
+        <span className="preview-label">CREATOR PLATFORM · PREVIEW</span>
       </header>
       <section className="signin-layout" aria-labelledby="signin-title">
         <div className="signin-intro">
-          <p className="eyebrow">HOSPITALITY AI OPERATING SYSTEM</p>
-          <h1 id="signin-title">One workspace for your hotel team and AI agents.</h1>
+          <p className="eyebrow">✦ YOUR IDEAS, POWERED BY AI</p>
+          <h1 id="signin-title">Build what’s <span>next.</span></h1>
           <p className="signin-subtitle">
-            Sign in to manage your hotel workspace. This preview is where we’re
-            building secure team access.
+            Create AI assistants, bring your team together and build a smarter workspace for your business.
           </p>
+          <div className="signin-future-art" aria-hidden="true"><div className="signin-future-ring ring-outer"/><div className="signin-future-ring ring-inner"/><div className="signin-future-core">y</div><span className="signin-future-node node-one">✦</span><span className="signin-future-node node-two">◈</span><span className="signin-future-node node-three">⌁</span></div>
           <Link className="demo-link" href="/index.html">
-            Back to the hotel dashboard demo <span aria-hidden="true">→</span>
+            Explore the hotel demo <span aria-hidden="true">↗</span>
           </Link>
         </div>
         <div className="signin-card">
@@ -57,12 +58,10 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
               configuration is still needed.
             </p>
           )}
-          <p className="signin-footnote">
-            Hotel data separation is part of the foundation we’re building.
-          </p>
+          <p className="signin-footnote">Your workspace, your ideas, your next step.</p>
         </div>
       </section>
-      <footer className="signin-footer">YOKUBO · Hospitality operations, made clearer.</footer>
+      <footer className="signin-footer">YOKUBO · A space to build what’s next.</footer>
     </main>
   );
 }
