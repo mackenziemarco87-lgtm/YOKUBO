@@ -19,7 +19,6 @@ export default function SignInForm({ configured }: SignInFormProps) {
   const [mode, setMode] = useState<FormMode>("sign-in");
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,7 +78,6 @@ export default function SignInForm({ configured }: SignInFormProps) {
 
   function switchMode(nextMode: FormMode) {
     setMessage("");
-    setShowPassword(false);
     setMode(nextMode);
   }
 
@@ -93,7 +91,7 @@ export default function SignInForm({ configured }: SignInFormProps) {
         name="email"
         type="email"
         autoComplete="email"
-        placeholder="you@example.com"
+        placeholder="you@hotel.com"
         required
         disabled={!configured || pending}
       />
@@ -101,16 +99,16 @@ export default function SignInForm({ configured }: SignInFormProps) {
       {!emailOnly && (
         <>
           <label htmlFor="password">Password</label>
-          <div className="signin-password-field"><input
+          <input
             id="password"
             name="password"
-            type={showPassword ? "text" : "password"}
+            type="password"
             autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
             minLength={8}
             placeholder="At least 8 characters"
             required
             disabled={!configured || pending}
-          /><button className="signin-password-toggle" type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)} disabled={!configured || pending}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+          />
         </>
       )}
 
