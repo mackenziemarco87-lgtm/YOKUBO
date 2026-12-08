@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./yokubo-theme.css";
+import "./technology-theme.css";
 import "./light-theme.css";
 import { AppearanceProvider } from "./workspace/settings/appearance";
 

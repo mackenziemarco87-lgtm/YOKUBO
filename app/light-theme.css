@@ -1,5 +1,5 @@
 html[data-appearance="light"] { color-scheme: light; }
-html[data-appearance="light"] .workspace-page,html[data-appearance="light"] .signin-page { background: #f2f7fb; color: #183347; }
+html[data-appearance="light"] .workspace-page,html[data-appearance="light"] .signin-page { background: linear-gradient(135deg,#f3fbfc,#edf3fb); color: #183347; }
 html[data-appearance="light"] .platform-sidebar,html[data-appearance="light"] .platform-menu-toggle,html[data-appearance="light"] .workspace-topbar { background: #e5f2f5; color: #18384b; border-color: #b7d5df; }
 html[data-appearance="light"] .platform-sidebar-brand,html[data-appearance="light"] .yokubo-brand,html[data-appearance="light"] .workspace-content h1,html[data-appearance="light"] .workspace-content h2,html[data-appearance="light"] .settings-card h2 { color: #15374d; }
 html[data-appearance="light"] .platform-nav-item,html[data-appearance="light"] .platform-hotel-link,html[data-appearance="light"] .workspace-account,html[data-appearance="light"] .platform-sidebar-caption,html[data-appearance="light"] .platform-nav-section h2,html[data-appearance="light"] .settings-intro,html[data-appearance="light"] .settings-card p { color: #35566a; }
@@ -35,4 +35,3 @@ html[data-appearance="light"] .platform-soon { background: #d3e5ec; color: #3155
 html[data-appearance="light"] .workspace-content :is(.workspace-back,.eyebrow,.agent-overline) { color: #09677a; }
 html[data-appearance="light"] .settings-card .settings-error-text { color: #922b40!important; }
 html[data-appearance="light"] .settings-card .settings-message { color: #d2ffff!important; }
-
