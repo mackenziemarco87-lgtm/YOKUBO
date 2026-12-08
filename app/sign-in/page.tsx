@@ -31,7 +31,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
           <p className="signin-subtitle">
             Create AI assistants, bring your team together and build a smarter workspace for your business.
           </p>
-          <div className="signin-future-art" aria-hidden="true"><div className="signin-future-ring ring-outer"/><div className="signin-future-ring ring-inner"/><div className="signin-future-core">y</div><span className="signin-future-node node-one">✦</span><span className="signin-future-node node-two">◈</span><span className="signin-future-node node-three">⌁</span></div>
+          <div className="signin-brand-panel"><div className="signin-future-art" aria-hidden="true"><div className="signin-future-ring ring-outer"/><div className="signin-future-ring ring-inner"/><div className="signin-future-core">y</div><span className="signin-future-node node-one">✦</span><span className="signin-future-node node-two">◈</span><span className="signin-future-node node-three">⌁</span></div><div className="signin-brand-copy"><div><strong>YOKUBO</strong><span>YOUR WORKSPACE</span></div><p>One place for your business, your people and your AI assistants.</p></div></div>
           <Link className="demo-link" href="/index.html">
             Explore the hotel demo <span aria-hidden="true">↗</span>
           </Link>
