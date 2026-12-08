@@ -1,0 +1,37 @@
+html[data-appearance="light"] { color-scheme: light; }
+html[data-appearance="light"] .workspace-page,html[data-appearance="light"] .signin-page { background: linear-gradient(135deg,#f3fbfc,#edf3fb); color: #183347; }
+html[data-appearance="light"] .platform-sidebar,html[data-appearance="light"] .platform-menu-toggle,html[data-appearance="light"] .workspace-topbar { background: #e5f2f5; color: #18384b; border-color: #b7d5df; }
+html[data-appearance="light"] .platform-sidebar-brand,html[data-appearance="light"] .yokubo-brand,html[data-appearance="light"] .workspace-content h1,html[data-appearance="light"] .workspace-content h2,html[data-appearance="light"] .settings-card h2 { color: #15374d; }
+html[data-appearance="light"] .platform-nav-item,html[data-appearance="light"] .platform-hotel-link,html[data-appearance="light"] .workspace-account,html[data-appearance="light"] .platform-sidebar-caption,html[data-appearance="light"] .platform-nav-section h2,html[data-appearance="light"] .settings-intro,html[data-appearance="light"] .settings-card p { color: #35566a; }
+html[data-appearance="light"] .platform-nav-item.is-active,html[data-appearance="light"] .platform-hotel-link.is-active { background: #c3eced; color: #103f53; border-color: #65bbca; }
+html[data-appearance="light"] .settings-card,html[data-appearance="light"] .workspace-create-card,html[data-appearance="light"] .workspace-card,html[data-appearance="light"] .workspace-setup,html[data-appearance="light"] .agent-saved-card,html[data-appearance="light"] .agent-create-section,html[data-appearance="light"] .signin-card { background: #fff; color: #18374a; border-color: #c4dbe3; box-shadow: 0 12px 30px #254e6714; }
+html[data-appearance="light"] .settings-card input,html[data-appearance="light"] .workspace-create-form input,html[data-appearance="light"] .workspace-create-form textarea,html[data-appearance="light"] .workspace-create-form select { background: #f6fbfd; color: #15374d; border-color: #a9cbd5; }
+html[data-appearance="light"] .settings-links a,html[data-appearance="light"] .settings-card button.settings-secondary,html[data-appearance="light"] .appearance-choice { background: #e9f5f8; color: #16465c; border-color: #9dcbd2; }
+html[data-appearance="light"] .settings-kicker,html[data-appearance="light"] .settings-section-label { color: #127684; }
+/* Light backgrounds need their own text colours, including nested labels and menu descriptions. */
+html[data-appearance="light"] .workspace-content,
+html[data-appearance="light"] .workspace-content > p,
+html[data-appearance="light"] .workspace-content > header > p,
+html[data-appearance="light"] .platform-sidebar,
+html[data-appearance="light"] .platform-sidebar-brand,
+html[data-appearance="light"] .platform-nav-item strong,
+html[data-appearance="light"] .platform-nav-item small,
+html[data-appearance="light"] .platform-hotel-link,
+html[data-appearance="light"] .platform-hotel-menu p,
+html[data-appearance="light"] .platform-nav-section h2,
+html[data-appearance="light"] .platform-sidebar-caption { color: #244459; }
+html[data-appearance="light"] .workspace-create-card :is(h1,h2,h3,h4,p,label,li,small,summary),
+html[data-appearance="light"] .workspace-card :is(h1,h2,h3,h4,p,label,li,small,summary),
+html[data-appearance="light"] .workspace-setup :is(h1,h2,h3,h4,p,label,li,small,summary),
+html[data-appearance="light"] .agent-saved-card :is(h1,h2,h3,h4,p,label,li,small,summary),
+html[data-appearance="light"] .agent-create-section :is(h1,h2,h3,h4,p,label,li,small,summary),
+html[data-appearance="light"] .settings-card :is(h1,h2,h3,h4,p,label,li,small,summary),
+html[data-appearance="light"] .signin-card :is(h1,h2,h3,h4,p,label,li,small,summary) { color: #213f52; }
+html[data-appearance="light"] :is(.workspace-create-card,.workspace-card,.workspace-setup,.agent-saved-card,.agent-create-section,.settings-card) :is(input,textarea,select) { background: #f7fbfd; color: #18374a; border-color: #9cbec9; }
+html[data-appearance="light"] :is(.workspace-create-card,.workspace-card,.workspace-setup,.agent-saved-card,.agent-create-section,.settings-card) :is(input,textarea)::placeholder { color: #536f80; opacity: 1; }
+html[data-appearance="light"] .platform-credits { background: #f7fbfd; border-color: #b6d2dd; color: #244459; }
+html[data-appearance="light"] .platform-credits :is(strong,p,a) { color: #244459; }
+html[data-appearance="light"] .platform-soon { background: #d3e5ec; color: #315568; }
+html[data-appearance="light"] .workspace-content :is(.workspace-back,.eyebrow,.agent-overline) { color: #09677a; }
+html[data-appearance="light"] .settings-card .settings-error-text { color: #922b40!important; }
+html[data-appearance="light"] .settings-card .settings-message { color: #d2ffff!important; }

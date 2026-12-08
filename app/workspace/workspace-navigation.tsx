@@ -64,7 +64,7 @@ const sections: Array<{ label: string; items: Array<{ name: string; description:
     { name: "Team", description: "Choose a workspace to manage teammates", href: "/workspace" },
     { name: "Affiliates", description: "Partner referrals" },
     { name: "AI connections", description: "Connect AI providers" },
-    { name: "Settings", description: "Account preferences" },
+    { name: "Settings", description: "Account preferences", href: "/workspace/settings" },
   ] },
   { label: "HELP", items: [
     { name: "Tutorials", description: "Guides and videos" },

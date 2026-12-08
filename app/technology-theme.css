@@ -1,0 +1,14 @@
+/* Shared YOKUBO creator interface: deep surfaces and restrained luminous accents. */
+:root { --tech-line: rgba(99, 208, 235, .22); --tech-glow: rgba(32, 217, 221, .17); }
+.workspace-page, .signin-page { background-image: radial-gradient(ellipse at 75% -10%, rgba(35, 155, 201, .23), transparent 40%), radial-gradient(ellipse at 100% 45%, rgba(121, 71, 194, .13), transparent 38%), linear-gradient(rgba(99, 204, 229, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(99, 204, 229, .035) 1px, transparent 1px), linear-gradient(145deg, #081326, #101c3a 65%, #10112d); background-size: auto, auto, 48px 48px, 48px 48px, auto; background-attachment: fixed; }
+.platform-sidebar { background: linear-gradient(180deg, #0d1d32, #0d182e 74%, #171a39); border-right: 1px solid var(--tech-line); box-shadow: 12px 0 42px #050b1a45; }
+.platform-sidebar-brand span, .yokubo-mark { background: linear-gradient(135deg, #13d5c6, #208acf 65%, #8464d8); box-shadow: 0 0 25px var(--tech-glow); }
+.platform-nav-item, .platform-hotel-link { border-radius: 12px; transition: background-color .18s ease, border-color .18s ease; }
+.platform-nav-item:hover, .platform-hotel-link:hover { background-color: #1b4760; }
+.platform-nav-item.is-active, .platform-hotel-link.is-active { border-color: #4de2e2; box-shadow: inset 3px 0 #72fff1, 0 0 24px #16cddc26; }
+.platform-nav-symbol { color: #55dfeb; }
+.workspace-topbar, .creator-topbar { border-bottom: 1px solid var(--tech-line); box-shadow: 0 9px 28px #050b1a24; }
+.workspace-create-card, .workspace-setup, .workspace-card, .agent-saved-card, .agent-create-section, .creator-tool-guide, .settings-card, .admin-panel { border: 1px solid var(--tech-line); border-top: 2px solid #45d9de; border-radius: 20px; box-shadow: 0 18px 48px #02081740, inset 0 1px #bbf4ff1a; }
+.workspace-action, .signin-submit, .agent-save-button { border-radius: 12px; box-shadow: 0 8px 26px #23bddb2a; }
+:is(a,button,input,textarea,select):focus-visible { outline: 3px solid #68e8ef; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .platform-nav-item, .platform-hotel-link { transition: none; } }
