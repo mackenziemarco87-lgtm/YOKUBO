@@ -63,14 +63,14 @@ const sections: Array<{ label: string; items: Array<{ name: string; description:
     { name: "Plans & billing", description: "View your test plan", href: "/plans" },
     { name: "Usage", description: "View AI test credits", href: "/plans#ai-credits" },
     { name: "Team", description: "Choose a workspace to manage teammates", href: "/workspace" },
-    { name: "Affiliates", description: "Partner referrals" },
-    { name: "AI connections", description: "Connect AI providers" },
+    { name: "Affiliates", description: "Partner referrals", href: "/workspace/affiliates" },
+    { name: "AI connections", description: "AI provider status", href: "/workspace/ai-connections" },
     { name: "Settings", description: "Account preferences", href: "/workspace/settings" },
   ] },
   { label: "HELP", items: [
-    { name: "Tutorials", description: "Guides and videos" },
-    { name: "Feedback", description: "Share your ideas" },
-    { name: "Support", description: "Get help" },
+    { name: "Tutorials", description: "Guides and videos", href: "/workspace/tutorials" },
+    { name: "Feedback", description: "Share your ideas", href: "/workspace/feedback" },
+    { name: "Support", description: "Get help", href: "/workspace/support" },
   ] },
 ];
 
