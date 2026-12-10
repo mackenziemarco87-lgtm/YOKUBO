@@ -1,4 +1,5 @@
 // This pipeline stores text messages only; unsupported messages are retried instead of lost.
+import { replyToWhatsAppTest } from './whatsapp-test-ai.js';
 export async function ingestWhatsAppTest(event, db) {
   for (const entry of event.entry) {
     for (const change of entry.changes || []) {
@@ -15,7 +16,7 @@ export async function ingestWhatsAppTest(event, db) {
       });
       const saved = await db.from('whatsapp_test_messages').upsert(rows, { onConflict: 'meta_message_id', ignoreDuplicates: true });
       if (saved.error) throw new Error('Storage unavailable');
+      for (const message of value.messages) await replyToWhatsAppTest({ db, message, phoneId });
     }
   }
 }
-
