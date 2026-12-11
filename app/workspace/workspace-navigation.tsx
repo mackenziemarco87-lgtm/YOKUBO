@@ -17,6 +17,7 @@ const iconPaths: Record<string, string> = {
   "Integrations": "M8 3v5 M16 3v5 M5 8h14v2a7 7 0 0 1-7 7v4 M9 21h6",
   "Plans & billing": "M3 6h18v12H3z M3 10h18 M7 15h4",
   "Usage": "M4 20V4 M4 20h16 M8 16v-5 M12 16V7 M16 16v-3 M20 16V5",
+  "Admin dashboard": "M4 4h16v16H4z M4 9h16 M9 9v11 M12 13h5 M12 16h5",
   "Team": "M16 20v-1a4 4 0 0 0-8 0v1 M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M17 6a3 3 0 0 1 0 6 M19 15a4 4 0 0 1 2 4v1",
   "Affiliates": "M8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M16 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20v-1a5 5 0 0 1 7-4.6 M22 20v-1a5 5 0 0 0-7-4.6 M9 17l3 2 3-2",
   "AI connections": "M9 3v6 M15 3v6 M6 9h12v2a6 6 0 0 1-6 6v4 M9 21h6",
@@ -50,30 +51,30 @@ const sections: Array<{ label: string; items: Array<{ name: string; description:
     { name: "AI agents", description: "Build and test assistants", href: "/workspace" },
     { name: "Test agents", description: "Try conversations", href: "/workspace" },
     { name: "Deploy", description: "Website chat sandbox", href: "/workspace" },
-    { name: "Branding", description: "Your brand and identity" },
+    { name: "Branding", description: "Website chat appearance", href: "/workspace" },
   ] },
   { label: "OPERATE", items: [
     { name: "Conversations", description: "Sandbox chat history", href: "/workspace" },
     { name: "Tasks", description: "Choose a hotel to view work", href: "/workspace" },
-    { name: "Performance", description: "Reports and insights" },
+    { name: "Performance", description: "Sandbox chat insights", href: "/workspace" },
     { name: "Integrations", description: "Messaging and tools", href: "/workspace" },
   ] },
   { label: "ACCOUNT", items: [
     { name: "Plans & billing", description: "View your test plan", href: "/plans" },
     { name: "Usage", description: "View AI test credits", href: "/plans#ai-credits" },
     { name: "Team", description: "Choose a workspace to manage teammates", href: "/workspace" },
-    { name: "Affiliates", description: "Partner referrals" },
-    { name: "AI connections", description: "Connect AI providers" },
+    { name: "Affiliates", description: "Partner referrals", href: "/workspace/affiliates" },
+    { name: "AI connections", description: "AI provider status", href: "/workspace/ai-connections" },
     { name: "Settings", description: "Account preferences", href: "/workspace/settings" },
   ] },
   { label: "HELP", items: [
-    { name: "Tutorials", description: "Guides and videos" },
-    { name: "Feedback", description: "Share your ideas" },
-    { name: "Support", description: "Get help" },
+    { name: "Tutorials", description: "Guides and videos", href: "/workspace/tutorials" },
+    { name: "Feedback", description: "Share your ideas", href: "/workspace/feedback" },
+    { name: "Support", description: "Get help", href: "/workspace/support" },
   ] },
 ];
 
-export function WorkspaceNavigation() {
+export function WorkspaceNavigation({ isPlatformAdmin = false }: { isPlatformAdmin?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const workspaceId = pathname.match(/^\/workspace\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i)?.[1];
@@ -94,6 +95,7 @@ export function WorkspaceNavigation() {
         <Link href="/workspace" className="platform-sidebar-brand" onClick={() => setOpen(false)}><span>y</span> YOKUBO</Link>
         <p className="platform-sidebar-caption">YOUR CREATOR WORKSPACE</p>
         <nav aria-label="Platform menu">
+          {isPlatformAdmin && <div className="platform-nav-section"><h2>ADMIN</h2><Link className="platform-nav-item" href="/admin/subscriptions" onClick={() => setOpen(false)}><MenuIcon name="Admin dashboard" /><span><strong>Admin dashboard</strong><small>View test subscriptions</small></span></Link></div>}
           {hotelPath && !pathname.includes(`${hotelPath}/agents`) && !pathname.endsWith("/deploy") && !pathname.endsWith("/demos") && !pathname.endsWith("/conversations") && !pathname.endsWith("/integrations") && <div className="platform-hotel-menu">
             <p>THIS HOTEL</p>
             <Link href={hotelPath} className={`platform-hotel-link${pathname === hotelPath ? " is-active" : ""}`} onClick={() => setOpen(false)}><MenuIcon name="Overview" /> Overview</Link>
@@ -114,7 +116,7 @@ export function WorkspaceNavigation() {
           {sections.map((section) => <div className="platform-nav-section" key={section.label}>
             <h2>{section.label}</h2>
             {section.items.map((item) => item.href ? (
-              <Link className={`platform-nav-item${(item.name === "Workspaces" && pathname === "/workspace") || (item.name === "AI agents" && pathname.endsWith("/agents")) || (item.name === "Test agents" && pathname.endsWith("/demos")) || (item.name === "Conversations" && pathname.endsWith("/conversations")) || (item.name === "Integrations" && pathname.endsWith("/integrations")) ? " is-active" : ""}`} href={item.name === "AI agents" && hotelPath ? `${hotelPath}/agents` : item.name === "Test agents" && hotelPath ? `${hotelPath}/demos` : item.name === "Deploy" && hotelPath ? `${hotelPath}/deploy` : item.name === "Conversations" && hotelPath ? `${hotelPath}/conversations` : item.name === "Integrations" && hotelPath ? `${hotelPath}/integrations` : item.name === "Team" && hotelPath ? `${hotelPath}#team` : item.name === "Tasks" && hotelPath ? `${hotelPath}#tasks` : item.href} key={item.name} onClick={() => setOpen(false)}>
+              <Link className={`platform-nav-item${(item.name === "Workspaces" && pathname === "/workspace") || (item.name === "AI agents" && pathname.endsWith("/agents")) || (item.name === "Test agents" && pathname.endsWith("/demos")) || (item.name === "Conversations" && pathname.endsWith("/conversations")) || (item.name === "Integrations" && pathname.endsWith("/integrations")) || (item.name === "Performance" && pathname.endsWith("/performance")) || (item.name === "Branding" && pathname.endsWith("/branding")) ? " is-active" : ""}`} href={item.name === "AI agents" && hotelPath ? `${hotelPath}/agents` : item.name === "Test agents" && hotelPath ? `${hotelPath}/demos` : item.name === "Deploy" && hotelPath ? `${hotelPath}/deploy` : item.name === "Conversations" && hotelPath ? `${hotelPath}/conversations` : item.name === "Integrations" && hotelPath ? `${hotelPath}/integrations` : item.name === "Performance" && hotelPath ? `${hotelPath}/performance` : item.name === "Branding" && hotelPath ? `${hotelPath}/branding` : item.name === "Team" && hotelPath ? `${hotelPath}#team` : item.name === "Tasks" && hotelPath ? `${hotelPath}#tasks` : item.href} key={item.name} onClick={() => setOpen(false)}>
                 <MenuIcon name={item.name} /><span><strong>{item.name}</strong><small>{item.description}</small></span>
               </Link>
             ) : (
@@ -129,4 +131,3 @@ export function WorkspaceNavigation() {
     </>
   );
 }
-
