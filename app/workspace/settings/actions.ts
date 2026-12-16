@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { sendDeletionTestNotification } from "@/lib/deletion-notification.mjs";
 
 export async function updateDisplayName(formData: FormData) {
   const name = String(formData.get("displayName") ?? "").trim();
@@ -24,5 +25,9 @@ export async function requestAccountDeletion() {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) redirect("/sign-in");
   const { error } = await supabase.rpc("submit_deletion_test_request");
+  if (!error && process.env.VERCEL_ENV === "preview" && process.env.YOKUBO_TEST_RESEND_API_KEY && process.env.YOKUBO_TEST_NOTIFICATION_FROM) {
+    const sent = await sendDeletionTestNotification();
+    if (!sent) console.error("Test deletion notification could not be sent; request remains in the admin inbox.");
+  }
   redirect(`/workspace/settings?result=${error ? "deletion_request_error" : "deletion_requested"}`);
 }
