@@ -1,0 +1,9 @@
+{
+  "schedules": {
+    "sandbox-deletion-notifications": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/deletion-notification-worker",
+      "requestMethod": "GET"
+    }
+  }
+}
