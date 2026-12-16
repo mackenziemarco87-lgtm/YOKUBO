@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+test('performance counts only the requested workspace and denies non-managers', async () => {
+  const db = new PGlite();
+  await db.exec(`create role anon; create role authenticated; create schema auth;
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    create function public.has_workspace_role(uuid,text[]) returns boolean language sql stable as $$ select auth.uid()='11111111-1111-1111-1111-111111111111'::uuid $$;
+    create table public.hotel_agents(id uuid primary key,workspace_id uuid,name text);
+    create table public.sandbox_chat_messages(agent_id uuid,workspace_id uuid,conversation_id uuid,role text,created_at timestamptz);
+    insert into public.hotel_agents values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','Agent');
+    insert into public.sandbox_chat_messages values ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','cccccccc-cccc-cccc-cccc-cccccccccccc','visitor',now()),('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','cccccccc-cccc-cccc-cccc-cccccccccccc','assistant',now()),('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb','dddddddd-dddd-dddd-dddd-dddddddddddd','visitor',now()-interval '31 days');`);
+  await db.exec(await readFile(new URL('../supabase/migrations/20270112000000_sandbox_performance.sql',import.meta.url),'utf8'));
+  await db.exec("select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false)");
+  await assert.rejects(db.query("select * from public.sandbox_workspace_performance('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')"),/Workspace access denied/);
+  await db.exec("select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111',false)");
+  const r = await db.query("select * from public.sandbox_workspace_performance('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb')");
+  assert.equal(Number(r.rows[0].conversations),1); assert.equal(Number(r.rows[0].visitor_messages),1); assert.equal(Number(r.rows[0].ai_replies),1);
+  assert.equal((await db.query("select * from public.sandbox_workspace_performance('eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee')")).rows.length,0);
+  await db.close();
+});

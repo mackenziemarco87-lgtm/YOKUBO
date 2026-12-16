@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+
+test('admin tools restrict customer data and notes and count unique team members', async () => {
+  const db = new PGlite();
+  await db.exec(`create role anon; create role authenticated; create schema auth;
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    create table auth.users(id uuid primary key, email text, created_at timestamptz default now());
+    create table public.platform_admins(user_id uuid primary key);
+    create table public.workspaces(id uuid primary key, created_by uuid);
+    create table public.workspace_members(workspace_id uuid, user_id uuid);
+    create table public.hotel_agents(id uuid primary key, workspace_id uuid);
+    create table public.billing_subscriptions(stripe_subscription_id text primary key, user_id uuid, stripe_price_id text, status text, current_period_start timestamptz, current_period_end timestamptz, trial_end timestamptz, updated_at timestamptz);
+    create table public.ai_usage_periods(subscription_id text, period_start timestamptz, units_used integer);
+    insert into auth.users(id,email) values ('11111111-1111-1111-1111-111111111111','admin@example.test'), ('22222222-2222-2222-2222-222222222222','customer@example.test');
+    insert into public.platform_admins values ('11111111-1111-1111-1111-111111111111');
+    insert into public.workspaces values ('33333333-3333-3333-3333-333333333333','22222222-2222-2222-2222-222222222222'), ('44444444-4444-4444-4444-444444444444','22222222-2222-2222-2222-222222222222');
+    insert into public.workspace_members values ('33333333-3333-3333-3333-333333333333','22222222-2222-2222-2222-222222222222'), ('44444444-4444-4444-4444-444444444444','22222222-2222-2222-2222-222222222222');
+    insert into public.billing_subscriptions values ('sub_test','22222222-2222-2222-2222-222222222222','price_test','past_due','2026-01-01','2026-02-01',null,'2026-01-01');
+    insert into public.ai_usage_periods values ('sub_test','2026-01-01',7);`);
+  await db.exec(await readFile(new URL('../supabase/migrations/20270110000000_admin_customer_tools.sql', import.meta.url), 'utf8'));
+  await db.exec("select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false)");
+  await assert.rejects(db.query('select * from public.admin_test_customers()'), /Access denied/);
+  await assert.rejects(db.query("select public.admin_save_test_customer_note('22222222-2222-2222-2222-222222222222','x')"), /Access denied/);
+  await db.exec("select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111',false)");
+  const result = await db.query("select * from public.admin_test_customers() where email='customer@example.test'");
+  assert.equal(Number(result.rows[0].workspace_count), 2);
+  assert.equal(Number(result.rows[0].team_count), 1);
+  assert.equal(result.rows[0].credits_used, 7);
+  assert.equal(result.rows[0].subscription_status, 'past_due');
+  await db.exec("select public.admin_save_test_customer_note('22222222-2222-2222-2222-222222222222','Follow up')");
+  const detail = await db.query("select public.admin_test_customer_detail('22222222-2222-2222-2222-222222222222') as detail");
+  assert.equal(detail.rows[0].detail.note, 'Follow up');
+  assert.equal(detail.rows[0].detail.subscriptions[0].status, 'past_due');
+  await db.close();
+});
