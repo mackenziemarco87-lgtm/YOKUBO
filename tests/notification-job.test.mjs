@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { runNotificationJob } from '../lib/notification-job.mjs';
 
 const env = { VERCEL_ENV:'production', YOKUBO_PRODUCTION_NOTIFICATIONS_ENABLED:'verify', NEXT_PUBLIC_SUPABASE_URL:'https://pwyvmcjmzfynfcdplmqx.supabase.co', YOKUBO_PRODUCTION_EMAIL_PROVIDER:'gmail', YOKUBO_GMAIL_SENDER:'digitalsolutions.ai01@gmail.com', YOKUBO_NOTIFICATION_TO:'digitalsolutions.ai01@gmail.com', SUPABASE_SERVICE_ROLE_KEY:'service', YOKUBO_GMAIL_CLIENT_ID:'id', YOKUBO_GMAIL_CLIENT_SECRET:'secret', YOKUBO_GMAIL_REFRESH_TOKEN:'refresh' };
-const db = { from: () => ({ select: () => ({ limit: async () => ({ error: null }) }) }), rpc: async () => ({ data: [], error: null }) };
+const db = { rpc: async () => ({ data: false, error: null }) };
 const send = async url => ({ ok: true, json: async () => url.includes('userinfo') ? { email:'digitalsolutions.ai01@gmail.com', email_verified:true } : { access_token:'access' } });
 
 test('verification checks the database and owner identity without claiming or sending', async () => {
   let claims = 0, calls = [];
-  const client = { ...db, rpc: async () => { claims++; throw new Error('must not claim'); } };
+  const client = { ...db, rpc: async (name, args) => { if (name !== 'finish_deletion_prod_notification') { claims++; throw new Error('must not claim'); } assert.equal(args.token, null); return { data:false, error:null }; } };
   const result = await runNotificationJob({ env, createClient: () => client, send: async (...args) => { calls.push(args[0]); return send(...args); } });
   assert.equal(result.state, 'verified'); assert.equal(claims, 0); assert.equal(calls.length, 2); assert.ok(calls.every(url => !url.includes('/messages/send')));
 });
