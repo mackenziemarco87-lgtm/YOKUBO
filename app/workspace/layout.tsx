@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { WorkspaceNavigation } from "./workspace-navigation";
 import { createClient } from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 export default async function WorkspaceLayout({ children }: { children: ReactNode }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
