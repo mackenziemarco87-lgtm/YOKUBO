@@ -22,7 +22,7 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
   if (!user) redirect("/sign-in?next=%2Fworkspace");
   const { data: invitations, error: invitationsError } = await supabase.rpc("list_my_workspace_invitations");
 
-  const { data: workspacesData, error: workspaceReadError } = await supabase.rpc("list_my_sandbox_workspaces");
+  const { data: workspacesData, error: workspaceReadError } = await supabase.rpc(process.env.VERCEL_ENV === "production" ? "list_my_live_workspaces" : "list_my_sandbox_workspaces");
   const workspaces: Array<{ id: string; name: string; created_at: string; role: string; access_allowed: boolean }> = workspacesData ?? [];
 
   const databaseSetupNeeded =
@@ -50,7 +50,7 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
         <div className="hub-section-heading" id="your-workspaces"><div><p className="hub-kicker">YOUR SPACE</p><h2>Your workspaces</h2><p>Choose a workspace to continue.</p></div><span className="hub-count">{workspaceReadError ? "Unavailable" : `${workspaces.length} ${workspaces.length === 1 ? "workspace" : "workspaces"}`}</span></div>
         {params.invitation === "error" && <p className="workspace-error" role="alert">This invitation could not be accepted. Check you signed in with the invited and verified email.</p>}
         {params.invitation === "limit" && <p className="workspace-error" role="alert">This workspace’s free trial has reached its team limit. Ask its owner for help.</p>}
-        {workspaces.some(workspace => !workspace.access_allowed) && <p className="workspace-notice" role="status">A workspace is paused because its owner’s free trial has ended. Its information is safely stored. Owners can <Link href="/plans#paid-plans">choose a plan</Link>; team members can ask the owner to restore access.</p>}
+        {workspaces.some(workspace => !workspace.access_allowed) && <p className="workspace-notice" role="status">A workspace is paused because its owner does not have an active plan. Owners can <Link href="/plans">choose a plan</Link>; team members can ask the owner to restore access.</p>}
         {invitationsError ? <p className="workspace-error">Invitations could not be loaded.</p> : invitations?.length ? <section className="workspace-card" aria-labelledby="invitations-title"><h2 id="invitations-title">Your invitations</h2>{invitations.map((invite: {id:string;workspace_name:string;role:string}) => <div className="hotel-request-item" key={invite.id}><div className="hotel-request-copy"><strong>{invite.workspace_name}</strong><span>{teamRoleLabel(invite.role)}</span></div><form action={acceptInvitation}><input type="hidden" name="invitation_id" value={invite.id} /><button type="submit" className="hotel-request-action">Accept invitation</button></form></div>)}</section> : null}
 
         {params.created === "1" && (

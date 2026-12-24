@@ -16,6 +16,18 @@ returns boolean language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.live_workspace_access(uuid) from public,anon,authenticated;
 
+-- Show only the caller's memberships, including paused workspaces so that
+-- owners and team members can understand why access is unavailable.
+create or replace function public.list_my_live_workspaces()
+returns table (id uuid, name text, created_at timestamptz, role text, access_allowed boolean)
+language sql stable security definer set search_path = '' as $$
+  select w.id,w.name,w.created_at,m.role,public.live_workspace_access(w.id)
+  from public.workspace_members m join public.workspaces w on w.id=m.workspace_id
+  where m.user_id=auth.uid() order by w.created_at;
+$$;
+revoke all on function public.list_my_live_workspaces() from public,anon;
+grant execute on function public.list_my_live_workspaces() to authenticated;
+
 create or replace function public.is_workspace_member(target_workspace_id uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
   select public.live_workspace_access(target_workspace_id) and exists(select 1 from public.workspace_members m where m.workspace_id=target_workspace_id and m.user_id=auth.uid())
