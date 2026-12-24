@@ -68,7 +68,7 @@ export async function startLiveCheckout(formData: FormData) {
   let destination: string | null = null;
   let expired = false;
   try {
-    const [price, lookup] = await Promise.all([stripe.prices.retrieve(priceId), supabase.from("billing_subscriptions").select("status").eq("user_id",user.id)]);
+    const [price, lookup] = await Promise.all([stripe.prices.retrieve(priceId), supabase.from("billing_subscriptions").select("status,stripe_price_id").eq("user_id",user.id)]);
     if (lookup.error) throw new Error("Subscription lookup failed");
     const create = (params: Record<string, unknown>, options: { idempotencyKey: string }) => stripe.checkout.sessions.create(params as Stripe.Checkout.SessionCreateParams, options);
     const attach = async (id: string, token: string, session: string) => {

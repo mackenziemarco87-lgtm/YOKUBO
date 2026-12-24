@@ -16,7 +16,7 @@ export async function createAgent(formData: FormData) {
   });
   if (error) {
     if (error.message === "Your agent limit has been reached.") redirect(`/workspace/${id}/agents?status=limit`);
-    if (error.message === "An active sandbox trial or subscription is required.") redirect(`/workspace/${id}/agents?status=plan`);
+    if (["An active sandbox trial or subscription is required.", "An active subscription is required."].includes(error.message)) redirect(`/workspace/${id}/agents?status=plan`);
     redirect(`/workspace/${id}/agents?status=error`);
   }
   redirect(`/workspace/${id}/agents?status=created`);

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { startLiveCheckout } from "./actions";
+import { isLegacySandboxSubscription } from "@/production-draft/stripe-legacy-subscription.mjs";
 
 type PlanUser = { id: string; email?: string };
 type PageState = { error?: string; checkout?: string };
@@ -15,7 +16,7 @@ export async function LivePlans({ user, state }: { user: PlanUser; state: PageSt
   const supabase = await createClient();
   const { data: subscriptions, error } = await supabase.from("billing_subscriptions").select("status,stripe_price_id,current_period_end").eq("user_id",user.id);
   const enabled = process.env.YOKUBO_LIVE_CHECKOUT_ENABLED === "true" && process.env.YOKUBO_LIVE_BILLING_ENABLED === "true";
-  const hasUnresolved = subscriptions?.some(s => ["active","trialing","past_due","unpaid","incomplete","paused"].includes(s.status)) ?? false;
+  const hasUnresolved = subscriptions?.some(s => !isLegacySandboxSubscription(s) && ["active","trialing","past_due","unpaid","incomplete","paused"].includes(s.status)) ?? false;
   const blocked = !enabled || Boolean(error) || hasUnresolved;
   return <main className="workspace-page">
     <header className="workspace-topbar"><Link className="yokubo-brand" href="/workspace"><span className="yokubo-mark">y</span><span>YOKUBO</span></Link><span className="workspace-account">{user.email}</span></header>

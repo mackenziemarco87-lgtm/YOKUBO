@@ -1,11 +1,14 @@
 import { getLiveBillingConfig, isExpectedLivePrice } from './stripe-live-config.mjs';
 import { getSandboxBillingConfig, isExpectedSandboxPrice } from './stripe-sandbox-config.mjs';
+import { isLegacySandboxSubscription } from './stripe-legacy-subscription.mjs';
 
 // Draft preparation only: the caller must separately ensure one checkout per
 // account and implement verified webhook processing before enabling billing.
 export function prepareLiveCheckout({ env, plan, user, origin, price, subscriptions }) {
   const config = getLiveBillingConfig(env);
-  return prepareCheckout({plan,user,origin,price,subscriptions},config,isExpectedLivePrice);
+  // Only the identified legacy sandbox price is ignored; unknown records block.
+  const liveRecords = Array.isArray(subscriptions) ? subscriptions.filter(s => !isLegacySandboxSubscription(s)) : subscriptions;
+  return prepareCheckout({plan,user,origin,price,subscriptions:liveRecords},config,isExpectedLivePrice);
 }
 
 export function prepareSandboxCheckout({ env, plan, user, origin, price, subscriptions }) {

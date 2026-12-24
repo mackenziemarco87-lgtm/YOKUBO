@@ -22,16 +22,10 @@ export async function createWorkspace(formData: FormData) {
   });
 
   if (error) {
-    if (error.message === "An active sandbox trial or subscription is required.") {
+    if (["An active sandbox trial or subscription is required.", "An active subscription is required"].includes(error.message)) {
       redirect("/plans?error=subscription");
     }
-    if (error.message === "Your workspace limit has been reached.") {
-      redirect("/workspace?error=limit");
-    }
-    if (error.message === "An active sandbox trial or subscription is required.") {
-      redirect("/plans?error=subscription");
-    }
-    if (error.message === "Your workspace limit has been reached.") {
+    if (["Your workspace limit has been reached.", "Your workspace limit has been reached"].includes(error.message)) {
       redirect("/workspace?error=limit");
     }
     if (error.code === "PGRST202" || error.code === "42P01") {
