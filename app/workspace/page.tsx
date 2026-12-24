@@ -28,6 +28,7 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
   const databaseSetupNeeded =
     params.setup === "database" ||
     workspaceReadError?.code === "42P01" ||
+    workspaceReadError?.code === "PGRST202" ||
     workspaceReadError?.code === "PGRST200" ||
     workspaceReadError?.code === "PGRST205";
 
@@ -163,3 +164,4 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
     </main>
   );
 }
+
