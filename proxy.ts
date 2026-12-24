@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isAllowedDeploymentDatabase } from "@/lib/deployment-database.mjs";
 
 const signInUrl = (request: NextRequest) => {
   const url = new URL("/sign-in", request.url);
@@ -11,10 +12,9 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  // This branch is exclusively for the isolated YOKUBO Test project.
-  // Fail closed rather than accidentally reading or writing the main project.
-  if (url !== "https://czviflglxvhbmmjdphbm.supabase.co") {
-    return new NextResponse("Test preview is not connected to YOKUBO Test.", { status: 503 });
+  // Keep production explicitly disabled until its application dependencies are ready.
+  if (!isAllowedDeploymentDatabase(process.env)) {
+    return new NextResponse("This deployment is not connected to its configured database.", { status: 503 });
   }
 
   if (!url || !publishableKey) {
