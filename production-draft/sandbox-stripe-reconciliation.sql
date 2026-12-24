@@ -27,7 +27,7 @@ declare lease public.sandbox_stripe_reconciliation_leases%rowtype; existing publ
 begin
   select * into lease from public.sandbox_stripe_reconciliation_leases where subscription_id=p_subscription_id for update;
   if not found or p_token is null or lease.token<>p_token or lease.expires_at<=pg_catalog.clock_timestamp() then return false; end if;
-  if p_user_id is null or p_customer_id is null or p_customer_id !~ '^cus_[A-Za-z0-9]+$' or p_price_id is null or p_price_id not in ('price_1UgAJMBuFp984TxnNQJI9Jn7','price_1UgAMGBuFp984TxniKRD3wxh','price_1UjOQXBuFp984Txnyd7RKGKZ') or p_status is null or p_status not in ('incomplete','incomplete_expired','trialing','active','past_due','canceled','unpaid','paused') or p_period_start is null or p_period_end is null or p_period_end <= p_period_start or p_cancel is null then raise exception 'Invalid subscription data' using errcode='22023'; end if;
+  if p_user_id is null or p_customer_id is null or p_customer_id !~ '^cus_[A-Za-z0-9]+$' or p_price_id is null or p_price_id not in ('price_1UgAJMBuFp984TxnNQJI9Jn7','price_1UgAMGBuFp984TxniKRD3wxh','price_1UjOQXBuFp984Txnyd7RKGKZ','price_1UqARdBuFp984Txnise3AvdP','price_1UqARrBuFp984TxngLWVBMMl') or p_status is null or p_status not in ('incomplete','incomplete_expired','trialing','active','past_due','canceled','unpaid','paused') or p_period_start is null or p_period_end is null or p_period_end <= p_period_start or p_cancel is null then raise exception 'Invalid subscription data' using errcode='22023'; end if;
   select * into existing from public.billing_subscriptions where stripe_subscription_id=p_subscription_id for update;
   if found and (existing.user_id<>p_user_id or existing.stripe_customer_id<>p_customer_id) then raise exception 'Subscription ownership mismatch' using errcode='42501'; end if;
   insert into public.billing_subscriptions(stripe_subscription_id,user_id,stripe_customer_id,stripe_price_id,status,trial_end,current_period_start,current_period_end,cancel_at_period_end,updated_at)
@@ -42,3 +42,4 @@ revoke all on function public.claim_sandbox_stripe_reconciliation(text) from pub
 revoke all on function public.finish_sandbox_stripe_reconciliation(text,uuid,uuid,text,text,text,timestamptz,timestamptz,timestamptz,boolean) from public,anon,authenticated;
 grant execute on function public.claim_sandbox_stripe_reconciliation(text) to service_role;
 grant execute on function public.finish_sandbox_stripe_reconciliation(text,uuid,uuid,text,text,text,timestamptz,timestamptz,timestamptz,boolean) to service_role;
+

@@ -14,7 +14,7 @@ test('sandbox checkout and signed webhook write only the test subscription',asyn
       insert into auth.users values ('00000000-0000-0000-0000-000000000001');`);
     for(const f of ['sandbox-checkout-reservations.sql','sandbox-stripe-reconciliation.sql']) await db.exec(await readFile(new URL(`./production-draft/${f}`,import.meta.url),'utf8'));
     const env={VERCEL_ENV:'preview',YOKUBO_SANDBOX_BILLING_ENABLED:'true',NEXT_PUBLIC_SUPABASE_URL:'https://czviflglxvhbmmjdphbm.supabase.co',YOKUBO_SANDBOX_ORIGIN:'https://yokubo-git-codex-workspace-plan-test-mackenziemarco87-lgtm.vercel.app',STRIPE_SECRET_KEY:'sk_test_sample',STRIPE_WEBHOOK_SECRET:'whsec_sample'};
-    const user={id:'00000000-0000-0000-0000-000000000001',email:'sample@example.test'}, price={id:'price_1UgAJMBuFp984TxnNQJI9Jn7',livemode:false,active:true,currency:'eur',unit_amount:2500,type:'recurring',recurring:{interval:'month',interval_count:1}};
+    const user={id:'00000000-0000-0000-0000-000000000001',email:'sample@example.test'}, price={id:'price_1UqARdBuFp984Txnise3AvdP',livemode:false,active:true,currency:'eur',unit_amount:3000,tax_behavior:'inclusive',type:'recurring',recurring:{interval:'month',interval_count:1}};
     const checkout=await beginSandboxCheckout({env,plan:'pro',user,origin:env.YOKUBO_SANDBOX_ORIGIN,price,subscriptions:[],
       claim:async(id,params)=>(await db.query('select public.claim_sandbox_checkout($1,$2::jsonb) as token',[id,JSON.stringify(params)])).rows[0].token,
       create:async(params)=>({id:'cs_test_sample',url:'https://checkout.stripe.com/test',livemode:false,client_reference_id:user.id,metadata:params.metadata}),
@@ -28,3 +28,4 @@ test('sandbox checkout and signed webhook write only the test subscription',asyn
     assert.equal((await processSandboxStripeEvent({env:{...env,NEXT_PUBLIC_SUPABASE_URL:'https://pwyvmcjmzfynfcdplmqx.supabase.co'},body,signature})).status,400);
   } finally {await db.close();}
 });
+
