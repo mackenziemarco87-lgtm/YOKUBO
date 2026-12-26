@@ -20,8 +20,11 @@ test('website rate limiter fails closed and limits each visitor', async()=>{
     for(let i=0;i<10;i++) assert.equal(await reserve('a'.repeat(64)),true);
     assert.equal(await reserve('a'.repeat(64)),false);
     assert.equal(await reserve('b'.repeat(64)),true);
-    for(let i=0;i<109;i++) assert.equal(await reserve(i.toString(16).padStart(64,'0')),true);
+    for(let i=0;i<108;i++) assert.equal(await reserve(i.toString(16).padStart(64,'0')),true);
     assert.equal(await reserve('f'.repeat(64)),false);
+    await db.exec('reset role');
+    assert.equal((await db.query("select count(*)::int as n from public.live_website_chat_rate where visitor_hash=repeat('f',64)")).rows[0].n,0);
+    await db.exec('set role service_role');
     await db.exec("reset role; insert into public.live_website_chat_rate(public_id,visitor_hash,window_start,attempts) values ('30000000-0000-0000-0000-000000000001',repeat('d',64),now()-interval '2 days',1); set role service_role");
     assert.equal((await db.query('select public.prune_live_website_rate() as removed')).rows[0].removed,1);
     await db.exec("reset role; update public.workspaces set active=false; set role service_role");

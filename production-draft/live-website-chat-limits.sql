@@ -36,17 +36,19 @@ begin
   if target_id is null or visitor_hash_value is null or visitor_hash_value !~ '^[0-9a-f]{64}$' then return false; end if;
   if not exists(select 1 from public.live_website_chat c join public.hotel_agents a on a.id=c.agent_id
     where c.public_id=target_id and c.enabled and public.live_workspace_access(a.workspace_id)) then return false; end if;
-  insert into public.live_website_chat_rate(public_id,visitor_hash,window_start,attempts)
-    values(target_id,visitor_hash_value,minute_start,1)
-    on conflict(public_id,visitor_hash,window_start) do update set attempts=public.live_website_chat_rate.attempts+1
-    where public.live_website_chat_rate.attempts<10;
-  if not found then return false; end if;
+  -- Enforce the aggregate cap before creating visitor rows. Otherwise a
+  -- distributed flood could keep creating rows after the agent cap is hit.
   insert into public.live_website_chat_agent_rate(public_id,window_start,attempts)
     values(target_id,minute_start,1)
     on conflict(public_id) do update set
       window_start=excluded.window_start,
       attempts=case when public.live_website_chat_agent_rate.window_start=excluded.window_start then public.live_website_chat_agent_rate.attempts+1 else 1 end
     where public.live_website_chat_agent_rate.window_start<>excluded.window_start or public.live_website_chat_agent_rate.attempts<120;
+  if not found then return false; end if;
+  insert into public.live_website_chat_rate(public_id,visitor_hash,window_start,attempts)
+    values(target_id,visitor_hash_value,minute_start,1)
+    on conflict(public_id,visitor_hash,window_start) do update set attempts=public.live_website_chat_rate.attempts+1
+    where public.live_website_chat_rate.attempts<10;
   return found;
 end $$;
 revoke all on function public.reserve_live_website_rate(uuid,text) from public,anon,authenticated;
