@@ -82,7 +82,7 @@ export async function POST(request: Request) {
       generate: async prompt => {
         const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${liveConfig.key}` },
-          signal: AbortSignal.timeout(30000), body: JSON.stringify({ model: liveConfig.model, max_tokens: 512, messages: prompt }),
+          signal: AbortSignal.timeout(30000), body: JSON.stringify({ model: liveConfig.model, provider: liveConfig.provider, max_tokens: 512, messages: prompt }),
         });
         if (!response.ok) throw new Error("AI provider unavailable");
         const result = await response.json();

@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     reserve:async(target_agent,request_uuid)=>{const {data,error}=await ctx.db.rpc('reserve_ai_answer_credit',{target_agent,request_uuid}); if(error) throw error; return data;},
     complete:async request_uuid=>{const {data,error}=await ctx.db.rpc('finish_ai_answer_credit',{request_uuid,answered:true}); if(error) throw error; return data===true;},
     release:async request_uuid=>{const {error}=await ctx.db.rpc('finish_ai_answer_credit',{request_uuid,answered:false}); if(error) throw error;},
-    generate:async messages=>{const response=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${ctx.config.key}`},signal:AbortSignal.timeout(30000),body:JSON.stringify({model:ctx.config.model,max_tokens:512,messages})}); if(!response.ok) throw new Error('Provider unavailable'); const data=await response.json(); return data.choices?.[0]?.message?.content;},
+    generate:async messages=>{const response=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${ctx.config.key}`},signal:AbortSignal.timeout(30000),body:JSON.stringify({model:ctx.config.model,provider:ctx.config.provider,max_tokens:512,messages})}); if(!response.ok) throw new Error('Provider unavailable'); const data=await response.json(); return data.choices?.[0]?.message?.content;},
   });
   if(result.error) return Response.json({error:'Chat is unavailable. Please try again later.'},{status:result.error==='rate_limit'||result.error==='credit_limit'?429:503,headers:cors(ctx.origin)});
   return Response.json({reply:result.reply},{headers:cors(ctx.origin)});

@@ -7,7 +7,8 @@ export function getLiveAiConfig(env) {
   const key = env.YOKUBO_LIVE_OPENROUTER_KEY;
   const model = env.YOKUBO_LIVE_OPENROUTER_MODEL;
   if (typeof key !== 'string' || !key.trim() || key !== key.trim()) return null;
-  // Only an explicitly selected free model is permitted by this draft.
-  if (typeof model !== 'string' || model !== model.trim() || !/^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._-]*:free$/i.test(model)) return null;
-  return { key, model };
+  // Production uses one explicitly selected paid model. Free models remain
+  // confined to preview testing; there is no fallback to another model.
+  if (model !== 'openai/gpt-4.1-mini') return null;
+  return { key, model, provider: { data_collection:'deny', zdr:true, max_price:{prompt:0.4, completion:1.6} } };
 }
