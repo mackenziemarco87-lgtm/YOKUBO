@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getLiveAiConfig } from "@/production-draft/live-ai-config.mjs";
 
 export async function createAgent(formData: FormData) {
   const id = String(formData.get("workspace_id") || "");
@@ -89,6 +90,19 @@ export async function manageWebsiteChat(workspaceId: string, agentId: string, en
   const { data, error } = await supabase.rpc("manage_website_chat_sandbox", { target_workspace_id: workspaceId, target_agent_id: agentId, turn_on: enabled });
   if (error || !Array.isArray(data) || !data[0] || !uuid.test(data[0].public_id)) return { error: "Could not update website chat. Check that you saved a website address." };
   return { publicId: data[0].public_id as string, enabled: data[0].enabled as boolean };
+}
+
+export async function manageLiveWebsiteChat(workspaceId: string, agentId: string, enabled: boolean) {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuid.test(workspaceId) || !uuid.test(agentId) || typeof enabled !== 'boolean') return {error:'Invalid request.'};
+  if (!getLiveAiConfig(process.env) || process.env.YOKUBO_LIVE_WEBSITE_CHAT_ENABLED !== 'true') return {error:'Website chat is not available yet.'};
+  const supabase=await createClient();
+  const {data:{user}}=await supabase.auth.getUser(); if(!user) return {error:'Please sign in again.'};
+  const {data:agent}=await supabase.from('hotel_agents').select('id').eq('workspace_id',workspaceId).eq('id',agentId).maybeSingle();
+  if(!agent) return {error:'Agent unavailable.'};
+  const {data,error}=await supabase.rpc('set_live_website_chat',{target_agent:agentId,enable_chat:enabled});
+  if(error || typeof data!=='string' || !uuid.test(data)) return {error:'Could not update chat. Check your website address and subscription.'};
+  return {publicId:data as string,enabled};
 }
 
 export async function getWebsiteChatStatus(workspaceId: string, agentId: string) {

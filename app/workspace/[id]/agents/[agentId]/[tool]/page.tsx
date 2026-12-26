@@ -7,6 +7,8 @@ import { AgentTest } from "../../agent-test";
 import { KnowledgeEditor } from "../../knowledge-editor";
 import "../../knowledge-editor.css";
 import { CreatorIcon, CreatorTopbar } from "../../creator-icons";
+import { getLiveAiConfig } from "@/production-draft/live-ai-config.mjs";
+import { LiveWebsiteSetup } from "../../live-website-setup";
 
 const titles: Record<string, string> = { edit: "Edit agent", knowledge: "Business information", ai: "Test with AI", website: "Website chat", demo: "Free demo chat" };
 const descriptions: Record<string, string> = { edit: "Shape your assistant’s role, voice and instructions.", knowledge: "Give your assistant the facts it needs to answer with confidence.", ai: "Start a private conversation and see how your assistant responds.", website: "Design your chat and explore how it could appear on a website.", demo: "Explore a sample conversation without using AI credits." };
@@ -28,6 +30,8 @@ export default async function AgentTool({ params }: { params: Promise<{ id: stri
   const editable = ["owner", "admin"].includes(member.role);
   if ((tool === "edit" || tool === "knowledge") && !editable) notFound();
   if ((tool === "ai" || tool === "website") && !["owner", "admin", "executive_housekeeper", "reception"].includes(member.role)) notFound();
+  const liveWebsite = tool === 'website' && !!getLiveAiConfig(process.env) && process.env.YOKUBO_LIVE_WEBSITE_CHAT_ENABLED === 'true' && process.env.YOKUBO_PUBLIC_ORIGIN === 'https://yokubo-tau.vercel.app';
+  const liveStatus = liveWebsite && editable ? await supabase.rpc('live_website_chat_status',{target_agent:agentId}) : null;
   return <main className="workspace-page"><CreatorTopbar email={user.email} />
     <section className="workspace-content agent-studio creator-tool-workspace"><Link className="agent-breadcrumb" href={`/workspace/${id}/agents`}>← Back to agents</Link>
       <header className={`creator-tool-hero creator-tool-hero-${tool}`}><div><p className="agent-overline">{workspace.name} · {agent.name}</p><h1>{titles[tool]}<span className="agent-heading-dot">.</span></h1><p>{descriptions[tool]}</p></div><div className="creator-tool-hero-mark"><CreatorIcon name={tool} /></div></header>
@@ -35,7 +39,7 @@ export default async function AgentTool({ params }: { params: Promise<{ id: stri
       <div className="creator-tool-layout"><section className="workspace-create-card agent-tool-page">
         {tool === "edit" && <form action={updateAgent} className="workspace-create-form"><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="agent_id" value={agent.id} /><label htmlFor="agent-name">Agent name</label><input id="agent-name" name="name" defaultValue={agent.name} maxLength={80} required /><label htmlFor="agent-role">Role</label><input id="agent-role" name="job" defaultValue={agent.job} maxLength={120} required /><label htmlFor="agent-instructions">Instructions</label><textarea id="agent-instructions" name="instructions" defaultValue={agent.instructions} maxLength={4000} rows={7} required /><button className="workspace-action" type="submit">Save changes</button></form>}
         {tool === "knowledge" && <KnowledgeEditor workspaceId={id} agentId={agent.id} initialKnowledge={agent.knowledge} />}
-        {(tool === "ai" || tool === "website" || tool === "demo") && <AgentTest agentId={agent.id} agentName={agent.name} workspaceId={id} editable={editable} websiteSettings={{ businessName: agent.website_business_name, greeting: agent.website_greeting, color: agent.website_color, origin: agent.website_origin }} mode={tool} />}
+        {liveWebsite ? (editable ? (liveStatus?.error ? <p>Website chat status is unavailable. Try again later.</p> : <LiveWebsiteSetup workspaceId={id} agentId={agent.id} origin={agent.website_origin} initialId={liveStatus?.data?.[0]?.public_id || null} initialEnabled={liveStatus?.data?.[0]?.enabled === true} publicOrigin="https://yokubo-tau.vercel.app" />) : <p>Ask a workspace owner to manage website chat.</p>) : (tool === "ai" || tool === "website" || tool === "demo") && <AgentTest agentId={agent.id} agentName={agent.name} workspaceId={id} editable={editable} websiteSettings={{ businessName: agent.website_business_name, greeting: agent.website_greeting, color: agent.website_color, origin: agent.website_origin }} mode={tool} />}
       </section><aside className="creator-tool-guide"><span className="creator-tool-guide-icon"><CreatorIcon name="guide" /></span><p className="agent-overline">CREATOR GUIDE</p><h2>{tool === "website" ? "From preview to setup" : "Make it yours"}</h2><p>A few helpful steps for {agent.name}.</p><ol>{tips[tool].map((tip, index) => <li key={tip}><span>{String(index + 1).padStart(2, "0")}</span><p>{tip}</p></li>)}</ol><Link href={`/workspace/${id}/agents`}>View all agent tools →</Link></aside></div>
     </section></main>;
 }

@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { formatBusinessKnowledge } from "@/lib/knowledge";
+import { getLiveAiConfig } from "@/production-draft/live-ai-config.mjs";
+import { generateLiveAnswer } from "@/production-draft/live-ai-answer.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,7 +14,8 @@ export async function POST(request: Request) {
   // Explicit opt-in; deploying this code alone never calls a billable service.
   const restrictedKey = process.env.YOKUBO_RESTRICTED_OPENROUTER_KEY;
   const key = restrictedKey || process.env.YOKUBO_TEST_OPENROUTER_KEY;
-  if (process.env.YOKUBO_TEST_AI_ENABLED !== "true" || !key || process.env.VERCEL_ENV !== "preview") {
+  const liveConfig = getLiveAiConfig(process.env);
+  if (!liveConfig && (process.env.YOKUBO_TEST_AI_ENABLED !== "true" || !key || process.env.VERCEL_ENV !== "preview")) {
     return NextResponse.json({ error: "Real AI testing is not configured yet." }, { status: 503 });
   }
   const origin = request.headers.get("origin");
@@ -52,6 +55,42 @@ export async function POST(request: Request) {
   const { data: membership } = await supabase.from("workspace_members").select("role").eq("workspace_id", agent.workspace_id).eq("user_id", user.id).maybeSingle();
   if (!membership || !["owner", "admin", "executive_housekeeper", "reception"].includes(membership.role)) {
     return NextResponse.json({ error: "Agent not available." }, { status: 404 });
+  }
+  if (liveConfig) {
+    const admin = createAdminClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { autoRefreshToken: false, persistSession: false } });
+    const messages = [
+      { role: "system", content: `You are a private business assistant. Follow the creator's instructions and use their business facts. Do not invent missing details. You cannot send messages, make bookings, contact people, check availability or perform actions outside this chat. Ask the customer to contact the business directly when needed.\nAgent name: ${agent.name}\nRole: ${agent.job}\nCreator instructions: ${agent.instructions}\nBusiness facts: ${formatBusinessKnowledge(agent.knowledge)}` },
+      ...history.map(item => ({ role: item.role as string, content: item.content as string })),
+      { role: "user", content: message.trim() },
+    ];
+    const answer = await generateLiveAnswer({
+      requestId: randomUUID(), agentId, messages,
+      reserve: async (target_agent, request_uuid) => {
+        const { data, error } = await admin.rpc("reserve_ai_answer_credit", { target_agent, request_uuid });
+        if (error) throw error;
+        return data;
+      },
+      complete: async request_uuid => {
+        const result = await admin.rpc("finish_ai_answer_credit", { request_uuid, answered: true });
+        if (result.error) throw result.error;
+        return result.data === true;
+      },
+      release: async request_uuid => {
+        const result = await admin.rpc("finish_ai_answer_credit", { request_uuid, answered: false });
+        if (result.error) throw result.error;
+      },
+      generate: async prompt => {
+        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${liveConfig.key}` },
+          signal: AbortSignal.timeout(30000), body: JSON.stringify({ model: liveConfig.model, max_tokens: 512, messages: prompt }),
+        });
+        if (!response.ok) throw new Error("AI provider unavailable");
+        const result = await response.json();
+        return result.choices?.[0]?.message?.content;
+      },
+    });
+    if (answer.error) return NextResponse.json({ error: "AI service or credits are unavailable. Please try again later." }, { status: answer.error === "credit_limit" ? 429 : 503 });
+    return NextResponse.json({ reply: answer.reply }, { headers: { "Cache-Control": "no-store" } });
   }
   const { data: allowed, error: limitError } = await supabase.rpc("reserve_agent_test", { target_agent_id: agentId });
   if (limitError) return NextResponse.json({ error: "An active test subscription and workspace access are required." }, { status: 403 });
