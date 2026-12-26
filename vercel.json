@@ -4,6 +4,11 @@
       "schedule": "*/15 * * * *",
       "path": "/api/deletion-notification-worker",
       "requestMethod": "GET"
+    },
+    "live-website-rate-cleanup": {
+      "schedule": "0 3 * * *",
+      "path": "/api/live-website-maintenance",
+      "requestMethod": "GET"
     }
   }
 }

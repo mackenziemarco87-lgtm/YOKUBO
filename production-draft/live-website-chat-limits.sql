@@ -18,6 +18,7 @@ create table if not exists public.live_website_chat_rate (
 );
 alter table public.live_website_chat_rate enable row level security;
 revoke all on public.live_website_chat_rate from public,anon,authenticated;
+create index if not exists live_website_chat_rate_window_idx on public.live_website_chat_rate(window_start);
 
 -- One counter per agent limits aggregate traffic even when requests use many IPs.
 create table if not exists public.live_website_chat_agent_rate (
