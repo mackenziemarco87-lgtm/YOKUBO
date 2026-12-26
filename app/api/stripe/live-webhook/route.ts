@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import { processLiveStripeEvent } from "@/production-draft/stripe-webhook.mjs";
+import { readBoundedBody } from "@/lib/read-bounded-body.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,8 +17,11 @@ export async function POST(request: Request) {
   }
   const stripe = new Stripe(key);
   const admin = createClient(database, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  let body: string;
+  try { body = await readBoundedBody(request, 65536); }
+  catch { return new Response("Invalid request body", { status: 413 }); }
   const outcome = await processLiveStripeEvent({
-    env: process.env, body: await request.text(), signature: request.headers.get("stripe-signature"),
+    env: process.env, body, signature: request.headers.get("stripe-signature"),
     verify: (body, signature, secret) => stripe.webhooks.constructEvent(body, signature, secret),
     claim: async id => {
       const { data, error } = await admin.rpc("claim_live_stripe_reconciliation", { p_subscription_id: id });
