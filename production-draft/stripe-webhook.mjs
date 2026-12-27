@@ -41,8 +41,8 @@ async function processEvent({ env, body, signature, verify, claim, retrieve, fin
       const invoiceSubscription = invoice?.parent?.subscription_details?.subscription ?? invoice?.subscription;
       const invoiceSubscriptionId = typeof invoiceSubscription === 'string' ? invoiceSubscription : invoiceSubscription?.id;
       const invoiceCustomer = typeof invoice?.customer === 'string' ? invoice.customer : invoice?.customer?.id;
-      if (!invoice || typeof invoice !== 'object' || invoice.livemode !== true || invoiceSubscriptionId !== id || invoiceCustomer !== record.stripe_customer_id || typeof invoice.paid !== 'boolean') return { status: 503 };
-      if (invoice.paid !== true || invoice.status !== 'paid') record.status = 'incomplete';
+      if (!invoice || typeof invoice !== 'object' || invoice.livemode !== true || invoiceSubscriptionId !== id || invoiceCustomer !== record.stripe_customer_id || !['draft','open','paid','uncollectible','void'].includes(invoice.status)) return { status: 503 };
+      if (invoice.status !== 'paid' || invoice.paid === false) record.status = 'incomplete';
     }
     if (!await finish(id, lease, record)) return { status: 503 };
     return { status: 200 };

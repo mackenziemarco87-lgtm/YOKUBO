@@ -19,6 +19,12 @@ test('active access requires matching paid invoice and invoice events reconcile 
   const base={env,body:'payload',signature:'signed',verify:async()=>event,claim:async()=> 'lease',retrieve:async()=>subscription,finish:async (_id,_lease,record)=>{saved=record;return true;}};
   assert.equal((await processLiveStripeEvent({...base,retrieve:async()=>({...subscription,latest_invoice:{...subscription.latest_invoice,status:'open',paid:false}})})).status,200);
   assert.equal(saved.status,'incomplete');
+  const { paid: _legacyPaid, ...currentInvoice } = subscription.latest_invoice;
+  assert.equal((await processLiveStripeEvent({...base,retrieve:async()=>({...subscription,latest_invoice:currentInvoice})})).status,200);
+  assert.equal(saved.status,'active');
+  assert.equal((await processLiveStripeEvent({...base,retrieve:async()=>({...subscription,latest_invoice:{...currentInvoice,status:'unknown'}})})).status,503);
+  assert.equal((await processLiveStripeEvent({...base,retrieve:async()=>({...subscription,latest_invoice:{...currentInvoice,status:'open'}})})).status,200);
+  assert.equal(saved.status,'incomplete');
   assert.equal((await processLiveStripeEvent({...base,retrieve:async()=>({...subscription,latest_invoice:'in_unexpanded'})})).status,503);
   assert.equal((await processLiveStripeEvent({...base,retrieve:async()=>({...subscription,latest_invoice:{...subscription.latest_invoice,customer:'cus_other'}})})).status,503);
   const invoiceEvent={livemode:true,type:'invoice.paid',data:{object:{parent:{subscription_details:{subscription:'sub_example'}}}}};
