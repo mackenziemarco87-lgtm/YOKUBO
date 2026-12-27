@@ -8,7 +8,9 @@ export function prepareLiveCheckout({ env, plan, user, origin, price, subscripti
   const config = getLiveBillingConfig(env);
   // Only the identified legacy sandbox price is ignored; unknown records block.
   const liveRecords = Array.isArray(subscriptions) ? subscriptions.filter(s => !isLegacySandboxSubscription(s)) : subscriptions;
-  return prepareCheckout({plan,user,origin,price,subscriptions:liveRecords},config,isExpectedLivePrice);
+  const params = prepareCheckout({plan,user,origin,price,subscriptions:liveRecords},config,isExpectedLivePrice);
+  if (params && env.YOKUBO_STRIPE_TAX_ENABLED === 'true') params.automatic_tax = { enabled: true };
+  return params;
 }
 
 export function prepareSandboxCheckout({ env, plan, user, origin, price, subscriptions }) {

@@ -21,7 +21,7 @@ export async function LivePlans({ user, state }: { user: PlanUser; state: PageSt
   return <main className="workspace-page">
     <header className="workspace-topbar"><Link className="yokubo-brand" href="/workspace"><span className="yokubo-mark">y</span><span>YOKUBO</span></Link><span className="workspace-account">{user.email}</span></header>
     <section className="workspace-content plans-page">
-      <div className="plans-section-heading"><div><p className="plans-kicker">FIND YOUR FIT</p><h1>Choose your YOKUBO plan</h1><p>Monthly prices include tax.</p></div></div>
+      <div className="plans-section-heading"><div><p className="plans-kicker">FIND YOUR FIT</p><h1>Choose your YOKUBO plan</h1><p>Monthly subscription prices.</p></div></div>
       {!enabled && <p className="workspace-notice">Online checkout is being prepared.</p>}
       {error && <p className="workspace-error" role="alert">Subscription information is unavailable. Please try again later.</p>}
       {state.checkout === "success" && <p className="workspace-notice" role="status">Checkout completed. Your subscription is being confirmed.</p>}
