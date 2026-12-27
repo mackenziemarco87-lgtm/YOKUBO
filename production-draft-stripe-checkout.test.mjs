@@ -12,6 +12,12 @@ test('checkout preparation binds the selected price and account to the verified 
   assert.equal(result.success_url, 'https://yokubo-tau.vercel.app/plans?checkout=success');
 });
 
+test('automatic tax requires an explicit production activation', () => {
+  assert.equal(prepareLiveCheckout(input).automatic_tax, undefined);
+  assert.equal(prepareLiveCheckout({...input, env:{...env,YOKUBO_STRIPE_TAX_ENABLED:'false'}}).automatic_tax, undefined);
+  assert.deepEqual(prepareLiveCheckout({...input, env:{...env,YOKUBO_STRIPE_TAX_ENABLED:'true'}}).automatic_tax, {enabled:true});
+});
+
 test('only the identified sandbox trial is ignored by live checkout', () => {
   const sandboxTrial={status:'trialing',stripe_price_id:'price_1UgAJMBuFp984TxnNQJI9Jn7'};
   assert.ok(prepareLiveCheckout({...input,subscriptions:[sandboxTrial]}));
