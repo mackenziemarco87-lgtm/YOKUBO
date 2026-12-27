@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createAdmin } from "@supabase/supabase-js";
-import { beginReservedCheckout, beginSandboxCheckout, recoverUncertainCheckout, recoverExpiredCheckout } from "@/production-draft/stripe-checkout.mjs";
+import { beginReservedCheckout, beginSandboxCheckout, recoverUncertainCheckout, recoverExpiredCheckout, recoverCompletedCheckout } from "@/production-draft/stripe-checkout.mjs";
 import { getSandboxBillingConfig } from "@/production-draft/stripe-sandbox-config.mjs";
 
 const prices = {
@@ -68,7 +68,7 @@ export async function startLiveCheckout(formData: FormData) {
   let destination: string | null = null;
   let expired = false;
   try {
-    const [price, lookup] = await Promise.all([stripe.prices.retrieve(priceId), supabase.from("billing_subscriptions").select("status,stripe_price_id").eq("user_id",user.id)]);
+    const [price, lookup] = await Promise.all([stripe.prices.retrieve(priceId), supabase.from("billing_subscriptions").select("stripe_subscription_id,status,stripe_price_id").eq("user_id",user.id)]);
     if (lookup.error) throw new Error("Subscription lookup failed");
     const create = (params: Record<string, unknown>, options: { idempotencyKey: string }) => stripe.checkout.sessions.create(params as Stripe.Checkout.SessionCreateParams, options);
     const attach = async (id: string, token: string, session: string) => {
@@ -83,9 +83,9 @@ export async function startLiveCheckout(formData: FormData) {
       const {data,error}=await admin.rpc("read_live_checkout_reservation",{p_user:user.id});
       if (error) throw new Error("Reservation lookup failed");
       const row=Array.isArray(data) ? data[0] : null;
-      // Never resume an existing checkout for a different plan than the one selected.
-      if (row?.request_payload?.line_items?.[0]?.price !== price.id) throw new Error("Existing checkout is for a different plan");
       if (row && !row.session_id) {
+        // An uncertain checkout must be replayed with its original price.
+        if (row.request_payload?.line_items?.[0]?.price !== price.id) throw new Error("Existing checkout is for a different plan");
         const recovered=await recoverUncertainCheckout({env:process.env,reservation:{...row,user_id:user.id},create,attach});
         if (recovered.state === "recovered" && recovered.session_id) {
           const session=await stripe.checkout.sessions.retrieve(recovered.session_id);
@@ -93,13 +93,14 @@ export async function startLiveCheckout(formData: FormData) {
         }
       } else if (row?.session_id) {
         const session=await stripe.checkout.sessions.retrieve(row.session_id);
-        if (session.livemode && session.status === "open" && session.client_reference_id === user.id && session.metadata?.reservation_token === row.token) destination=session.url;
+        if (session.livemode && session.status === "open" && session.client_reference_id === user.id && session.metadata?.reservation_token === row.token && row.request_payload?.line_items?.[0]?.price === price.id) destination=session.url;
         if (session.id === row.session_id && session.client_reference_id === user.id && session.metadata?.reservation_token === row.token) {
-          expired=await recoverExpiredCheckout({ env:process.env, session, release:async (id,token,sessionId) => {
+          const release=async (id: string,token: string,sessionId: string) => {
             const {data,error}=await admin.rpc("release_expired_live_checkout",{p_user:id,p_token:token,p_session:sessionId});
             if (error) throw new Error("Reservation release failed");
             return data === true;
-          }});
+          };
+          expired=await recoverExpiredCheckout({ env:process.env, session, release }) || await recoverCompletedCheckout({ env:process.env, session, subscriptions:lookup.data ?? [], release });
         }
       }
     }

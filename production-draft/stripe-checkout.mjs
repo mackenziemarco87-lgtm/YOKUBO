@@ -72,3 +72,15 @@ export async function recoverExpiredCheckout({ env, session, release }) {
   if (!getLiveBillingConfig(env) || session?.livemode !== true || session.mode !== 'subscription' || session.status !== 'expired' || session.payment_status !== 'unpaid' || session.subscription != null || !/^cs_live_[A-Za-z0-9]+$/.test(session.id || '') || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(session.client_reference_id || '') || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(session.metadata?.reservation_token || '')) return false;
   return (await release(session.client_reference_id, session.metadata.reservation_token, session.id)) === true;
 }
+
+// A completed session can be retired only after its exact subscription has
+// reached a terminal state in our reconciled records. The database release
+// additionally refuses to delete a reservation while any live plan blocks it.
+export async function recoverCompletedCheckout({ env, session, subscriptions, release }) {
+  const user = session?.client_reference_id, token = session?.metadata?.reservation_token;
+  const subscription = typeof session?.subscription === 'string' ? session.subscription : session?.subscription?.id;
+  const uuid = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value || '');
+  if (!getLiveBillingConfig(env) || session?.livemode !== true || session.mode !== 'subscription' || session.status !== 'complete' || !/^cs_live_[A-Za-z0-9]+$/.test(session.id || '') || !/^sub_[A-Za-z0-9]+$/.test(subscription || '') || !uuid(user) || !uuid(token) || !Array.isArray(subscriptions)) return false;
+  if (!subscriptions.some(s => s.stripe_subscription_id === subscription && ['canceled', 'incomplete_expired'].includes(s.status))) return false;
+  return (await release(user, token, session.id)) === true;
+}

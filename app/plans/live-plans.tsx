@@ -26,7 +26,7 @@ export async function LivePlans({ user, state }: { user: PlanUser; state: PageSt
       {error && <p className="workspace-error" role="alert">Subscription information is unavailable. Please try again later.</p>}
       {state.checkout === "success" && <p className="workspace-notice" role="status">Checkout completed. Your subscription is being confirmed.</p>}
       {state.checkout === "cancelled" && <p className="workspace-notice" role="status">You returned from checkout. An open session can be resumed by selecting the same plan.</p>}
-      {state.error === "checkout_expired" && <p className="workspace-notice" role="status">Your previous checkout expired. Select a plan again to start a new one.</p>}
+      {state.error === "checkout_expired" && <p className="workspace-notice" role="status">Your previous checkout has been cleared. Select a plan again to start a new one.</p>}
       {state.error && state.error !== "checkout_expired" && <p className="workspace-error" role="alert">Checkout could not be started. Please try again later or contact support.</p>}
       {hasUnresolved && <p className="workspace-notice">Your account has a subscription that needs to be managed before starting another.</p>}
       <div className="plans-grid">{cards.map(card => <section key={card.key} className={`plan-card plan-${card.key}`}>

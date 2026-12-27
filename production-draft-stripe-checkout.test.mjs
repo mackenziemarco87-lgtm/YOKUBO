@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { prepareLiveCheckout, beginReservedCheckout, recoverExpiredCheckout, recoverUncertainCheckout } from './production-draft/stripe-checkout.mjs';
+import { prepareLiveCheckout, beginReservedCheckout, recoverExpiredCheckout, recoverCompletedCheckout, recoverUncertainCheckout } from './production-draft/stripe-checkout.mjs';
 
 const env = { VERCEL_ENV:'production', YOKUBO_LIVE_BILLING_ENABLED:'true', NEXT_PUBLIC_SUPABASE_URL:'https://pwyvmcjmzfynfcdplmqx.supabase.co', YOKUBO_PUBLIC_ORIGIN:'https://yokubo-tau.vercel.app', STRIPE_SECRET_KEY:'sk_live_sample', STRIPE_LIVE_PRICE_PRO:'price_1UptMPI663ycMe12miTU3gXa', STRIPE_LIVE_PRICE_PREMIUM:'price_1UptQ3I663ycMe12FqRYCt1v', STRIPE_LIVE_PRICE_HOTEL:'price_1UptQnI663ycMe12fNaD3MtS' };
 const input = { env, plan:'pro', user:{id:'00000000-0000-0000-0000-000000000001', email:'sample@example.test'}, origin:'https://yokubo-tau.vercel.app', price:{id:env.STRIPE_LIVE_PRICE_PRO, livemode:true, active:true, currency:'eur', unit_amount:3000, tax_behavior:'inclusive', type:'recurring', recurring:{interval:'month', interval_count:1}}, subscriptions:[] };
@@ -35,6 +35,18 @@ test('only a verified expired unpaid session can release a reservation', async (
   for (const change of [{livemode:false},{status:'complete'},{status:'open'},{payment_status:'paid'},{subscription:'sub_sample'},{id:'cs_test_sample'}]) assert.equal(await recoverExpiredCheckout({env,session:{...session,...change},release}),false);
   assert.equal(releases,0);
   assert.equal(await recoverExpiredCheckout({env,session,release}),true);
+  assert.equal(releases,1);
+});
+
+test('completed checkout is released only for the matching terminal subscription', async () => {
+  const session={id:'cs_live_sample',livemode:true,mode:'subscription',status:'complete',subscription:'sub_sample',client_reference_id:input.user.id,metadata:{reservation_token:'00000000-0000-0000-0000-000000000123'}};
+  let releases=0;
+  const release=async()=>{releases++;return true;};
+  const subscriptions=[{stripe_subscription_id:'sub_sample',status:'canceled'}];
+  for (const change of [{livemode:false},{status:'open'},{subscription:'sub_other'},{client_reference_id:'bad'},{id:'cs_test_sample'}]) assert.equal(await recoverCompletedCheckout({env,session:{...session,...change},subscriptions,release}),false);
+  for (const status of ['active','trialing','past_due','incomplete','unpaid']) assert.equal(await recoverCompletedCheckout({env,session,subscriptions:[{stripe_subscription_id:'sub_sample',status}],release}),false);
+  assert.equal(releases,0);
+  assert.equal(await recoverCompletedCheckout({env,session,subscriptions,release}),true);
   assert.equal(releases,1);
 });
 
