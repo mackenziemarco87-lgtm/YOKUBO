@@ -1,0 +1,1 @@
+export function handleNotificationSchedule(options: {authorization: string | null, env?: NodeJS.ProcessEnv, runProduction: () => Promise<{state:string}>, runSandbox: () => Promise<{state:string}>}): Promise<{status:number,body:string}>;
