@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       if (error) throw new Error("Subscription claim failed");
       return typeof data === "string" ? data : null;
     },
-    retrieve: id => stripe.subscriptions.retrieve(id),
+    retrieve: id => stripe.subscriptions.retrieve(id, { expand: ["latest_invoice"] }),
     finish: async (id, lease, record) => {
       const { data, error } = await admin.rpc("finish_live_stripe_reconciliation", {
         p_subscription_id: id, p_token: lease, p_user_id: record.user_id,
