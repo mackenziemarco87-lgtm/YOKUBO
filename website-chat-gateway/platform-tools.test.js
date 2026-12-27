@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+
+test('sandbox requests and referral codes are isolated and admin-only', async () => {
+  const db = new PGlite();
+  await db.exec(`create role anon; create role authenticated; create schema auth;
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    create table auth.users(id uuid primary key, email text);
+    create table public.platform_admins(user_id uuid primary key);
+    insert into auth.users values ('11111111-1111-1111-1111-111111111111','admin@example.test'), ('22222222-2222-2222-2222-222222222222','partner@example.test'), ('33333333-3333-3333-3333-333333333333','visitor@example.test');
+    insert into public.platform_admins values ('11111111-1111-1111-1111-111111111111');`);
+  await db.exec(await readFile(new URL('../supabase/migrations/20270111000000_platform_requests.sql', import.meta.url), 'utf8'));
+  await db.exec("select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false)");
+  await db.exec("select public.submit_platform_test_request('support','Help','Test request')");
+  await assert.rejects(db.query('select * from public.admin_platform_test_requests()'), /Access denied/);
+  await assert.rejects(db.query("select public.admin_update_platform_test_request(1,'resolved')"), /Access denied/);
+  await db.exec('select public.join_test_affiliates()');
+  const partner = await db.query('select * from public.my_test_affiliate_status()');
+  const code = partner.rows[0].code;
+  await assert.rejects(db.query('select public.claim_test_referral($1)',[code]), /Invalid referral code/);
+  await db.exec("select set_config('request.jwt.claim.sub','33333333-3333-3333-3333-333333333333',false)");
+  assert.equal((await db.query("select * from public.my_platform_test_requests('support')")).rows.length,0);
+  await db.query('select public.claim_test_referral($1)',[code]);
+  await assert.rejects(db.query('select public.claim_test_referral($1)',[code]), /already recorded/);
+  await db.exec("select set_config('request.jwt.claim.sub','22222222-2222-2222-2222-222222222222',false)");
+  assert.equal(Number((await db.query('select * from public.my_test_affiliate_status()')).rows[0].referrals),1);
+  await db.exec("select set_config('request.jwt.claim.sub','11111111-1111-1111-1111-111111111111',false)");
+  assert.equal((await db.query('select * from public.admin_platform_test_requests()')).rows[0].subject,'Help');
+  await db.exec("select public.admin_update_platform_test_request(1,'resolved')");
+  assert.equal((await db.query('select * from public.admin_platform_test_requests()')).rows[0].status,'resolved');
+  await db.close();
+});

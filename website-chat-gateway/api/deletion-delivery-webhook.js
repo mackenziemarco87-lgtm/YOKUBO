@@ -38,4 +38,3 @@ export default async function handler(req, res) {
     return res.status(error ? 503 : 200).end();
   } catch { return res.status(503).end(); }
 }
-

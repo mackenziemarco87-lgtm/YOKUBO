@@ -20,3 +20,4 @@ test('claims only enabled test messages once and caps daily attempts', async () 
   assert.equal(await claim('msg-11'),false);
   await db.close();
 });
+

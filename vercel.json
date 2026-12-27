@@ -1,15 +1,14 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "functions": {
-    "api/deletion-notification-job.js": {
-      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
-    }
-  },
   "schedules": {
-    "production-deletion-notifications": {
+    "sandbox-deletion-notifications": {
       "schedule": "*/15 * * * *",
-      "function": "api/deletion-notification-job"
+      "path": "/api/deletion-notification-worker",
+      "requestMethod": "GET"
+    },
+    "live-website-rate-cleanup": {
+      "schedule": "0 3 * * *",
+      "path": "/api/live-website-maintenance",
+      "requestMethod": "GET"
     }
   }
 }

@@ -42,3 +42,4 @@ export async function replyToWhatsAppTest({ db, message, phoneId, fetchImpl = fe
     if (reservation && !finished) await db.rpc('finish_ai_answer_credit', { request_uuid:reservation, answered:false });
   }
 }
+

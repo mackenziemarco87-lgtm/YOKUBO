@@ -1,0 +1,1 @@
+export function processGmailNotification(options: { claim: () => Promise<{ id: number; request_id: number; lease_token: string } | null>; finish: (id: number, leaseToken: string, state: string, providerId: string | null, httpStatus: number | null) => Promise<boolean>; env?: NodeJS.ProcessEnv; send?: typeof fetch }): Promise<{ state: string }>;

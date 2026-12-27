@@ -1,23 +1,25 @@
-# HospitalityOS backend setup
+# YOKUBO backend setup
 
-This repository now includes a server-side chat endpoint at `/api/chat`. It is designed for Vercel Functions. GitHub Pages remains the static demo host; it cannot run this server endpoint. The website does not use this backend until its chat is connected to it in the next step.
+## Workspace foundation
 
-## Required Vercel environment variables
+The preview branch includes a Supabase migration for private hotel workspaces:
 
-After importing this repository into Vercel, add these under **Project Settings → Environment Variables**:
+`supabase/migrations/20261123190000_workspace_foundation.sql`
 
-- `OPENAI_API_KEY`: your OpenAI API key. Keep this only in Vercel's environment variables; never put it in browser code or commit it to GitHub.
-- `APP_ACCESS_PASSWORD`: a long, private password that the chat frontend will ask you for.
-- `ALLOWED_ORIGIN` (optional): an additional exact origin to allow. The endpoint already accepts the current Vercel deployment host and Vercel's stable production domain.
-- `OPENAI_MODEL` (optional): model name. If omitted, the endpoint uses `gpt-6-astra`.
+It creates the `workspaces` and `workspace_members` tables, row-level policies so members can only read workspaces they belong to, and an authenticated `create_workspace` function that creates a workspace and its owner membership together. The browser client cannot insert memberships or change member roles.
 
-Set the variables for the Production environment. After adding or changing them, create a new deployment so the function receives the updated values.
+To enable the workspace screen, run the migration in the Supabase SQL Editor. The migration is additive; it does not change the hotel demo data. Do not put a database password or Supabase secret/service-role key in the app.
 
-## What this first backend can do
+## Email setup for the preview
 
-- Accept recent chat messages at `POST /api/chat`
-- Require an app password and allow only the configured site origin
-- Call the OpenAI Responses API using a server-side key
-- Return a response based on the sample hotel snapshot in the function instructions
+The preview uses Supabase's built-in confirmation email and the existing `/auth/callback` URL. Keep that URL in **Authentication → URL Configuration → Redirect URLs**. Do not change the email templates for initial testing.
 
-The first version has no live property-system connection and cannot carry out hotel actions. Connecting the website UI to this endpoint and setting the Vercel environment variables are the next steps.
+Supabase's built-in email sender is for development and is rate-limited. It is limited to project team email addresses and currently sends up to two emails per hour. If you reach the limit, wait before trying again. Custom SMTP is for sending Auth emails to general users or for higher volume; it is optional for this preview.
+
+Once the email is confirmed, sign in and open `/workspace` to create the first hotel workspace.
+
+## Existing hospitality chat endpoint
+
+The repository also includes a server-side chat endpoint at `/api/chat`. GitHub Pages hosts the static hotel demo and cannot run this server endpoint. The website does not use this backend until its chat is connected to it.
+
+The chat endpoint expects `OPENAI_API_KEY` in Vercel environment variables. Keep that key on the server only. If OpenAI usage limits are reached, the demo can continue using its fixed sample replies.

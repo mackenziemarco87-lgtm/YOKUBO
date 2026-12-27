@@ -24,3 +24,4 @@ test('an active worker records one accepted email and then stops on an empty que
   assert.equal(result.state, 'idle'); assert.equal(claimed, 2); assert.equal(finished, 1); assert.equal(sent, 1);
 });
 
+
