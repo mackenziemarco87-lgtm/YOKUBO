@@ -14,3 +14,9 @@ export function recoverExpiredCheckout(options: {
   env: NodeJS.ProcessEnv; session: unknown;
   release: (user: string, token: string, session: string) => Promise<boolean>;
 }): Promise<boolean>;
+
+export function recoverSandboxCheckout(options: {
+  env: NodeJS.ProcessEnv; userId: string; reservation: unknown; session: unknown; records: unknown[];
+  retrieveSubscription: (id: string) => Promise<unknown>;
+  release: (user: string, token: string, session: string) => Promise<boolean>;
+}): Promise<boolean>;
