@@ -28,7 +28,7 @@ export async function startSandboxReservedCheckout(formData: FormData) {
   try {
     const [price,records]=await Promise.all([stripe.prices.retrieve(config.prices[plan]),db.from("billing_subscriptions").select("stripe_subscription_id,status").eq("user_id",user.id)]);
     if(records.error) throw new Error("Subscription lookup failed");
-    const begin=()=>beginSandboxCheckout({env:process.env,plan,user:{id:user.id,email:user.email},origin:(await headers()).get("origin"),price,subscriptions:records.data ?? [],
+    const begin=async()=>beginSandboxCheckout({env:process.env,plan,user:{id:user.id,email:user.email},origin:(await headers()).get("origin"),price,subscriptions:records.data ?? [],
       claim:async(id,params)=>{const {data,error}=await admin.rpc("claim_sandbox_checkout",{p_user:id,p_request:params});if(error)throw new Error("Claim failed");return typeof data==="string"?data:null;},
       create:(params,options)=>stripe.checkout.sessions.create(params as Stripe.Checkout.SessionCreateParams,options),
       attach:async(id,token,session)=>{const {data,error}=await admin.rpc("attach_sandbox_checkout_session",{p_user:id,p_token:token,p_session:session});if(error)throw new Error("Attach failed");return data===true;}
