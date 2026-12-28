@@ -69,3 +69,24 @@ export async function recoverExpiredCheckout({ env, session, release }) {
   if (!getLiveBillingConfig(env) || session?.livemode !== true || session.mode !== 'subscription' || session.status !== 'expired' || session.payment_status !== 'unpaid' || session.subscription != null || !/^cs_live_[A-Za-z0-9]+$/.test(session.id || '') || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(session.client_reference_id || '') || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(session.metadata?.reservation_token || '')) return false;
   return (await release(session.client_reference_id, session.metadata.reservation_token, session.id)) === true;
 }
+
+// Release only a verified, terminal sandbox reservation; unknown outcomes remain blocked.
+export async function recoverSandboxCheckout({env, userId, reservation, session, records, retrieveSubscription, release}) {
+  const uuid = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value || '');
+  if (!getSandboxBillingConfig(env) || !uuid(userId) || !uuid(reservation?.token) ||
+      !/^cs_test_[A-Za-z0-9]+$/.test(reservation?.session_id || '') || session?.id !== reservation.session_id ||
+      session.livemode !== false || session.mode !== 'subscription' || session.client_reference_id !== userId ||
+      session.metadata?.reservation_token !== reservation.token || !Array.isArray(records)) return false;
+  if (session.status === 'expired' && session.payment_status === 'unpaid' && session.subscription == null) {
+    return (await release(userId, reservation.token, session.id)) === true;
+  }
+  if (session.status !== 'complete' || !['paid','no_payment_required'].includes(session.payment_status) ||
+      typeof session.subscription !== 'string' || !/^sub_[A-Za-z0-9]+$/.test(session.subscription)) return false;
+  const record = records.find(r => r.stripe_subscription_id === session.subscription);
+  if (!record || !['canceled','incomplete_expired'].includes(record.status)) return false;
+  const subscription = await retrieveSubscription(session.subscription);
+  if (subscription?.id !== session.subscription || subscription.livemode !== false ||
+      subscription.metadata?.supabase_user_id !== userId || subscription.status !== record.status ||
+      typeof session.customer !== 'string' || subscription.customer !== session.customer) return false;
+  return (await release(userId, reservation.token, session.id)) === true;
+}
