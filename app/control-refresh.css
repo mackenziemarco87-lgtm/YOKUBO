@@ -1,0 +1,195 @@
+/* Shared controls: clear, tactile surfaces for YOKUBO's navigation and forms. */
+.platform-sidebar {
+  background: #101b2c;
+  border-right: 1px solid #34445a;
+  box-shadow: 8px 0 24px rgba(2, 8, 20, .22);
+  scrollbar-color: #60728a transparent;
+}
+.platform-sidebar-brand { color: #f2f6fc; letter-spacing: -.3px; }
+.platform-sidebar-brand span {
+  border-radius: 9px;
+  background: #285d99;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 2px 5px rgba(0,0,0,.24);
+}
+.platform-sidebar-caption, .platform-nav-section h2, .platform-hotel-menu > p {
+  color: #a7b8cc;
+  letter-spacing: .1em;
+}
+.platform-nav-section { margin-bottom: 22px; }
+.platform-hotel-menu { padding: 9px; background: #142237; border: 1px solid #34485f; border-radius: 12px; }
+.platform-sidebar :is(.platform-nav-item, .platform-hotel-link) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 4px 0;
+  padding: 9px 10px;
+  color: #e0e9f4;
+  background: #1b2b40;
+  border: 1px solid #344a63;
+  border-radius: 9px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 2px 3px rgba(0,0,0,.14);
+  text-decoration: none;
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.platform-sidebar .platform-nav-item small { color: #b6c4d5; line-height: 1.35; }
+.platform-sidebar :is(.platform-nav-item, .platform-hotel-link):hover {
+  color: #fff;
+  background: #263d58;
+  border-color: #6280a3;
+}
+.platform-sidebar :is(.platform-nav-item, .platform-hotel-link):active {
+  background: #14283e;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.23);
+}
+.platform-sidebar :is(.platform-nav-item, .platform-hotel-link).is-active {
+  color: #fff;
+  background: #264c75;
+  border-color: #80aee0;
+  box-shadow: inset 3px 0 0 #9ac9ff, 0 2px 4px rgba(0,0,0,.18);
+}
+.platform-sidebar .platform-nav-symbol {
+  display: inline-flex;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  color: #c9def7;
+  background: #233a55;
+  border: 1px solid #45617e;
+  border-radius: 7px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+.platform-sidebar .platform-nav-symbol svg { display: block; width: 18px; height: 18px; }
+.platform-sidebar :is(.platform-nav-item, .platform-hotel-link).is-active .platform-nav-symbol {
+  color: #fff;
+  background: #376a9e;
+  border-color: #7ba8d5;
+}
+.platform-sidebar .platform-nav-upcoming { opacity: .8; box-shadow: none; }
+.platform-credits { background: #17273a; border-color: #40546d; border-radius: 10px; }
+.platform-credits a { color: #a9d2ff; font-weight: 700; }
+.platform-menu-toggle {
+  color: #f2f6fc;
+  background: #15243a;
+  border-bottom: 1px solid #40536b;
+  font-weight: 700;
+}
+.platform-menu-toggle svg { display: inline-block; vertical-align: middle; margin-right: 9px; }
+
+/* Shared action surfaces. Preview-widget controls keep their own branding. */
+:is(.workspace-action, .agent-save-button, .hotel-form-save, .tool-button, .plan-button, .signin-submit, .deletion-button):not(:disabled),
+:is(.platform-tool, .admin-page, .plans-page) button:not([class]) {
+  border: 1px solid #174b93;
+  border-radius: 8px;
+  color: #fff;
+  background: #245fb5;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 4px rgba(0,0,0,.2);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+:is(.workspace-action, .agent-save-button, .hotel-form-save, .tool-button, .plan-button, .signin-submit, .deletion-button):not(:disabled):hover,
+:is(.platform-tool, .admin-page, .plans-page) button:not([class]):not(:disabled):hover {
+  color: #fff;
+  background: #194f9d;
+  border-color: #123d7d;
+}
+:is(.workspace-action, .agent-save-button, .hotel-form-save, .tool-button, .plan-button, .signin-submit, .deletion-button):not(:disabled):active,
+:is(.platform-tool, .admin-page, .plans-page) button:not([class]):not(:disabled):active {
+  background: #164789;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.24);
+}
+:is(.workspace-action, .agent-save-button, .hotel-form-save, .tool-button, .plan-button, .signin-submit, .deletion-button):disabled,
+:is(.platform-tool, .admin-page, .plans-page) button:not([class]):disabled {
+  color: #c0c9d5;
+  background: #465365;
+  border-color: #58677a;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+:is(.workspace-secondary-action, .hotel-request-action, .settings-secondary, .appearance-choice, .agent-test-suggestions button) {
+  border: 1px solid #566e88;
+  border-radius: 8px;
+  color: #edf4fc;
+  background: #263a52;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 3px rgba(0,0,0,.14);
+}
+:is(.workspace-secondary-action, .hotel-request-action, .settings-secondary, .appearance-choice, .agent-test-suggestions button):hover {
+  color: #fff;
+  background: #324c6a;
+  border-color: #91aac6;
+}
+:is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid #a7d5ff;
+  outline-offset: 3px;
+}
+
+html[data-appearance="light"] .platform-sidebar {
+  background: #f3f6fa;
+  border-color: #c6d1de;
+  box-shadow: 8px 0 24px rgba(34, 55, 80, .1);
+}
+html[data-appearance="light"] .platform-sidebar .platform-sidebar-brand { color: #1b304a; }
+html[data-appearance="light"] .platform-sidebar :is(.platform-sidebar-caption, .platform-nav-section h2, .platform-hotel-menu > p) { color: #53677d; }
+html[data-appearance="light"] .platform-sidebar .platform-hotel-menu { background: #e8eef5; border-color: #c4d1df; }
+html[data-appearance="light"] .platform-sidebar :is(.platform-nav-item, .platform-hotel-link) {
+  color: #203850;
+  background: #fff;
+  border-color: #c3d0df;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 3px rgba(36, 57, 82, .08);
+}
+html[data-appearance="light"] .platform-sidebar .platform-nav-item small { color: #4b6176; }
+html[data-appearance="light"] .platform-sidebar :is(.platform-nav-item, .platform-hotel-link):hover {
+  color: #102b49;
+  background: #e8f1fb;
+  border-color: #83a5c9;
+}
+html[data-appearance="light"] .platform-sidebar :is(.platform-nav-item, .platform-hotel-link).is-active {
+  color: #12385f;
+  background: #d7e9fc;
+  border-color: #6b9ed0;
+  box-shadow: inset 3px 0 0 #286cb4, 0 2px 3px rgba(36,57,82,.08);
+}
+html[data-appearance="light"] .platform-sidebar .platform-nav-symbol {
+  color: #28557e;
+  background: #e8f0f9;
+  border-color: #bdcfe1;
+  box-shadow: none;
+}
+html[data-appearance="light"] .platform-sidebar :is(.platform-nav-item, .platform-hotel-link).is-active .platform-nav-symbol {
+  color: #174a7a;
+  background: #c4ddf8;
+  border-color: #8eb6de;
+}
+html[data-appearance="light"] :is(.workspace-secondary-action, .hotel-request-action, .settings-secondary, .appearance-choice, .agent-test-suggestions button) {
+  color: #173c60;
+  background: #f5f8fc;
+  border-color: #9aafc4;
+}
+html[data-appearance="light"] :is(.workspace-secondary-action, .hotel-request-action, .settings-secondary, .appearance-choice, .agent-test-suggestions button):hover {
+  color: #102e4c;
+  background: #e0edf9;
+  border-color: #6f91b2;
+}
+html[data-appearance="light"] :is(a, button, input, select, textarea):focus-visible { outline-color: #225ea8; }
+@media (prefers-reduced-motion: reduce) {
+  .platform-sidebar :is(.platform-nav-item, .platform-hotel-link),
+  :is(.workspace-action, .agent-save-button, .hotel-form-save, .tool-button, .plan-button, .signin-submit, .deletion-button) { transition: none; }
+}
+
+/* Keep the selected appearance visible and make icon-only controls tangible. */
+.appearance-choice.selected { color: #fff; background: #264c75; border-color: #9ac9ff; }
+html[data-appearance="light"] .appearance-choice.selected { color: #12385f; background: #cfe4fa; border-color: #4b83ba; }
+.signin-password-toggle { border: 1px solid #536a84; border-radius: 6px; background: #263a52; color: #edf4fc; }
+html[data-appearance="light"] .signin-password-toggle { color: #173c60; background: #f5f8fc; border-color: #9aafc4; }
+
+/* Match the button finish in route-specific stylesheets as well. */
+html :is(.signin-page .signin-submit, .plan-card .plan-button):not(:disabled) {
+  color: #fff; background: #245fb5; border: 1px solid #174b93;
+  border-radius: 8px; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 4px rgba(0,0,0,.2);
+}
+html :is(.signin-page .signin-submit, .plan-card .plan-button):not(:disabled):hover { color: #fff; background: #194f9d; border-color: #123d7d; }
+html .settings-card button.settings-secondary { color: #edf4fc; background: #263a52; border-color: #566e88; }
+html[data-appearance="light"] .settings-card button.settings-secondary { color: #173c60; background: #f5f8fc; border-color: #9aafc4; }
