@@ -245,3 +245,23 @@ html[data-appearance="light"] .integrations-page .integration-card p { color:#3e
 html[data-appearance="light"] .integrations-page .integration-card a { color:#174f95; }
 html[data-appearance="light"] .integrations-page .integration-status { color:#284866; border-color:#9cabbc; }
 @media(max-width:760px) { .signin-intro h1 { font-size:clamp(34px,9vw,46px); } .integrations-page .integrations-hero { padding:24px; } }
+
+/* Light workspace surfaces inspired by the YOKUBO reference. */
+html[data-appearance="light"] :is(.workspace-page, .signin-page) { background:#f5f7fb; color:#142746; }
+html[data-appearance="light"] :is(.platform-sidebar, .workspace-topbar, .platform-menu-toggle) { background:#fff; border-color:#dbe3ee; color:#142746; }
+html[data-appearance="light"] .platform-sidebar { box-shadow:2px 0 12px #1632560a; }
+html[data-appearance="light"] .platform-sidebar-brand, html[data-appearance="light"] .yokubo-brand { color:#102447; }
+html[data-appearance="light"] .platform-sidebar-brand span, html[data-appearance="light"] .yokubo-mark { background:#1259d7; color:#fff; box-shadow:none; }
+html[data-appearance="light"] .platform-sidebar :is(.platform-nav-item, .platform-hotel-link) { background:#fff; border:1px solid #e0e7f0; border-radius:10px; color:#1b3153; box-shadow:0 2px 8px #17345b0a; }
+html[data-appearance="light"] .platform-sidebar :is(.platform-nav-item, .platform-hotel-link):hover { background:#eff5ff; border-color:#9bbdec; }
+html[data-appearance="light"] .platform-sidebar :is(.platform-nav-item, .platform-hotel-link).is-active { background:#1458d4; border-color:#1458d4; color:#fff; box-shadow:0 4px 12px #1458d42b; }
+html[data-appearance="light"] .platform-sidebar :is(.platform-nav-item, .platform-hotel-link).is-active :is(strong,small,svg) { color:#fff; }
+html[data-appearance="light"] .platform-sidebar :is(.platform-nav-item, .platform-hotel-link).is-active svg { stroke:#fff; }
+html[data-appearance="light"] .platform-sidebar :is(.platform-nav-item, .platform-hotel-link) svg { color:#2559a9; }
+html[data-appearance="light"] .workspace-hub .hub-hero { background:#fff; border-color:#dfe6f0; box-shadow:0 8px 22px #1c3b6610; }
+html[data-appearance="light"] .workspace-hub .hub-hero-copy h1 { color:#102447!important; }
+html[data-appearance="light"] .workspace-hub .hub-primary { background:#1458d4; border-color:#1458d4; color:#fff; }
+html[data-appearance="light"] .workspace-hub .hub-secondary { background:#fff; border-color:#bccbdd; color:#16325a; }
+html[data-appearance="light"] .workspace-hub :is(.workspace-card,.workspace-create-card) { background:#fff; border:1px solid #dfe6f0; border-radius:12px; box-shadow:0 7px 20px #1c3b660d; }
+html[data-appearance="light"] .workspace-hub .workspace-card-link:hover { border-color:#8eafe0; background:#f9fbff; }
+html[data-appearance="light"] .workspace-hub .hub-count { background:#e5efff; border-color:#d1e2fb; color:#164da8; }
