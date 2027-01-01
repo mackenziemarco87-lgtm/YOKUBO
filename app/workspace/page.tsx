@@ -34,6 +34,22 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
     ? await supabase.from("hotel_agents").select("id,name,workspace_id").in("workspace_id", agentWorkspaceIds).order("name").limit(500)
     : { data: [], error: null };
 
+  // Read dashboard totals only for workspace managers. A missing or restricted
+  // result is shown as unavailable, rather than represented as zero.
+  const metricPairs = await Promise.all(workspaces.slice(0, 30).map(async workspace => {
+    if (!workspace.access_allowed || !["owner", "admin"].includes(workspace.role)) {
+      return [workspace.id, { team: null, agents: null, conversations: null }] as const;
+    }
+    const [team, agents, performance] = await Promise.all([
+      supabase.from("workspace_members").select("user_id", { count: "exact", head: true }).eq("workspace_id", workspace.id),
+      supabase.from("hotel_agents").select("id", { count: "exact", head: true }).eq("workspace_id", workspace.id),
+      supabase.rpc("sandbox_workspace_performance", { target_workspace: workspace.id }),
+    ]);
+    const conversations = performance.error ? null : (performance.data ?? []).reduce((total: number, row: { conversations: number | string }) => total + Number(row.conversations || 0), 0);
+    return [workspace.id, { team: team.error ? null : team.count, agents: agents.error ? null : agents.count, conversations }] as const;
+  }));
+  const workspaceMetrics = Object.fromEntries(metricPairs);
+
   const databaseSetupNeeded =
     params.setup === "database" ||
     workspaceReadError?.code === "42P01" ||
@@ -47,6 +63,7 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
           <span className="yokubo-mark">y</span>
           <span>YOKUBO</span>
         </Link>
+        <div id="workspace-search-slot" className="workspace-search-slot" />
         <span className="workspace-account">{user.email}</span>
       </header>
 
@@ -56,7 +73,7 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
           <h1 id="workspace-title">{workspaces.length ? "Your workspaces" : "Set up your workspace"}</h1>
           <p>Manage your business, team and assistants in one place.</p>
           <div className="hub-hero-actions"><a href="#your-workspaces" className="hub-primary">View workspaces</a><a href="#create-title" className="hub-secondary">Create workspace</a></div>
-        </div></header>
+        </div><div className="hub-illustration" aria-hidden="true"><div className="hub-illustration-sheet"><i /><i /><i /><i /></div></div></header>
         <div className="hub-section-heading" id="your-workspaces"><div><p className="hub-kicker">WORKSPACES</p><h2>Your workspaces</h2><p>Choose a workspace to continue.</p></div><span className="hub-count">{workspaceReadError ? "Unavailable" : `${workspaces.length} ${workspaces.length === 1 ? "workspace" : "workspaces"}`}</span></div>
         {params.invitation === "error" && <p className="workspace-error" role="alert">This invitation could not be accepted. Check you signed in with the invited and verified email.</p>}
         {params.invitation === "limit" && <p className="workspace-error" role="alert">This workspace’s free trial has reached its team limit. Ask its owner for help.</p>}
@@ -124,6 +141,7 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
             <WorkspaceSearch
               workspaces={workspaces.map(workspace => ({ ...workspace, roleLabel: teamRoleLabel(workspace.role ?? "member") }))}
               agents={visibleAgents ?? []}
+              metrics={workspaceMetrics}
               workspacesUnavailable={Boolean(workspaceReadError)}
               agentsUnavailable={Boolean(agentsError || workspaceReadError)}
             />
