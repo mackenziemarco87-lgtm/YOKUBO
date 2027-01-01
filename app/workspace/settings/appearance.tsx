@@ -24,5 +24,5 @@ export function AppearanceSettings() {
   const [saved, setSaved] = useState(true);
   useEffect(() => { setValue(savedAppearance()); }, []);
   function change(next: Appearance) { setValue(next); applyTheme(next); try { localStorage.setItem(key, next); setSaved(true); } catch { setSaved(false); } }
-  return <div><div className="appearance-options" role="group" aria-label="Appearance">{(["light", "dark", "system"] as const).map(option => <button key={option} type="button" className={`appearance-choice${value === option ? " selected" : ""}`} aria-pressed={value === option} onClick={() => change(option)}>{option === "light" ? "☀ Light" : option === "dark" ? "☾ Dark" : "◐ Match device"}</button>)}</div><p>{saved ? "Saved on this browser and device." : "This browser couldn’t save your preference."}</p></div>;
+  return <div><div className="appearance-options" role="group" aria-label="Appearance">{(["light", "dark", "system"] as const).map(option => <button key={option} type="button" className={`appearance-choice${value === option ? " selected" : ""}`} aria-pressed={value === option} onClick={() => change(option)}>{option === "light" ? "Light" : option === "dark" ? "Dark" : "Match device"}</button>)}</div><p>{saved ? "Saved on this browser and device." : "This browser couldn’t save your preference."}</p></div>;
 }
