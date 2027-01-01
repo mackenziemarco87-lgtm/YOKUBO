@@ -8,7 +8,7 @@ export function UiIcon({ name }: { name: IconName }) {
     star: <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" />,
     building: <><rect x="4" y="3" width="16" height="18" rx="1" /><path d="M8 7h2m4 0h2m-8 4h2m4 0h2m-4 10v-5h3v5" /></>,
     message: <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3V6a2 2 0 0 1 1-2Z" />,
-    agents: <><rect x="4" y="7" width="16" height="13" rx="3" /><path d="M12 3v4m-4 5h.01M16 12h.01M9 16h6" /></>,
+    agents: <><rect x="4" y="5" width="16" height="14" rx="2" /><path d="M8 9h8M8 13h8M8 17h5" /></>,
     save: <><path d="M5 3h12l3 3v15H4V3h1Z" /><path d="M8 3v6h8V3M8 21v-8h8v8" /></>,
     arrow: <path d="M4 12h16m-5-5 5 5-5 5" />,
     check: <path d="m5 12 4 4L19 6" />,
