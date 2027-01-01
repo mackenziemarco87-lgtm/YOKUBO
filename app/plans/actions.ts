@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createAdmin } from "@supabase/supabase-js";
-import { beginReservedCheckout, beginSandboxCheckout, recoverUncertainCheckout, recoverExpiredCheckout, recoverSandboxCheckout } from "@/production-draft/stripe-checkout.mjs";
+import { beginReservedCheckout, beginSandboxCheckout, recoverUncertainCheckout, recoverExpiredCheckout, recoverSandboxCheckout, recoverUncertainSandboxCheckout } from "@/production-draft/stripe-checkout.mjs";
 import { getSandboxBillingConfig } from "@/production-draft/stripe-sandbox-config.mjs";
 
 const prices = {
@@ -29,10 +29,11 @@ export async function startSandboxReservedCheckout(formData: FormData) {
     const [price,records]=await Promise.all([stripe.prices.retrieve(config.prices[plan]),db.from("billing_subscriptions").select("stripe_subscription_id,status").eq("user_id",user.id)]);
     if(records.error) throw new Error("Subscription lookup failed");
     const email=user.email;
+    const create=(params:Record<string,unknown>,options:{idempotencyKey:string})=>stripe.checkout.sessions.create(params as Stripe.Checkout.SessionCreateParams,options);
+    const attach=async(id:string,token:string,session:string)=>{const {data,error}=await admin.rpc("attach_sandbox_checkout_session",{p_user:id,p_token:token,p_session:session});if(error)throw new Error("Attach failed");return data===true;};
     const begin=async()=>beginSandboxCheckout({env:process.env,plan,user:{id:user.id,email},origin:(await headers()).get("origin"),price,subscriptions:records.data ?? [],
       claim:async(id,params)=>{const {data,error}=await admin.rpc("claim_sandbox_checkout",{p_user:id,p_request:params});if(error)throw new Error("Claim failed");return typeof data==="string"?data:null;},
-      create:(params,options)=>stripe.checkout.sessions.create(params as Stripe.Checkout.SessionCreateParams,options),
-      attach:async(id,token,session)=>{const {data,error}=await admin.rpc("attach_sandbox_checkout_session",{p_user:id,p_token:token,p_session:session});if(error)throw new Error("Attach failed");return data===true;}
+      create,attach
     });
     const result=await begin();
     if(result.state==="created") destination=result.url ?? null;
@@ -40,7 +41,13 @@ export async function startSandboxReservedCheckout(formData: FormData) {
       const {data,error}=await admin.rpc("read_sandbox_checkout_reservation",{p_user:user.id});
       if(error)throw new Error("Reservation lookup failed");
       const row=Array.isArray(data)?data[0]:null;
-      if(row?.session_id) {
+      if(row && !row.session_id && row.request_payload?.line_items?.[0]?.price===price.id) {
+        const recovered=await recoverUncertainSandboxCheckout({env:process.env,reservation:{...row,user_id:user.id},create,attach});
+        if(recovered.state==="recovered" && recovered.session_id) {
+          const session=await stripe.checkout.sessions.retrieve(recovered.session_id);
+          if(session.id===recovered.session_id && session.livemode===false && session.mode==="subscription" && session.status==="open" && session.client_reference_id===user.id && session.metadata?.reservation_token===row.token) destination=session.url;
+        }
+      } else if(row?.session_id) {
         const session=await stripe.checkout.sessions.retrieve(row.session_id);
         if(row.request_payload?.line_items?.[0]?.price===price.id && !session.livemode && session.status==="open" && session.client_reference_id===user.id && session.metadata?.reservation_token===row.token) destination=session.url;
         if (!destination) {
