@@ -20,3 +20,5 @@ export function recoverSandboxCheckout(options: {
   retrieveSubscription: (id: string) => Promise<unknown>;
   release: (user: string, token: string, session: string) => Promise<boolean>;
 }): Promise<boolean>;
+
+export const recoverUncertainSandboxCheckout: typeof recoverUncertainCheckout;
