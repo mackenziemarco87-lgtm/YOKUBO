@@ -1,0 +1,20 @@
+/* Editable business information */
+.knowledge-editor > p { line-height:1.55; }
+.knowledge-templates { margin:18px 0; padding:16px; border:1px solid #3b5068; border-radius:10px; background:#172538; color:#dce7f4; }
+.knowledge-templates strong { color:#f4f7fb; }
+.knowledge-templates p { margin:8px 0 0; line-height:1.55; }
+.knowledge-section { display:grid; gap:9px; padding:16px; border:1px solid #3b5068; border-radius:10px; background:#172538; }
+.knowledge-section-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:10px; }
+.knowledge-section-heading label { color:#e7eef8; font-weight:700; }
+.knowledge-section-heading p { margin:6px 0 0; color:#b8c8d8; font-size:12px; }
+.knowledge-section-heading button { min-height:36px; padding:7px 12px; border:1px solid #607993; border-radius:7px; background:#243c59; color:#fff; font:inherit; cursor:pointer; }
+.knowledge-section-heading button:disabled { background:#283547; border-color:#3a495c; color:#b9c5d3; cursor:not-allowed; }
+.knowledge-section textarea { width:100%; min-height:100px; padding:10px 12px; border:1px solid #758aa2; border-radius:8px; background:#102036; color:#fff; font:inherit; resize:vertical; }
+.knowledge-section :is(button,textarea):focus-visible { outline:3px solid #8cc9ff; outline-offset:3px; }
+html[data-appearance="light"] .knowledge-templates,html[data-appearance="light"] .knowledge-section { background:#f7faff; border-color:#dce6f2; color:#435a74; }
+html[data-appearance="light"] .knowledge-templates strong,html[data-appearance="light"] .knowledge-section-heading label { color:#193451; }
+html[data-appearance="light"] .knowledge-section-heading p { color:#52647c; }
+html[data-appearance="light"] .knowledge-section textarea { background:#fff; border-color:#aebed1; color:#142746; }
+html[data-appearance="light"] .knowledge-section-heading button { background:#fff; border-color:#b9c9dc; color:#244b7d; }
+html[data-appearance="light"] .knowledge-section-heading button:disabled { background:#e4e9ef; border-color:#ccd5df; color:#596b7d; }
+html[data-appearance="light"] .knowledge-section :is(button,textarea):focus-visible { outline-color:#155bd4; }
