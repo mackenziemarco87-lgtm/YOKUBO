@@ -215,3 +215,33 @@ html[data-appearance="light"] .workspace-hub .hub-hero-copy h1 { color:#18293c!i
 html[data-appearance="light"] .workspace-hub .hub-hero-copy>p:not(.hub-kicker), html[data-appearance="light"] .workspace-hub .hub-kicker { color:#3e526a; }
 html[data-appearance="light"] .workspace-hub .hub-secondary { background:#fff; border-color:#9cabbc; color:#233b56; }
 @media(max-width:700px) { .workspace-hub .hub-hero { padding:24px; } .workspace-hub .hub-hero-copy>p:not(.hub-kicker) { max-width:none; } }
+
+/* Consistent, low-distraction surfaces for sign-in and setup. */
+.signin-intro h1 { font-size:clamp(34px,4.5vw,52px); line-height:1.12; letter-spacing:-.025em; }
+.signin-intro .eyebrow { color:#b8c9dc; letter-spacing:.08em; }
+.signin-card { border:1px solid #3c526d; border-radius:14px; background:#172538; box-shadow:0 12px 30px #00000028; }
+.signin-card:before { display:none; }
+.signin-header .preview-label { color:#c0cfdf; border-color:#53677d; background:#1b2b40; letter-spacing:.06em; }
+.integrations-page .integrations-hero { padding:32px; border:1px solid #35485f; border-radius:12px; background:#172538; }
+.integrations-page .integrations-hero h1 { color:#f5f7fb; font-size:clamp(30px,4vw,40px); }
+.integrations-page .integrations-kicker { color:#adbed1!important; letter-spacing:.08em; }
+.integrations-page .integrations-hero > p:last-child { color:#c3cfdd; }
+.integrations-page .integration-card { border:1px solid #35485f; border-radius:12px; background:#172538; }
+.integrations-page .integration-mark { border:1px solid #56718c; border-radius:9px; background:#243c59; color:#e6eef8; font-size:18px; }
+.integrations-page .integration-card a { color:#b7d7ff; }
+.creator-journey { border:1px solid #3b5068; border-radius:12px; background:#172538; }
+.creator-journey .journey-number { border-radius:8px; background:#dbe8f6; color:#193451; }
+html[data-appearance="light"] .signin-card,
+html[data-appearance="light"] .integrations-page .integrations-hero,
+html[data-appearance="light"] .integrations-page .integration-card,
+html[data-appearance="light"] .creator-journey { background:#fff; border-color:#c8d3df; box-shadow:none; }
+html[data-appearance="light"] .signin-intro .eyebrow,
+html[data-appearance="light"] .integrations-page .integrations-kicker { color:#435a74!important; }
+html[data-appearance="light"] .integrations-page .integrations-hero h1,
+html[data-appearance="light"] .integrations-page .integration-card h2,
+html[data-appearance="light"] .creator-journey-heading h4 { color:#18293c; }
+html[data-appearance="light"] .integrations-page .integrations-hero > p:last-child,
+html[data-appearance="light"] .integrations-page .integration-card p { color:#3e526a; }
+html[data-appearance="light"] .integrations-page .integration-card a { color:#174f95; }
+html[data-appearance="light"] .integrations-page .integration-status { color:#284866; border-color:#9cabbc; }
+@media(max-width:760px) { .signin-intro h1 { font-size:clamp(34px,9vw,46px); } .integrations-page .integrations-hero { padding:24px; } }
