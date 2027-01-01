@@ -8,7 +8,7 @@ function applyTheme(value: Appearance) {
   document.documentElement.dataset.appearance = light ? "light" : "dark";
 }
 function savedAppearance(): Appearance {
-  try { const value = localStorage.getItem(key); return value === "light" || value === "system" ? value : "dark"; } catch { return "dark"; }
+  try { const value = localStorage.getItem(key); return value === "light" || value === "dark" || value === "system" ? value : "light"; } catch { return "light"; }
 }
 export function AppearanceProvider() {
   useEffect(() => {
@@ -20,7 +20,7 @@ export function AppearanceProvider() {
   return null;
 }
 export function AppearanceSettings() {
-  const [value, setValue] = useState<Appearance>("dark");
+  const [value, setValue] = useState<Appearance>("light");
   const [saved, setSaved] = useState(true);
   useEffect(() => { setValue(savedAppearance()); }, []);
   function change(next: Appearance) { setValue(next); applyTheme(next); try { localStorage.setItem(key, next); setSaved(true); } catch { setSaved(false); } }
