@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 import Link from "next/link";
+import { UiIcon } from "../../ui-icon";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAgent } from "./actions";
@@ -27,15 +28,15 @@ export default async function HotelAgents({ params, searchParams }: { params: Pr
     <section className="workspace-content agent-studio">
       <Link className="agent-breadcrumb" href={`/workspace/${id}`}>← {workspace.name}</Link>
       <div className="agent-heading">
-        <div><p className="agent-overline"><span aria-hidden="true">✦</span> YOUR AGENT STUDIO</p>
+        <div><p className="agent-overline"><span aria-hidden="true"><UiIcon name="agents" /></span> YOUR AGENT STUDIO</p>
           <h1>Your agent workspace<span className="agent-heading-dot">.</span></h1>
           <p>Build assistants for any business, add their knowledge, and test how they respond.</p></div>
         {editable && !error && <a className="agent-create-link" href="#create-agent"><span aria-hidden="true">＋</span> Create agent</a>}
       </div>
       <div className="agent-summary" aria-label="Agent Studio overview">
-        <div><span className="agent-summary-icon" aria-hidden="true">✧</span><span><strong>{error ? "—" : agents?.length ?? 0}</strong><small>Saved agents</small></span></div>
-        <div><span className="agent-summary-icon" aria-hidden="true">◌</span><span><strong>Test chat</strong><small>Try your agent</small></span></div>
-        <div><span className="agent-summary-icon" aria-hidden="true">⌂</span><span><strong>{workspace.name}</strong><small>Workspace</small></span></div>
+        <div><span className="agent-summary-icon" aria-hidden="true"><UiIcon name="agents" /></span><span><strong>{error ? "—" : agents?.length ?? 0}</strong><small>Saved agents</small></span></div>
+        <div><span className="agent-summary-icon" aria-hidden="true"><UiIcon name="message" /></span><span><strong>Test chat</strong><small>Try your agent</small></span></div>
+        <div><span className="agent-summary-icon" aria-hidden="true"><UiIcon name="building" /></span><span><strong>{workspace.name}</strong><small>Workspace</small></span></div>
       </div>
       <section className="creator-next" aria-label="Getting started">
         <div><p className="agent-overline">YOUR CREATOR WORKFLOW</p><h2>From idea to assistant</h2><p>Follow the steps on each agent below: create, teach, test, preview and review.</p></div>
@@ -53,7 +54,7 @@ export default async function HotelAgents({ params, searchParams }: { params: Pr
         </div></section>
         {editable ? <section id="create-agent" className="agent-create-section" aria-labelledby="create-agent-title">
           <div className="agent-form-intro">
-            <span className="agent-form-emblem" aria-hidden="true">✦</span>
+            <span className="agent-form-emblem" aria-hidden="true"><UiIcon name="agents" /></span>
             <div><p className="agent-overline">YOUR NEXT ASSISTANT</p><h2 id="create-agent-title">Create an agent</h2><p>Start with the basics. Give your assistant a name and a purpose.</p></div>
           </div>
           <form action={createAgent} className="agent-builder-form">
@@ -63,7 +64,7 @@ export default async function HotelAgents({ params, searchParams }: { params: Pr
               <div className="agent-field"><label htmlFor="agent-job"><span aria-hidden="true">02</span> Its role</label><p id="agent-job-help">What will this agent help with?</p><input id="agent-job" name="job" maxLength={120} required placeholder="e.g. Answer customer questions" aria-describedby="agent-job-help" /></div>
             </div>
             <div className="agent-field agent-instructions-field"><label htmlFor="agent-instructions"><span aria-hidden="true">03</span> Instructions</label><p id="agent-instructions-help">Describe how it should speak and when it should ask a person for help.</p><textarea id="agent-instructions" name="instructions" maxLength={4000} required rows={5} placeholder="e.g. Be friendly, keep answers clear and refer difficult requests to the support team." aria-describedby="agent-instructions-help" /><span className="agent-field-limit">Up to 4,000 characters</span></div>
-            <div className="agent-form-footer"><button className="agent-save-button" type="submit"><span aria-hidden="true">✦</span> Save agent <span aria-hidden="true">→</span></button><p>Saved to {workspace.name}. You can add business information and test it after saving.</p></div>
+            <div className="agent-form-footer"><button className="agent-save-button" type="submit"><span aria-hidden="true"><UiIcon name="save" /></span> Save agent <span aria-hidden="true"><UiIcon name="arrow" /></span></button><p>Saved to {workspace.name}. You can add business information and test it after saving.</p></div>
           </form></section> : <p>Only workspace owners and admins can create agents.</p>}
       </>}
     </section>
