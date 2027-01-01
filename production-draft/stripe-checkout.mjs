@@ -90,3 +90,17 @@ export async function recoverSandboxCheckout({env, userId, reservation, session,
       typeof session.customer !== 'string' || subscription.customer !== session.customer) return false;
   return (await release(userId, reservation.token, session.id)) === true;
 }
+
+// Replay an uncertain sandbox request only while Stripe's idempotency key is reliable.
+export async function recoverUncertainSandboxCheckout({ env, reservation, now = Date.now(), create, attach }) {
+  const validUuid = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value || '');
+  if (!getSandboxBillingConfig(env) || !reservation || reservation.session_id != null || !Number.isFinite(now)) return { state:'review_required' };
+  const created = Date.parse(reservation.created_at);
+  const user = reservation.user_id, token = reservation.token, params = reservation.request_payload;
+  if (!Number.isFinite(created) || created > now || now-created >= 22*60*60*1000 || !validUuid(user) || !validUuid(token) || !params || typeof params !== 'object' || Array.isArray(params) || params.client_reference_id !== user || params.mode !== 'subscription' || params.metadata != null) return { state:'review_required' };
+  try {
+    const session = await create({ ...params, metadata: { reservation_token: token } }, { idempotencyKey: `sandbox-checkout-${token}` });
+    if (!/^cs_test_[A-Za-z0-9]+$/.test(session?.id || '') || session.livemode !== false || session.client_reference_id !== user || session.metadata?.reservation_token !== token || !await attach(user,token,session.id)) return { state:'review_required' };
+    return { state:'recovered', session_id:session.id };
+  } catch { return { state:'review_required' }; }
+}
