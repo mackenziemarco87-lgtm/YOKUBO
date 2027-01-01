@@ -21,7 +21,7 @@ const iconPaths: Record<string, string> = {
   "Team": "M16 20v-1a4 4 0 0 0-8 0v1 M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M17 6a3 3 0 0 1 0 6 M19 15a4 4 0 0 1 2 4v1",
   "Affiliates": "M8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M16 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M2 20v-1a5 5 0 0 1 7-4.6 M22 20v-1a5 5 0 0 0-7-4.6 M9 17l3 2 3-2",
   "AI connections": "M9 3v6 M15 3v6 M6 9h12v2a6 6 0 0 1-6 6v4 M9 21h6",
-  "Settings": "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2",
+  "Settings": "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M10 2h4l.45 2.2 1.65.7 1.88-1.23 2.83 2.83-1.23 1.88.7 1.65L22 10v4l-2.2.45-.7 1.65 1.23 1.88-2.83 2.83-1.88-1.23-1.65.7L14 22h-4l-.45-2.2-1.65-.7-1.88 1.23-2.83-2.83 1.23-1.88-.7-1.65L2 14v-4l2.2-.45.7-1.65L3.67 6.02 6.5 3.19l1.88 1.23 1.65-.7z",
   "Tutorials": "M2 9l10-5 10 5-10 5z M6 11v5c3 3 9 3 12 0v-5 M22 9v6",
   "Feedback": "M4 4h16v13H9l-5 4z M12 7v4 M12 14h.01",
   "Support": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M5.6 5.6l3.5 3.5 M14.9 14.9l3.5 3.5 M18.4 5.6l-3.5 3.5 M9.1 14.9l-3.5 3.5",
@@ -37,6 +37,10 @@ const iconPaths: Record<string, string> = {
   "Guest experience": "M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z",
   "Hotel details": "M4 21V5l8-3 8 3v16 M2 21h20 M10 21v-5h4v5 M8 8h1 M15 8h1",
 };
+
+function MenuToggleIcon({ open }: { open: boolean }) {
+  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false"><path d={open ? "M5 5l14 14M19 5L5 19" : "M4 6h16M4 12h16M4 18h16"} /></svg>;
+}
 
 function MenuIcon({ name }: { name: string }) {
   return <span className="platform-nav-symbol" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" focusable="false"><path d={iconPaths[name] || iconPaths.Workspaces} /></svg></span>;
@@ -80,7 +84,7 @@ export function WorkspaceNavigation({ isPlatformAdmin = false }: { isPlatformAdm
   const workspaceId = pathname.match(/^\/workspace\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i)?.[1];
   const hotelPath = workspaceId ? `/workspace/${workspaceId}` : null;
   if (hotelPath && pathname === `${hotelPath}/maintenance`) return (<>
-    <button className="platform-menu-toggle" type="button" aria-expanded={open} aria-controls="maintenance-sidebar" onClick={() => setOpen(!open)}>{open ? "Close menu" : "☰  Menu"}</button>
+    <button className="platform-menu-toggle" type="button" aria-expanded={open} aria-controls="maintenance-sidebar" onClick={() => setOpen(!open)}><MenuToggleIcon open={open} />{open ? "Close menu" : "Menu"}</button>
     <aside id="maintenance-sidebar" className={`platform-sidebar${open ? " is-open" : ""}`} aria-label="Maintenance navigation">
       <Link href="/workspace" className="platform-sidebar-brand"><span>y</span> YOKUBO</Link>
       <nav className="platform-hotel-menu"><p>YOUR HOTEL</p><Link className="platform-hotel-link" href="/workspace">← All workspaces</Link><Link className="platform-hotel-link" href={`${hotelPath}/maintenance#tasks`}><MenuIcon name="Tasks" /> Tasks</Link><Link className="platform-hotel-link" href={`${hotelPath}/maintenance#task-notifications`}><MenuIcon name="Notifications" /> Notifications</Link><Link className="platform-hotel-link" href={`${hotelPath}/maintenance#team-messages`}><MenuIcon name="Messages" /> Messages</Link><Link className="platform-hotel-link is-active" href={`${hotelPath}/maintenance#maintenance`}><MenuIcon name="Maintenance" /> Maintenance</Link></nav>
@@ -89,7 +93,7 @@ export function WorkspaceNavigation({ isPlatformAdmin = false }: { isPlatformAdm
   return (
     <>
       <button className="platform-menu-toggle" type="button" aria-expanded={open} aria-controls="platform-sidebar" onClick={() => setOpen(!open)}>
-        {open ? "Close menu" : "☰  Menu"}
+        <MenuToggleIcon open={open} />{open ? "Close menu" : "Menu"}
       </button>
       <aside id="platform-sidebar" className={`platform-sidebar${open ? " is-open" : ""}`} aria-label="YOKUBO navigation">
         <Link href="/workspace" className="platform-sidebar-brand" onClick={() => setOpen(false)}><span>y</span> YOKUBO</Link>
