@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createWorkspace } from "./actions";
 import { acceptInvitation } from "./team-actions";
 import { teamRoleLabel } from "./team-roles";
+import { WorkspaceSearch } from "./workspace-search";
 import "./workspace-hub.css";
 
 type WorkspacePageProps = {
@@ -24,6 +25,14 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
 
   const { data: workspacesData, error: workspaceReadError } = await supabase.rpc("list_my_sandbox_workspaces");
   const workspaces: Array<{ id: string; name: string; created_at: string; role: string; access_allowed: boolean }> = workspacesData ?? [];
+
+  // Only include agents from workspaces this user can open and whose role can view agents.
+  const agentWorkspaceIds = workspaces
+    .filter(workspace => workspace.access_allowed && workspace.role !== "maintenance")
+    .map(workspace => workspace.id);
+  const { data: visibleAgents, error: agentsError } = agentWorkspaceIds.length
+    ? await supabase.from("hotel_agents").select("id,name,workspace_id").in("workspace_id", agentWorkspaceIds).order("name").limit(500)
+    : { data: [], error: null };
 
   const databaseSetupNeeded =
     params.setup === "database" ||
@@ -112,24 +121,12 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
               </p>
             )}
 
-            {workspaces.length > 0 && (
-              <div className="workspace-list">
-                {workspaces.map((workspace) => {
-                  const role = workspace.role;
-
-                  return (
-                    <Link className="workspace-card workspace-card-link" href={workspace.access_allowed ? `/workspace/${workspace.id}` : role === "owner" ? "/plans#paid-plans" : "/workspace"} key={workspace.id}>
-                      <div className="workspace-card-mark" aria-hidden="true">Y</div>
-                      <div>
-                        <h2>{workspace.name}</h2>
-                        <p>Workspace · {teamRoleLabel(role ?? "member")}{!workspace.access_allowed && " · Access paused"}</p>
-                      </div>
-                    <span className="workspace-card-arrow" aria-hidden="true">→</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
+            <WorkspaceSearch
+              workspaces={workspaces.map(workspace => ({ ...workspace, roleLabel: teamRoleLabel(workspace.role ?? "member") }))}
+              agents={visibleAgents ?? []}
+              workspacesUnavailable={Boolean(workspaceReadError)}
+              agentsUnavailable={Boolean(agentsError || workspaceReadError)}
+            />
 
             <section className="workspace-create-card" aria-labelledby="create-title">
               <h2 id="create-title">
