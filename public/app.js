@@ -42,14 +42,14 @@ function addMessage(text, role) {
   item.className = `message ${role === 'assistant' ? 'assistant-message' : 'user-message'}`;
   const avatar = document.createElement('div');
   avatar.className = role === 'assistant' ? 'message-avatar' : 'message-avatar user-avatar';
-  avatar.textContent = role === 'assistant' ? '✳' : 'LM';
+  avatar.textContent = role === 'assistant' ? 'A' : 'LM';
 
   const body = document.createElement('div');
   body.className = 'message-body';
   const meta = document.createElement('div');
   meta.className = 'message-meta';
   const name = document.createElement('b');
-  name.textContent = role === 'assistant' ? 'HospitalityOS Assistant' : 'You';
+  name.textContent = role === 'assistant' ? 'YOKUBO Assistant' : 'You';
   const time = document.createElement('span');
   time.textContent = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(new Date());
   meta.append(name, time);
