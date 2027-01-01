@@ -282,3 +282,39 @@ html[data-appearance="light"] .hub-search-stats > div,html[data-appearance="ligh
 html[data-appearance="light"] .hub-search-stats strong,html[data-appearance="light"] .hub-search-label { color:#142746; }
 html[data-appearance="light"] .hub-search-stats span,html[data-appearance="light"] .hub-search-note { color:#435a74; }
 html[data-appearance="light"] .hub-search-input { background:#fff; color:#142746; border-color:#9cabbc; }
+
+/* Workspace layout based on the blue-and-white reference. */
+.workspace-search-slot { flex:1; display:flex; justify-content:center; min-width:0; }
+.hub-search-control { width:min(100%,400px); position:relative; }
+.hub-search-control .hub-search-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.hub-search-control .hub-search-input { width:100%; min-height:44px; margin:0; padding:10px 12px 10px 42px; }
+.hub-search-icon { position:absolute; top:11px; left:12px; width:22px; height:22px; color:#667b95; pointer-events:none; }
+.hub-search-icon svg { width:100%; height:100%; }
+.workspace-hub .hub-hero { position:relative; min-height:265px; display:flex; align-items:center; overflow:hidden; }
+.workspace-hub .hub-hero-copy { max-width:68%; }
+.hub-illustration { position:absolute; right:0; top:0; width:34%; height:100%; overflow:hidden; pointer-events:none; }
+.hub-illustration:before { content:""; position:absolute; width:260px; height:260px; right:0; top:-25px; border-radius:50%; background:#2261d316; }
+.hub-illustration-sheet { position:absolute; right:50px; bottom:-32px; width:150px; height:190px; padding:42px 22px; border:1px solid #cadbf5; border-radius:18px; background:#fff9; box-shadow:0 12px 35px #3468ad18; transform:rotate(6deg); }
+.hub-illustration-sheet i { display:block; height:9px; margin-bottom:15px; border-radius:5px; background:#dce7f7; }
+.hub-illustration-sheet i:nth-child(2) { width:70%; }.hub-illustration-sheet i:nth-child(3) { width:90%; }.hub-illustration-sheet i:nth-child(4) { width:55%; }
+.workspace-hub .workspace-list { grid-template-columns:1fr; }
+.workspace-hub .hub-workspace-card { display:grid; grid-template-columns:minmax(220px,1fr) minmax(330px,1.3fr); gap:22px; padding:24px; align-items:center; text-decoration:none; }
+.hub-card-identity { display:flex; gap:18px; align-items:flex-start; min-width:0; }
+.hub-card-identity .workspace-card-mark { display:grid; place-items:center; flex:0 0 64px; width:64px; height:64px; border-radius:12px; background:#1559d5; color:#fff; }
+.hub-card-identity .workspace-card-mark svg { width:32px; height:32px; }
+.hub-card-identity h2 { margin:10px 0 4px; }.hub-card-identity p { margin:0; }
+.hub-card-status { display:inline-block; padding:5px 9px; border-radius:6px; background:#def6eb; color:#157550; font-size:12px; font-weight:700; }
+.hub-card-status.paused { background:#fff1d9; color:#855409; }
+.hub-card-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.hub-card-metrics > div { display:grid; gap:5px; padding-left:14px; border-left:1px solid #c9d8e8; }
+.hub-metric-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:#e9f1ff; color:#1853aa; }
+.hub-metric-icon svg { width:22px; height:22px; }
+.hub-card-metrics strong { font-size:26px; line-height:1.1; }.hub-card-metrics small { font-size:12px; line-height:1.3; }
+.hub-manage-link { grid-column:1/-1; justify-self:end; font-weight:700; }
+html[data-appearance="light"] .hub-card-identity h2,html[data-appearance="light"] .hub-card-metrics strong,html[data-appearance="light"] .hub-manage-link { color:#102447; }
+html[data-appearance="light"] .hub-card-identity p,html[data-appearance="light"] .hub-card-metrics small { color:#52647c; }
+@media(max-width:850px) { .workspace-hub .hub-workspace-card { grid-template-columns:1fr; } .hub-card-metrics { grid-column:1; } .hub-manage-link { grid-column:1; } }
+@media(max-width:650px) { .workspace-topbar { flex-wrap:wrap; } .workspace-search-slot { order:3; flex-basis:100%; } .hub-search-control { width:100%; } .workspace-hub .hub-hero-copy { max-width:100%; } .hub-illustration { display:none; } .hub-card-metrics { gap:4px; } .hub-card-metrics > div { padding-left:8px; } .hub-card-metrics strong { font-size:21px; } }
+
+html[data-appearance="light"] .workspace-hub .workspace-create-card { border:1px dashed #c8d6e8; background:#f9fbfe; }
+.workspace-hub .hub-hero-copy h1 { font-size:clamp(36px,4.2vw,55px)!important; }
