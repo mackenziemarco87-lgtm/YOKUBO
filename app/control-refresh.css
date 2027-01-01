@@ -318,3 +318,51 @@ html[data-appearance="light"] .hub-card-identity p,html[data-appearance="light"]
 
 html[data-appearance="light"] .workspace-hub .workspace-create-card { border:1px dashed #c8d6e8; background:#f9fbfe; }
 .workspace-hub .hub-hero-copy h1 { font-size:clamp(36px,4.2vw,55px)!important; }
+
+/* Hotel dashboard: light surfaces that match the workspace overview. */
+html[data-appearance="light"] .hotel-dashboard { color:#142746; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-dashboard-back,.hotel-panel-link,.tasks-list a,.google-review-links a,.reports-card a,.frontdesk-room-heading a) { color:#1b58aa; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-dashboard-overline,.hotel-section-overline) { color:#526b90; }
+html[data-appearance="light"] .hotel-dashboard .hotel-dashboard-heading h1 { color:#102447; }
+html[data-appearance="light"] .hotel-dashboard .hotel-dashboard-heading p:not(.hotel-dashboard-overline) { color:#52647c; }
+html[data-appearance="light"] .hotel-dashboard-dot { color:#155bd4; }
+html[data-appearance="light"] .hotel-dashboard-primary { background:#155bd4; border-color:#155bd4; color:#fff; box-shadow:none; }
+html[data-appearance="light"] .hotel-dashboard-primary:hover { background:#104ab2; }
+.hotel-dashboard-nav { flex-wrap:wrap; padding-bottom:4px; }
+.hotel-dashboard-nav a { flex:none; white-space:nowrap; }
+html[data-appearance="light"] .hotel-dashboard-nav a { background:#fff; border-color:#d6e0ed; color:#28415f; }
+html[data-appearance="light"] .hotel-dashboard-nav a:hover { background:#eaf2ff; border-color:#9bbdec; color:#124b9e; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-metric,.hotel-dashboard-panel,.hotel-assistant,.hotel-detail-section,.hotel-demo-banner) { background:#fff; border:1px solid #dfe6f0; box-shadow:0 6px 20px #1c3b660d; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-dashboard-section-heading h2,.hotel-panel-heading h2,.hotel-assistant-heading h2,.hotel-section-title h2,.hotel-demo-banner h2,.hotel-request-list-heading h3,.google-review-copy h3,.reports-card h3,.frontdesk-room-heading h3) { color:#102447; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-metric-top,.hotel-metric > p,.hotel-panel-heading p,.hotel-panel-message,.hotel-panel-caption,.hotel-assistant-heading p,.hotel-section-title div > p:not(.hotel-section-overline),.hotel-section-message,.hotel-form-footer p,.hotel-request-list-heading > span,.hotel-request-empty p,.hotel-demo-banner div > p:not(.hotel-section-overline),.housekeeping-hint,.frontdesk-room-heading p:not(.hotel-section-overline)) { color:#52647c; }
+html[data-appearance="light"] .hotel-dashboard .hotel-metric > strong { color:#102447; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-metric-icon,.hotel-metric-icon.is-violet,.hotel-metric-icon.is-blue,.hotel-metric-icon.is-amber,.hotel-panel-icon,.hotel-panel-icon.is-amber,.hotel-section-emblem,.hotel-section-emblem.is-amber,.hotel-demo-emblem) { background:#eaf2ff; border-color:#d2e2f8; color:#1b58aa; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-data-badge,.hotel-panel-tag,.hotel-section-badge) { background:#edf4ff; border-color:#d2e2f8; color:#28568d; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-detail-summary > div,.reports-card,.frontdesk-room-overview,.frontdesk-room-grid li,.google-review-panel) { background:#f7faff; border-color:#dce6f2; box-shadow:none; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-detail-summary strong,.hotel-request-copy strong,.hotel-request-empty strong,.hotel-agent-summary strong,.hotel-attention-list li strong,.tasks-list strong,.notice-list strong,.message-list p,.reports-card dd) { color:#193451; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-detail-summary span,.hotel-form-footer p,.hotel-request-status-label,.hotel-request-copy span,.hotel-agent-summary p,.hotel-chat-label,.hotel-chat-footnote,.hotel-attention-list li > span:last-child,.tasks-list span,.task-assignment-form label,.task-assignment-form small,.notice-list span,.notice-list time,.message-list li div,.message-list time,.reports-card p,.reports-card dl,.frontdesk-room-summary,.frontdesk-room-occupancy,.frontdesk-maintenance-clear,.frontdesk-maintenance-unknown) { color:#52647c; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-detail-fields label,.hotel-request-add label,.housekeeping-add label,.message-form label,.google-review-form label) { color:#263e5c; }
+html[data-appearance="light"] .hotel-dashboard :is(input:not([type="hidden"]),select,textarea) { background:#fff; border:1px solid #aebed1; color:#142746; }
+html[data-appearance="light"] .hotel-dashboard :is(input,textarea)::placeholder { color:#63758a; opacity:1; }
+html[data-appearance="light"] .hotel-dashboard :is(input,select,textarea):focus-visible { outline:3px solid #8cc9ff; outline-offset:2px; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-request-add button,.housekeeping-add button,.hotel-chat-form button) { background:#155bd4; border-color:#155bd4; color:#fff; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-form-footer,.hotel-panel-link,.hotel-request-list-heading,.hotel-request-item,.tasks-list li,.notice-list li,.message-list li,.hotel-attention-list li,.hotel-assistant-heading) { border-color:#e0e8f2; }
+html[data-appearance="light"] .hotel-dashboard :is(.hotel-chat-message p,.hotel-chat-message.user p) { background:#f0f5fc; color:#263e5c; }
+html[data-appearance="light"] .hotel-dashboard .hotel-chat-meta { color:#334e70; }
+html[data-appearance="light"] .hotel-dashboard .hotel-chat-form > div { background:#fff; border-color:#aebed1; }
+html[data-appearance="light"] .hotel-dashboard .hotel-chat-prompts button { background:#fff; border-color:#bacbe0; color:#244b7d; }
+html[data-appearance="light"] .hotel-dashboard .hotel-request-empty { color:#193451; }
+html[data-appearance="light"] .platform-tool .tool-card { background:#fff; border-color:#dfe6f0; border-radius:12px; }
+html[data-appearance="light"] .platform-tool :is(h1,h2,h3) { color:#102447; }
+html[data-appearance="light"] .platform-tool p { color:#435a74; }
+html[data-appearance="light"] .platform-tool a { color:#1b58aa; }
+
+html[data-appearance="light"] .hotel-dashboard .frontdesk-room-grid li > strong { color:#193451; }
+html[data-appearance="light"] .hotel-dashboard .frontdesk-room-status { color:#855409; }
+html[data-appearance="light"] .hotel-dashboard .frontdesk-room-status.is-clean { color:#176549; }
+html[data-appearance="light"] .hotel-dashboard .frontdesk-room-status.is-in_progress { color:#245d87; }
+html[data-appearance="light"] .hotel-dashboard .frontdesk-maintenance-overview { background:#fff9ed; border-color:#ead6a9; }
+html[data-appearance="light"] .hotel-dashboard .frontdesk-issue-list li,
+html[data-appearance="light"] .hotel-dashboard .frontdesk-maintenance-alert { background:#fff2d6; border-color:#ead6a9; color:#704b11; }
+html[data-appearance="light"] .hotel-dashboard .frontdesk-issue-list :is(strong,small),
+html[data-appearance="light"] .hotel-dashboard .frontdesk-maintenance-alert :is(strong,a) { color:#704b11; }
