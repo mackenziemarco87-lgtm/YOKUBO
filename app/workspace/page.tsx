@@ -42,12 +42,13 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
       </header>
 
       <section className="workspace-content workspace-hub" aria-labelledby="workspace-title">
-        <header className="hub-hero"><div className="hub-hero-copy"><p className="hub-kicker"><span aria-hidden="true">✦</span> YOUR YOKUBO WORKSPACE</p>
-          <h1 id="workspace-title">{workspaces.length ? <>Your ideas.<br/><span>Connected.</span></> : <>Create your<br/><span>workspace.</span></>}</h1>
-          <p>Bring your business, your team and your AI agents together in one place.</p>
-          <div className="hub-hero-actions"><a href="#your-workspaces" className="hub-primary">Explore workspaces <span aria-hidden="true">↗</span></a><a href="#create-title" className="hub-secondary">+ New workspace</a></div>
-        </div><div className="hub-orbit" aria-hidden="true"><div className="hub-orbit-ring hub-ring-one"/><div className="hub-orbit-ring hub-ring-two"/><div className="hub-orbit-core">y</div><span className="hub-orbit-node hub-node-one">✦</span><span className="hub-orbit-node hub-node-two">◈</span><span className="hub-orbit-node hub-node-three">⌁</span></div></header>
-        <div className="hub-section-heading" id="your-workspaces"><div><p className="hub-kicker">YOUR SPACE</p><h2>Your workspaces</h2><p>Choose a workspace to continue.</p></div><span className="hub-count">{workspaceReadError ? "Unavailable" : `${workspaces.length} ${workspaces.length === 1 ? "workspace" : "workspaces"}`}</span></div>
+        <header className="hub-hero"><div className="hub-hero-copy">
+          <p className="hub-kicker">YOKUBO</p>
+          <h1 id="workspace-title">{workspaces.length ? "Your workspaces" : "Set up your workspace"}</h1>
+          <p>Manage your business, team and assistants in one place.</p>
+          <div className="hub-hero-actions"><a href="#your-workspaces" className="hub-primary">View workspaces</a><a href="#create-title" className="hub-secondary">Create workspace</a></div>
+        </div></header>
+        <div className="hub-section-heading" id="your-workspaces"><div><p className="hub-kicker">WORKSPACES</p><h2>Your workspaces</h2><p>Choose a workspace to continue.</p></div><span className="hub-count">{workspaceReadError ? "Unavailable" : `${workspaces.length} ${workspaces.length === 1 ? "workspace" : "workspaces"}`}</span></div>
         {params.invitation === "error" && <p className="workspace-error" role="alert">This invitation could not be accepted. Check you signed in with the invited and verified email.</p>}
         {params.invitation === "limit" && <p className="workspace-error" role="alert">This workspace’s free trial has reached its team limit. Ask its owner for help.</p>}
         {workspaces.some(workspace => !workspace.access_allowed) && <p className="workspace-notice" role="status">A workspace is paused because its owner does not have an active plan or trial. Its information is safely stored. Owners can <Link href="/plans#paid-plans">choose a plan</Link>; team members can ask the owner to restore access.</p>}
