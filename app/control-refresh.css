@@ -398,3 +398,26 @@ html[data-appearance="light"] .creator-topbar { background:#fff; border-color:#d
 html[data-appearance="light"] :is(.creator-topbar-title,.creator-topbar-account) { color:#263e5c; }
 html[data-appearance="light"] :is(.creator-tool-guide a,.creator-deploy-card a) { color:#1b58aa; }
 html[data-appearance="light"] .creator-tool-guide li span { background:#eaf2ff; color:#28568d; }
+
+/* Agent tools: practical navigation and readable test panels in light mode. */
+html[data-appearance="light"] .creator-tool-nav a,
+html[data-appearance="light"] .creator-tool-nav a[data-tool="ai"],
+html[data-appearance="light"] .creator-tool-nav a[data-tool="knowledge"],
+html[data-appearance="light"] .creator-tool-nav a[data-tool="demo"],
+html[data-appearance="light"] .creator-tool-nav a[data-tool="website"] { background:#fff; border:1px solid #cdd9e8; color:#244b7d; border-radius:8px; box-shadow:none; }
+html[data-appearance="light"] .creator-tool-nav a:hover,
+html[data-appearance="light"] .creator-tool-nav a[data-tool="ai"]:hover { background:#eaf2ff; border-color:#9bbdec; color:#124b9e; }
+html[data-appearance="light"] .creator-tool-nav a.is-active,
+html[data-appearance="light"] .creator-tool-nav a[data-tool="ai"].is-active { background:#155bd4; border-color:#155bd4; color:#fff; box-shadow:none; }
+html[data-appearance="light"] .creator-tool-nav a:focus-visible { outline:3px solid #155bd4; outline-offset:3px; }
+html[data-appearance="light"] .creator-tool-page .website-preview-settings { background:#f7faff; border-color:#dce6f2; }
+html[data-appearance="light"] .creator-tool-page .website-preview-settings :is(label,p,small) { color:#435a74; }
+html[data-appearance="light"] .creator-tool-page .website-preview-settings :is(input,select) { background:#fff; border-color:#aebed1; color:#142746; }
+html[data-appearance="light"] .creator-tool-page .creator-settings-heading h3 { color:#193451; }
+html[data-appearance="light"] .creator-tool-page .creator-settings-heading > span { background:#eaf2ff; color:#1b58aa; box-shadow:none; }
+html[data-appearance="light"] .creator-tool-page .agent-test-reply { background:#f0f5fc; border-color:#dce6f2; color:#193451; }
+html[data-appearance="light"] .creator-tool-page .agent-test-reply p { color:#435a74; }
+html[data-appearance="light"] .creator-tool-page .agent-test > summary { color:#1b58aa; }
+html[data-appearance="light"] .creator-tool-page .agent-test > p { color:#435a74; }
+html[data-appearance="light"] .signin-page .setup-note { background:#fff6e6; border:1px solid #e4c892; color:#704b11; }
+html[data-appearance="light"] .signin-page .signin-message { color:#8b2f36; }
