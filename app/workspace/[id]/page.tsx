@@ -214,7 +214,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           </>}
         </section>
         <section id="housekeeping" className="hotel-detail-section" aria-labelledby="housekeeping-title">
-          <div className="hotel-section-title"><span className="hotel-section-emblem">◇</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="housekeeping-title">Housekeeping</h2><p>Keep track of each room’s cleaning status. Rooms are added and updated manually.</p></div><span className="hotel-section-badge">{rooms?.filter(room => room.status === "needs_cleaning").length ?? 0} NEED CLEANING</span></div>
+          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true"><UiIcon name="building" /></span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="housekeeping-title">Housekeeping</h2><p>Keep track of each room’s cleaning status. Rooms are added and updated manually.</p></div><span className="hotel-section-badge">{rooms?.filter(room => room.status === "needs_cleaning").length ?? 0} NEED CLEANING</span></div>
           {housekeepingError ? <p className="hotel-section-message">Housekeeping could not be loaded. Please try again later.</p> : <>
             {status.housekeeping === "saved" && <p className="workspace-notice" role="status">Room status saved.</p>}
             {(status.housekeeping === "invalid" || status.housekeeping === "error") && <p className="workspace-error" role="alert">Couldn’t save the room. Check the room number and try again.</p>}
@@ -234,7 +234,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           </>}
         </section>
         <section id="front-desk" className="hotel-detail-section" aria-labelledby="front-desk-title">
-          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">↗</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="front-desk-title">Front desk</h2><p>Manually record arrivals and departures by room and date.</p></div></div>
+          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true"><UiIcon name="arrival" /></span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="front-desk-title">Front desk</h2><p>Manually record arrivals and departures by room and date.</p></div></div>
           <div className="frontdesk-maintenance-overview" aria-labelledby="frontdesk-maintenance-title">
             <div className="frontdesk-room-heading"><div><p className="hotel-section-overline">REPAIRS TO WATCH</p><h3 id="frontdesk-maintenance-title">Active maintenance</h3><p>Open and in-progress issues from this hotel.</p></div><a href="#maintenance">Manage issues →</a></div>
             {maintenanceError ? <p className="housekeeping-hint" role="status">Maintenance issues could not be loaded.</p> : (issues?.filter(issue => issue.status !== "resolved").length ?? 0) > 0 ? <ul className="frontdesk-issue-list">{issues?.filter(issue => issue.status !== "resolved").map(issue => <li key={issue.id}><span aria-hidden="true">!</span><div><strong>{issue.room ? `Room ${issue.room} · ` : "Hotel · "}{issue.title}</strong><small>{issue.status === "in_progress" ? "In progress" : "Open"}</small></div></li>)}</ul> : <p className="housekeeping-hint">No open or in-progress maintenance issues.</p>}
@@ -275,7 +275,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           </>}
         </section>
         <section id="maintenance" className="hotel-detail-section" aria-labelledby="maintenance-title">
-          <div className="hotel-section-title"><span className="hotel-section-emblem is-amber" aria-hidden="true">◇</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="maintenance-title">Maintenance</h2><p>Keep track of repairs and issues in your hotel.</p></div>{!maintenanceError && <span className="hotel-section-badge">{issues?.filter(issue => issue.status !== "resolved").length ?? 0} ACTIVE</span>}</div>
+          <div className="hotel-section-title"><span className="hotel-section-emblem is-amber" aria-hidden="true"><UiIcon name="list" /></span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="maintenance-title">Maintenance</h2><p>Keep track of repairs and issues in your hotel.</p></div>{!maintenanceError && <span className="hotel-section-badge">{issues?.filter(issue => issue.status !== "resolved").length ?? 0} ACTIVE</span>}</div>
           {maintenanceError ? <p className="hotel-section-message">Maintenance could not be loaded. Please try again later.</p> : <>
             {(status.maintenance === "added" || status.maintenance === "updated") && <p className="workspace-notice" role="status">Maintenance issue saved.</p>}
             {(status.maintenance === "invalid" || status.maintenance === "error") && <p className="workspace-error" role="alert">Couldn’t save the issue. Check the details and try again.</p>}
@@ -286,7 +286,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           </>}
         </section>
         <section id="reports" className="hotel-detail-section" aria-labelledby="reports-title">
-          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">▥</span><div><p className="hotel-section-overline">YOUR HOTEL AT A GLANCE</p><h2 id="reports-title">Reports</h2><p>A current summary of information entered by your hotel team.</p></div><span className="hotel-section-badge">MANUAL DATA</span></div>
+          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true"><UiIcon name="chart" /></span><div><p className="hotel-section-overline">YOUR HOTEL AT A GLANCE</p><h2 id="reports-title">Reports</h2><p>A current summary of information entered by your hotel team.</p></div><span className="hotel-section-badge">MANUAL DATA</span></div>
           <div className="reports-grid">
             <article className="reports-card"><p>ROOM OCCUPANCY</p><h3>{housekeepingError ? "Unavailable" : `${rooms?.length ?? 0} tracked rooms`}</h3>{housekeepingError ? <p>Room statuses could not be loaded.</p> : <dl><div><dt>Occupied</dt><dd>{rooms?.filter(room => room.occupancy_status === "occupied").length ?? 0}</dd></div><div><dt>Vacant</dt><dd>{rooms?.filter(room => room.occupancy_status === "vacant").length ?? 0}</dd></div><div><dt>Not recorded</dt><dd>{rooms?.filter(room => !room.occupancy_status).length ?? 0}</dd></div></dl>}<a href="#front-desk">View room overview →</a></article>
             <article className="reports-card"><p>HOUSEKEEPING</p><h3>{housekeepingError ? "Unavailable" : `${rooms?.filter(room => room.status === "needs_cleaning").length ?? 0} need cleaning`}</h3>{housekeepingError ? <p>Cleaning statuses could not be loaded.</p> : <dl><div><dt>In progress</dt><dd>{rooms?.filter(room => room.status === "in_progress").length ?? 0}</dd></div><div><dt>Clean</dt><dd>{rooms?.filter(room => room.status === "clean").length ?? 0}</dd></div></dl>}<a href="#housekeeping">View housekeeping →</a></article>
@@ -297,7 +297,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           <p className="housekeeping-hint">Room counts cover only rooms added to Housekeeping. These are current statuses, not a history or a live booking-system report. Daily figures are entered separately.</p>
         </section>
         <section id="team" className="hotel-detail-section" aria-labelledby="team-title">
-          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">♙</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="team-title">Team access</h2><p>Invite the people who work at this hotel.</p></div><span className="hotel-section-badge">TEST PREVIEW</span></div>
+          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true"><UiIcon name="agents" /></span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="team-title">Team access</h2><p>Invite the people who work at this hotel.</p></div><span className="hotel-section-badge">TEST PREVIEW</span></div>
           {status.team === "joined" && <p className="workspace-notice" role="status">You joined this workspace.</p>}
           {canEdit ? teamResult.error || inviteResult.error ? <p className="hotel-section-message">Team access needs to be set up in this test workspace.</p> : <>
             {status.team === "invited" && <p className="workspace-notice" role="status">Invitation saved. Ask your teammate to sign in with the invited email and accept it on their workspace page.</p>}
