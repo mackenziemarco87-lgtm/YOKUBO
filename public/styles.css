@@ -139,3 +139,37 @@ body, .app-shell, .main-content { background: #0b1220; color: #dce7f5; }
 .stat-progress span, .send-button { background: linear-gradient(110deg, #18e5d3, #2798ec); color: #05283b; }
 .view-all, .agent-studio-link, .open-button { color: #78dce9; }
 
+
+/* YOKUBO hotel demo: light workspace styling. */
+:root { color-scheme:light; color:#142746; background:#f5f7fb; }
+body,.app-shell,.main-content { background:#f5f7fb; color:#142746; }
+.main-content { animation:none; }
+.main-content::before,.main-content::after { display:none; }
+.sidebar,.topbar { background:#fff; border-color:#dfe6f0; }
+.brand,.breadcrumbs b,.welcome-row h1,.stat-value,.panel-heading h2,.activity-heading h2,.activity-title { color:#102447; }
+.brand-mark { background:#155bd4; color:#fff; box-shadow:none; letter-spacing:0; }
+.workspace-label,.nav-label,.stat-top,.breadcrumbs,.today,.subheading,.panel-heading p,.activity-heading p,.activity-desc,.stat-foot,.progress-caption,.page-footer { color:#52647c; }
+.nav-item { min-height:42px; height:auto; color:#28415f; border:1px solid transparent; font-size:12px; }
+.nav-item:hover { background:#eff5ff; border-color:#d6e4f6; }
+.nav-item.active,.sidebar .nav-item.active { background:#155bd4; color:#fff; }
+.nav-item.active .nav-symbol,.nav-item.active .sparkle { color:#fff; }
+.nav-symbol svg { display:block; width:18px; height:18px; }
+.sidebar .nav-item > .nav-symbol { color:inherit; }
+.stat-card,.assistant-panel,.activity-panel { background:#fff; border:1px solid #dfe6f0; border-radius:12px; box-shadow:0 6px 20px #1c3b660d; }
+.stat-card { height:auto; min-height:155px; }
+.property-select,.date-button,.quick-prompts button,.composer,.import-button,.template-button,.reset-demo-button,.activity-filter-row select { background:#fff; border-color:#cdd9e8; color:#263e5c; }
+.property-icon,.help-icon,.assistant-avatar,.message-avatar { background:#eaf2ff; color:#1b58aa; }
+.help-card,.request-tags span { background:#f0f5fc; color:#435a74; }
+.help-card p,.request-tags span,.muted,.activity-meta,.composer-foot { color:#52647c; }
+.stat-icon.peach,.stat-icon.lilac,.stat-icon.mint,.stat-icon.butter { background:#eaf2ff; color:#1b58aa; }
+.positive { color:#176549; background:#e8f4ee; }
+.urgent,.priority.high { color:#a33238; }.priority.medium,.rating-stars { color:#855409; }.priority.vip { color:#5748a0; }
+.stat-progress { background:#e5edf7; }.stat-progress span,.send-button { background:#155bd4; color:#fff; }
+.mini-bars i { background:#b9d1f5; }.mini-bars i:last-child { background:#155bd4; }
+.message,.assistant-message { background:transparent; color:#263e5c; }
+.bubble { background:#f0f5fc; color:#263e5c; }.bubble b,.message-meta b { color:#193451; }
+.agent-studio-link,.view-all,.open-button,.help-card a,.quick-prompts button,.template-button,.import-button { color:#1b58aa; }
+.quick-prompts button:hover,.import-button:hover,.template-button:hover { background:#eaf2ff; }
+.composer textarea { color:#142746; }.composer textarea::placeholder { color:#63758a; }
+.activity-item { border-color:#e0e8f2; }
+:is(a,button,input,textarea,select):focus-visible { outline:3px solid #155bd4; outline-offset:3px; }
