@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 const iconPaths: Record<string, string> = {
   "Workspaces": "M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v5H3z M14 15h7v5h-7z",
   "Hotel demo": "M4 21V5l8-3 8 3v16 M2 21h20 M8 8h1 M15 8h1 M8 12h1 M15 12h1 M10 21v-5h4v5",
-  "AI agents": "M12 3v3 M9 3h6 M5 9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z M3 11v4 M21 11v4 M9 12h.01 M15 12h.01 M9 16h6",
+  "AI agents": "M4 5h16v14H4z M8 9h8 M8 13h8 M8 17h5",
   "Test agents": "M4 4h16v13H9l-5 4z M9 8l6 3-6 3z",
   "Deploy": "M5 19l3-7 8-8 4 4-8 8z M8 12l4 4 M15 5l4 4 M5 19l-2 2 M15 15l4 1 2-2-3-2 M9 9L8 5l2-2 2 3",
   "Branding": "M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.5-3.3 1.7 1.7 0 0 1 1.3-2.7H18a3 3 0 0 0 3-3 9 9 0 0 0-9-9z M7.5 11h.01 M10 7.5h.01 M15 7.5h.01 M18 11h.01",
