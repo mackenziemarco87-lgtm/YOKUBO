@@ -193,3 +193,8 @@ html :is(.signin-page .signin-submit, .plan-card .plan-button):not(:disabled) {
 html :is(.signin-page .signin-submit, .plan-card .plan-button):not(:disabled):hover { color: #fff; background: #194f9d; border-color: #123d7d; }
 html .settings-card button.settings-secondary { color: #edf4fc; background: #263a52; border-color: #566e88; }
 html[data-appearance="light"] .settings-card button.settings-secondary { color: #173c60; background: #f5f8fc; border-color: #9aafc4; }
+
+/* Shared line icons and readable controls across workspace pages. */
+:is(.hotel-metric-icon, .hotel-section-emblem, .hotel-demo-emblem, .hotel-panel-icon, .hotel-chat-avatar, .agent-summary-icon, .agent-form-emblem, .agent-overline, .agent-save-button) svg { width: 20px; height: 20px; flex: none; vertical-align: middle; }
+.agent-save-button svg { width: 16px; height: 16px; }
+:is(.platform-tool, .admin-page, .plans-page) button:not([class]) { min-height: 40px; padding: 9px 14px; font: inherit; }
