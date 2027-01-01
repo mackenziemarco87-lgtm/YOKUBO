@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {recoverSandboxCheckout} from './stripe-checkout.mjs';
+import {recoverSandboxCheckout,recoverUncertainSandboxCheckout} from './stripe-checkout.mjs';
 const userId='65282d66-7b96-49d6-85a0-a0834e77f68d', token='ec90dba1-7026-4da7-a99f-36a00da990aa';
 const env={VERCEL_ENV:'preview',YOKUBO_SANDBOX_BILLING_ENABLED:'true',NEXT_PUBLIC_SUPABASE_URL:'https://czviflglxvhbmmjdphbm.supabase.co',YOKUBO_SANDBOX_ORIGIN:'https://yokubo-git-codex-sandbox-billing-isolated-mackenziemarco87-lgtm.vercel.app',STRIPE_SECRET_KEY:'sk_test_example'};
 const reservation={token,session_id:'cs_test_abc'};
@@ -23,3 +23,17 @@ test('uncertain, active, mismatched and live cases never release',async()=>{
 });
 test('concurrent release refusal stays blocked',async()=>{const x=fixture({release:async()=>false});assert.equal(await recoverSandboxCheckout(x.input),false)});
 
+
+const request={mode:'subscription',client_reference_id:userId,line_items:[{price:'price_test',quantity:1}]};
+const uncertain={user_id:userId,token,session_id:null,created_at:'2026-01-01T00:00:00Z',request_payload:request};
+const now=Date.parse('2026-01-01T01:00:00Z');
+test('uncertain sandbox checkout reuses the original key and attaches the same session',async()=>{
+ let calls=[];const result=await recoverUncertainSandboxCheckout({env,reservation:uncertain,now,create:async(params,options)=>{calls.push({params,options});return session},attach:async(user,tok,id)=>{assert.deepEqual([user,tok,id],[userId,token,session.id]);return true}});
+ assert.equal(result.state,'recovered');assert.equal(result.session_id,session.id);assert.equal(calls[0].options.idempotencyKey,'sandbox-checkout-'+token);assert.equal(calls[0].params.metadata.reservation_token,token);
+});
+test('uncertain recovery never replays old, changed, or non-sandbox requests',async()=>{
+ for(const overrides of [{now:now+22*60*60*1000},{reservation:{...uncertain,session_id:'cs_test_existing'}},{reservation:{...uncertain,user_id:token}},{env:{...env,VERCEL_ENV:'production'}},{reservation:{...uncertain,request_payload:{...request,metadata:{}}}}]){let called=false;let result=await recoverUncertainSandboxCheckout({env,reservation:uncertain,now,create:async()=>{called=true;return session},attach:async()=>true,...overrides});assert.equal(result.state,'review_required');assert.equal(called,false)}
+});
+test('uncertain recovery fails closed on mismatch or attach failure',async()=>{
+ for(const [sess,attached] of [[{...session,livemode:true},true],[{...session,client_reference_id:token},true],[session,false]]){let result=await recoverUncertainSandboxCheckout({env,reservation:uncertain,now,create:async()=>sess,attach:async()=>attached});assert.equal(result.state,'review_required')}
+});
