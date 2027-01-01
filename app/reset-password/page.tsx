@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ResetPasswordForm from "./reset-password-form";
+import "../sign-in/signin-future.css";
 
 export default function ResetPasswordPage() {
   const configured = Boolean(
@@ -14,7 +15,7 @@ export default function ResetPasswordPage() {
           <span className="yokubo-mark">y</span>
           <span>YOKUBO</span>
         </Link>
-        <span className="preview-label">FOUNDATION PREVIEW</span>
+        <span className="preview-label">WORKSPACE PREVIEW</span>
       </header>
       <section className="signin-layout" aria-labelledby="reset-title">
         <div className="signin-intro">
@@ -39,7 +40,7 @@ export default function ResetPasswordPage() {
           </p>
         </div>
       </section>
-      <footer className="signin-footer">YOKUBO · Hospitality operations, made clearer.</footer>
+      <footer className="signin-footer">YOKUBO · Business workspace</footer>
     </main>
   );
 }
