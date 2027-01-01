@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { UiIcon } from "../ui-icon";
 import { TaskAssignmentForm, LocalDueTime } from "./task-assignment-form";
 type Request = {id:string;title:string;room:string|null;status:string};
 type Issue = {id:string;title:string;room:string|null;status:string};
@@ -25,7 +26,7 @@ export function TaskBoard({ id, userId, manager, requests, rooms, issues, assign
   const errors={request:requestError,housekeeping:roomError,maintenance:issueError};
   const kinds:Task["type"][]=maintenanceOnly ? ["maintenance"] : ["request","housekeeping","maintenance"];
   return <section id="tasks" className="hotel-detail-section tasks-board" aria-labelledby="tasks-title">
-    <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">✓</span><div><p className="hotel-section-overline">YOUR TEAM’S WORK</p><h2 id="tasks-title">Tasks</h2><p>Active work already recorded in your hotel workspace.</p></div></div>
+    <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true"><UiIcon name="check" /></span><div><p className="hotel-section-overline">YOUR TEAM’S WORK</p><h2 id="tasks-title">Tasks</h2><p>Active work already recorded in your hotel workspace.</p></div></div>
     {status==="saved" && <p className="workspace-notice" role="status">Task assigned.</p>}
     {status==="cleared" && <p className="workspace-notice" role="status">Task assignment removed.</p>}
     {(status==="invalid" || status==="error") && <p className="workspace-error" role="alert">Couldn’t update the assignment. Check that the task is still active and the teammate has access to it.</p>}
