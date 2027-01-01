@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import Stripe from 'stripe';
-import {beginSandboxCheckout} from './production-draft/stripe-checkout.mjs';
+import {beginSandboxCheckout,recoverUncertainSandboxCheckout} from './production-draft/stripe-checkout.mjs';
 import {processSandboxStripeEvent} from './production-draft/stripe-webhook.mjs';
 
 test('sandbox checkout and signed webhook write only the test subscription',async()=>{
@@ -29,3 +29,27 @@ test('sandbox checkout and signed webhook write only the test subscription',asyn
   } finally {await db.close();}
 });
 
+
+test('uncertain sandbox checkout is recovered without creating a duplicate session',async()=>{
+ const db=new PGlite();
+ try {
+  await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth;
+    create table auth.users(id uuid primary key); create table public.billing_subscriptions(stripe_subscription_id text primary key,user_id uuid not null,status text not null);
+    insert into auth.users values ('00000000-0000-0000-0000-000000000001');`);
+  await db.exec(await readFile(new URL('./production-draft/sandbox-checkout-reservations.sql',import.meta.url),'utf8'));
+  const env={VERCEL_ENV:'preview',YOKUBO_SANDBOX_BILLING_ENABLED:'true',NEXT_PUBLIC_SUPABASE_URL:'https://czviflglxvhbmmjdphbm.supabase.co',YOKUBO_SANDBOX_ORIGIN:'https://yokubo-git-codex-workspace-plan-test-mackenziemarco87-lgtm.vercel.app',STRIPE_SECRET_KEY:'sk_test_sample'};
+  const user={id:'00000000-0000-0000-0000-000000000001',email:'sample@example.test'}, price={id:'price_1UqARdBuFp984Txnise3AvdP',livemode:false,active:true,currency:'eur',unit_amount:3000,tax_behavior:'inclusive',type:'recurring',recurring:{interval:'month',interval_count:1}};
+  const sessions=new Map(),keys=[];
+  const create=async(params,options)=>{keys.push(options.idempotencyKey);if(!sessions.has(options.idempotencyKey)) sessions.set(options.idempotencyKey,{id:'cs_test_recovered',url:'https://checkout.stripe.com/test',livemode:false,client_reference_id:user.id,metadata:params.metadata});return sessions.get(options.idempotencyKey)};
+  const claim=async(id,params)=>(await db.query('select public.claim_sandbox_checkout($1,$2::jsonb) as token',[id,JSON.stringify(params)])).rows[0].token;
+  const attach=async(id,token,idSession)=>(await db.query('select public.attach_sandbox_checkout_session($1,$2,$3) as ok',[id,token,idSession])).rows[0].ok;
+  const first=await beginSandboxCheckout({env,plan:'pro',user,origin:env.YOKUBO_SANDBOX_ORIGIN,price,subscriptions:[],claim,create,attach:async()=>false});
+  assert.equal(first.state,'reconciliation_required');
+  const row=(await db.query('select * from public.read_sandbox_checkout_reservation($1)',[user.id])).rows[0];
+  assert.equal(row.session_id,null);
+  const second=await recoverUncertainSandboxCheckout({env,reservation:{...row,user_id:user.id},create,attach});
+  assert.equal(second.state,'recovered');assert.equal(second.session_id,'cs_test_recovered');
+  assert.equal(sessions.size,1);assert.equal(keys.length,2);assert.equal(keys[0],keys[1]);
+  assert.equal((await db.query('select session_id from public.read_sandbox_checkout_reservation($1)',[user.id])).rows[0].session_id,'cs_test_recovered');
+ } finally {await db.close()}
+});
