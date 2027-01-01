@@ -31,3 +31,27 @@
 .conversation-improve { margin: 20px 0; padding: 18px; border: 1px solid #78cddd; border-radius: 14px; background: linear-gradient(120deg, #15586a, #344574 65%, #59407a); }.conversation-improve strong { color: #f1fbff; }.conversation-improve p { color: #d1e8f4; font-size: 13px; line-height: 1.5; }.conversation-improve a { display: inline-flex; margin: 4px 18px 4px 0; color: #a4fff2; font-size: 13px; font-weight: 800; }
 @media (max-width: 650px) { .conversation-filters { grid-template-columns: 1fr; } .conversation-card summary { flex-wrap: wrap; } .conversation-summary { flex-basis: calc(100% - 90px); } .conversation-meta { text-align: left; margin-left: 62px; flex: 1; } }
 
+
+/* Match the workspace light theme while preserving conversation status and data. */
+html[data-appearance="light"] :is(.conversation-hero,.conversation-filters,.conversation-card,.conversation-overview > div,.conversation-overview > div:nth-child(2)) { background:#fff; border:1px solid #dfe6f0; border-radius:12px; box-shadow:0 6px 20px #1c3b660d; color:#142746; }
+html[data-appearance="light"] .conversation-card { border-left:4px solid #155bd4; }
+html[data-appearance="light"] :is(.conversation-hero h1,.conversation-summary strong,.conversation-overview strong) { color:#102447; }
+html[data-appearance="light"] .conversation-hero h1 span { color:#155bd4; }
+html[data-appearance="light"] :is(.conversation-hero .eyebrow,.conversation-overview span) { color:#526b90; }
+html[data-appearance="light"] :is(.conversation-hero .workspace-lede,.conversation-overview small,.conversation-count,.conversation-summary > span,.conversation-meta,.conversation-followup-note) { color:#52647c; }
+html[data-appearance="light"] .conversation-filters label,html[data-appearance="light"] .conversation-followup-filter { color:#263e5c; }
+html[data-appearance="light"] :is(.conversation-filters input,.conversation-filters select,.conversation-note textarea) { background:#fff; border-color:#aebed1; color:#142746; }
+html[data-appearance="light"] :is(.conversation-filters input,.conversation-filters select,.conversation-note textarea,.conversation-card summary):focus-visible { outline:3px solid #155bd4; outline-offset:3px; }
+html[data-appearance="light"] .conversation-card summary::after { color:#1b58aa; }
+html[data-appearance="light"] .conversation-avatar { background:#eaf2ff; color:#1b58aa; }
+html[data-appearance="light"] .conversation-body { border-color:#dfe6f0; }
+html[data-appearance="light"] :is(.conversation-message,.conversation-message-visitor) { background:#f0f5fc; color:#263e5c; }
+html[data-appearance="light"] .conversation-message strong { color:#1b58aa; }
+html[data-appearance="light"] :is(.conversation-note,.conversation-improve) { background:#f7faff; border:1px solid #dce6f2; color:#263e5c; }
+html[data-appearance="light"] :is(.conversation-note label,.conversation-improve strong) { color:#193451; }
+html[data-appearance="light"] :is(.conversation-note p,.conversation-improve p) { color:#52647c; }
+html[data-appearance="light"] :is(.conversation-improve a,.conversation-pagination a,.conversation-note-indicator) { color:#1b58aa; }
+html[data-appearance="light"] .conversation-followup-badge { background:#fff2d6; border-color:#ead6a9; color:#704b11; }
+
+html[data-appearance="light"] .conversation-body form :is(label,p) { color:#435a74; }
+html[data-appearance="light"] .conversation-body form :is(input:not([type="hidden"]):not([type="checkbox"]),select,textarea) { background:#fff; border:1px solid #aebed1; color:#142746; }
