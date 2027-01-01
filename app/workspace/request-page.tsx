@@ -1,0 +1,9 @@
+import { createClient } from "@/lib/supabase/server";
+import { submitPlatformRequest } from "./platform-request-actions";
+import "./platform-tools.css";
+
+export async function RequestPage({ kind, title, intro, result }: { kind: "support" | "feedback"; title: string; intro: string; result?: string }) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_platform_test_requests", { request_kind: kind });
+  return <main className="platform-tool"><p className="tool-eyebrow">YOKUBO · TEST WORKSPACE</p><h1>{title}</h1><p>{intro}</p><p className="tool-notice">Sandbox only: requests are saved for the YOKUBO admin to review. No email or live support notification is sent. Please use sample information.</p><div className="tool-grid"><section className="tool-card"><h2>{kind === "support" ? "Ask for help" : "Share an idea"}</h2>{result === "sent" && <p role="status">Your test request was saved.</p>}{result && result !== "sent" && <p role="alert">Couldn’t save your request. Check the fields and try again.</p>}<form action={submitPlatformRequest} className="tool-form"><input type="hidden" name="kind" value={kind} /><label htmlFor="subject">Subject</label><input id="subject" name="subject" maxLength={120} required /><label htmlFor="body">Details</label><textarea id="body" name="body" rows={6} maxLength={4000} required /><button type="submit">Save test request</button></form></section><section className="tool-card"><h2>Your requests</h2>{error ? <p>Request history is unavailable. The test database setup may still be needed.</p> : !data?.length ? <p>No requests yet.</p> : <ul className="tool-list">{data.map((item: { id: number; subject: string; body: string; status: string }) => <li key={item.id}><strong>{item.subject}</strong><p>{item.body}</p><small>Status: {item.status.replaceAll("_", " ")}</small></li>)}</ul>}</section></div></main>;
+}

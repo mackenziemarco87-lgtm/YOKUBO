@@ -1,0 +1,14 @@
+.platform-tool { max-width:1100px; margin:auto; padding:clamp(1.5rem,5vw,4rem); color:#e8f4ff; }
+.platform-tool h1 { font-size:clamp(2rem,4vw,3.5rem); margin:.4rem 0 1rem; }
+.platform-tool h2 { margin-top:0; }
+.platform-tool p { color:#b6cadd; line-height:1.6; }
+.platform-tool a { color:#78e6ed; }
+.platform-tool .tool-eyebrow { color:#69e0e4; letter-spacing:.14em; font-weight:800; font-size:.8rem; }
+.tool-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:1rem; margin:1.5rem 0; }
+.tool-card { padding:1.5rem; border:1px solid #345879; border-radius:18px; background:linear-gradient(145deg,#142c45,#152440); }
+.tool-form { display:grid; gap:.75rem; }
+.tool-form input,.tool-form textarea { width:100%; padding:.8rem; border:1px solid #4a6b87; border-radius:9px; background:#0b1a2e; color:#f0f8ff; font:inherit; }
+.tool-form button,.tool-button { width:fit-content; border:0; border-radius:9px; padding:.75rem 1rem; background:linear-gradient(110deg,#16d6c6,#2698e6); color:#071c2a; font-weight:800; cursor:pointer; }
+.tool-notice { padding:1rem; border:1px solid #357f87; background:#123c48; border-radius:12px; }
+.tool-list { padding:0; list-style:none; }.tool-list li { padding:1rem 0; border-top:1px solid #34516a; }
+html[data-appearance="light"] .platform-tool { color:#123346; } html[data-appearance="light"] .platform-tool p { color:#34566a; } html[data-appearance="light"] .tool-card { background:#f4fbff; border-color:#a8cbdc; } html[data-appearance="light"] .platform-tool a { color:#006b80; } html[data-appearance="light"] .tool-form input,html[data-appearance="light"] .tool-form textarea { background:#fff; color:#123346; }
