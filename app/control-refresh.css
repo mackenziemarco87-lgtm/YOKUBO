@@ -366,3 +366,35 @@ html[data-appearance="light"] .hotel-dashboard .frontdesk-issue-list li,
 html[data-appearance="light"] .hotel-dashboard .frontdesk-maintenance-alert { background:#fff2d6; border-color:#ead6a9; color:#704b11; }
 html[data-appearance="light"] .hotel-dashboard .frontdesk-issue-list :is(strong,small),
 html[data-appearance="light"] .hotel-dashboard .frontdesk-maintenance-alert :is(strong,a) { color:#704b11; }
+
+/* Consistent light cards and controls for agent and setup screens. */
+html[data-appearance="light"] :is(.agent-studio,.creator-tool-workspace) { color:#142746; }
+html[data-appearance="light"] :is(.agent-studio,.creator-tool-workspace) :is(.agent-heading h1,.agent-section-heading h2,.agent-form-intro h2,.creator-tool-hero h1,.creator-tool-guide h2,.creator-deploy-intro h2,.creator-deploy-card h2,.creator-test-agent h2) { color:#102447; }
+html[data-appearance="light"] :is(.agent-heading p:not(.agent-overline),.agent-section-heading p:not(.agent-overline),.agent-form-intro > div > p:not(.agent-overline),.creator-tool-hero p:not(.agent-overline),.creator-tool-guide > p:not(.agent-overline),.creator-deploy-intro p,.creator-deploy-card > p,.creator-test-agent > p) { color:#52647c; }
+html[data-appearance="light"] :is(.agent-studio,.creator-tool-workspace) .agent-overline { color:#526b90; }
+html[data-appearance="light"] :is(.agent-studio,.creator-tool-workspace) :is(.agent-summary > div,.agent-saved-card,.agent-create-section,.agent-empty,.creator-tool-hero,.creator-tool-guide,.creator-deploy-card) { background:#fff; border:1px solid #dfe6f0; border-radius:12px; box-shadow:0 6px 20px #1c3b660d; }
+html[data-appearance="light"] .creator-tool-hero::after { display:none; }
+html[data-appearance="light"] :is(.agent-summary-icon,.agent-form-emblem,.creator-tool-hero-mark,.creator-tool-guide-icon,.creator-topbar-title > span,.creator-topbar-account > span:first-child) { background:#eaf2ff; border:1px solid #d2e2f8; color:#1b58aa; box-shadow:none; }
+html[data-appearance="light"] :is(.agent-summary strong,.agent-saved-card h3,.agent-empty strong,.agent-field label) { color:#193451; }
+html[data-appearance="light"] :is(.agent-summary small,.agent-studio .agent-saved-card > p,.agent-empty p,.agent-field > p,.agent-field-limit,.creator-tool-guide li p) { color:#52647c; }
+html[data-appearance="light"] :is(.agent-status,.agent-count,.creator-status-pill) { background:#edf4ff; border-color:#d2e2f8; color:#28568d; }
+html[data-appearance="light"] .agent-avatar { background:#155bd4; border-color:#155bd4; color:#fff; }
+html[data-appearance="light"] .agent-form-intro { background:#f7faff; border-color:#dfe6f0; }
+html[data-appearance="light"] :is(.agent-field input,.agent-field textarea) { background:#fff; border-color:#aebed1; color:#142746; }
+html[data-appearance="light"] :is(.agent-field input,.agent-field textarea)::placeholder { color:#63758a; opacity:1; }
+html[data-appearance="light"] .agent-field label > span { background:#edf4ff; border-color:#d2e2f8; color:#28568d; }
+html[data-appearance="light"] .agent-form-footer,html[data-appearance="light"] .agent-card-divider,html[data-appearance="light"] .creator-deploy-card-footer { border-color:#e0e8f2; }
+html[data-appearance="light"] :is(.agent-create-link,.agent-save-button) { background:#155bd4; border-color:#155bd4; color:#fff; box-shadow:none; }
+html[data-appearance="light"] :is(.agent-create-link,.agent-save-button):hover { background:#104ab2; }
+html[data-appearance="light"] .creator-journey li { background:#f7faff; border-color:#dce6f2; }
+html[data-appearance="light"] .creator-journey li strong { color:#193451; }
+html[data-appearance="light"] .creator-journey li small { color:#52647c; }
+html[data-appearance="light"] .creator-journey li a { color:#1b58aa; }
+html[data-appearance="light"] .creator-journey-heading > span { background:#edf4ff; border-color:#d2e2f8; color:#28568d; }
+html[data-appearance="light"] .agent-tool-link { background:#f7faff; border:1px solid #dce6f2; color:#193451; box-shadow:none; }
+html[data-appearance="light"] .agent-tool-link:hover { background:#eaf2ff; border-color:#9bbdec; transform:none; }
+html[data-appearance="light"] .agent-tool-link:focus-visible { outline:3px solid #155bd4; outline-offset:3px; }
+html[data-appearance="light"] .creator-topbar { background:#fff; border-color:#dfe6f0; box-shadow:none; }
+html[data-appearance="light"] :is(.creator-topbar-title,.creator-topbar-account) { color:#263e5c; }
+html[data-appearance="light"] :is(.creator-tool-guide a,.creator-deploy-card a) { color:#1b58aa; }
+html[data-appearance="light"] .creator-tool-guide li span { background:#eaf2ff; color:#28568d; }
