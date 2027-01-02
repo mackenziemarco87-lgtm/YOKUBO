@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { workspaceExperienceMode } from "@/lib/workspace-experience.mjs";
 import { saveHotelProfile } from "./actions";
 import { addRequest, updateRequestStatus } from "./request-actions";
 import { HotelAssistant } from "./hotel-assistant";
@@ -21,6 +22,7 @@ import { TaskBoard } from "./task-board";
 import { TeamMessages } from "./team-messages";
 import { saveTeammateName } from "./message-actions";
 import { TaskNotifications } from "./task-notifications";
+import { BusinessWorkspace } from "./business-workspace";
 
 export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string; maintenance?: string; team?: string; feedback?: string; review?: string; message?: string; assignment?: string; notification?:string }> }) {
   const { id } = await params;
@@ -39,7 +41,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
 
   if (membershipError) throw new Error("Unable to load workspace membership");
   if (!membership) notFound();
-  if (membership.role === "maintenance") redirect(`/workspace/${id}/maintenance`);
+
 
   const { data: workspace, error: workspaceError } = await supabase
     .from("workspaces")
@@ -49,6 +51,18 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
 
   if (workspaceError) throw new Error("Unable to load workspace");
   if (!workspace) notFound();
+
+  const experienceMode = workspaceExperienceMode();
+  if (experienceMode) {
+    const { data: experience, error: experienceError } = await supabase.rpc(experienceMode === "live" ? "live_workspace_experience" : "sandbox_workspace_experience", { target_workspace: id });
+    if (experienceError) throw new Error("Unable to determine workspace experience");
+    if (experience !== "hotel" && experience !== "business") notFound();
+    if (experience === "business") {
+      const status = await searchParams;
+      return <BusinessWorkspace workspaceId={id} workspaceName={workspace.name} role={membership.role} userId={user.id} email={user.email ?? ""} teamStatus={status.team} />;
+    }
+  }
+  if (membership.role === "maintenance") redirect(`/workspace/${id}/maintenance`);
 
   const [status, profileResult, requestsResult, figuresResult, housekeepingResult, frontDeskResult, maintenanceResult, feedbackResult, reviewResult, assignmentResult] = await Promise.all([
     searchParams,
@@ -123,7 +137,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
         <TeamMessages id={id} userId={user.id} manager={canEdit} status={status.message} />
         <section id="daily-figures" className="hotel-detail-section" aria-labelledby="daily-figures-title">
           <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">◔</span><div><p className="hotel-section-overline">MANUAL HOTEL DATA</p><h2 id="daily-figures-title">Daily figures</h2><p>Enter your hotel’s figures for a specific date. The dashboard shows the latest date saved.</p></div><span className="hotel-section-badge">MANUAL ENTRY</span></div>
-          {figuresError ? <p className="hotel-section-message">Daily figures need to be set up in this test workspace.</p> : <>
+          {figuresError ? <p className="hotel-section-message">Daily figures are unavailable. Please try again later.</p> : <>
             {figures && <p className="hotel-section-message">Latest saved date: <strong>{figures.figure_date}</strong>. Saving the same date updates its figures.</p>}
             {status.figures === "saved" && <p className="workspace-notice" role="status">Daily figures saved.</p>}
             {status.figures === "rooms" && <p className="workspace-error" role="alert">First add a room count greater than zero in Hotel details.</p>}
@@ -296,19 +310,19 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
           <p className="housekeeping-hint">Room counts cover only rooms added to Housekeeping. These are current statuses, not a history or a live booking-system report. Daily figures are entered separately.</p>
         </section>
         <section id="team" className="hotel-detail-section" aria-labelledby="team-title">
-          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">♙</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="team-title">Team access</h2><p>Invite the people who work at this hotel.</p></div><span className="hotel-section-badge">TEST PREVIEW</span></div>
+          <div className="hotel-section-title"><span className="hotel-section-emblem" aria-hidden="true">♙</span><div><p className="hotel-section-overline">YOUR HOTEL TEAM</p><h2 id="team-title">Team access</h2><p>Invite the people who work at this hotel.</p></div><span className="hotel-section-badge">TEAM ACCESS</span></div>
           {status.team === "joined" && <p className="workspace-notice" role="status">You joined this workspace.</p>}
-          {canEdit ? teamResult.error || inviteResult.error ? <p className="hotel-section-message">Team access needs to be set up in this test workspace.</p> : <>
+          {canEdit ? teamResult.error || inviteResult.error ? <p className="hotel-section-message">Team access is unavailable. Please try again later.</p> : <>
             {status.team === "invited" && <p className="workspace-notice" role="status">Invitation saved. Ask your teammate to sign in with the invited email and accept it on their workspace page.</p>}
             {status.team === "revoked" && <p className="workspace-notice" role="status">Invitation cancelled.</p>}
             {status.team === "removed" && <p className="workspace-notice" role="status">Team member removed from this workspace.</p>}
             {status.team === "name-saved" && <p className="workspace-notice" role="status">Team member name saved.</p>}
             {status.team === "name-error" && <p className="workspace-error" role="alert">Couldn’t save that name. Check it and try again.</p>}
             {status.team === "duplicate" && <p className="workspace-error" role="alert">This person is already a member or has a pending invitation.</p>}
-            {status.team === "limit" && <p className="workspace-error" role="alert">Your free trial allows five unique people across your workspaces, including you. Pending invitations count.</p>}
+            {status.team === "limit" && <p className="workspace-error" role="alert">Your plan’s team limit has been reached. Pending invitations count toward the limit.</p>}
             {(status.team === "invalid" || status.team === "error") && <p className="workspace-error" role="alert">Couldn’t save the invitation. Check the email and try again.</p>}
             <form action={inviteTeammate} className="housekeeping-add"><input type="hidden" name="workspace_id" value={id} /><label>Teammate’s email<input name="email" type="email" maxLength={254} required placeholder="name@example.com" /></label><label>Role<select name="role" defaultValue="member">{invitationRoles.map(role => <option key={role.value} value={role.value}>{role.label}</option>)}</select></label><button type="submit">Create invitation</button></form>
-            <p className="housekeeping-hint">Managers, Executive Housekeepers and Reception have full manager access, including invitations. Maintenance can only access maintenance. Invitations appear after your teammate signs in with their verified email; no invitation email is sent. The free trial allows five unique people across your workspaces, including the owner and pending invitations. Paid-plan team limits are not yet enforced in this test.</p>
+            <p className="housekeeping-hint">Managers, Executive Housekeepers and Reception have full manager access, including invitations. Maintenance can only access maintenance. Invitations appear after your teammate signs in with their verified email; no invitation email is sent. Your plan’s team limit includes the owner and pending invitations.</p>
             <div className="hotel-request-list-heading"><h3>Team members</h3><span>{team.length} members</span></div>
             <p className="housekeeping-hint">Add a name for each teammate to make them easy to find in messages. Only people who have accepted an invitation appear here.</p>
             {team.map(member => <div className="hotel-request-item team-member-row" key={member.user_id}><div className="hotel-request-copy"><strong>{member.display_name || member.email}</strong><span>{member.display_name ? `${member.email} · ` : ""}{teamRoleLabel(member.role)}</span></div>{(member.role !== "owner" || membership.role === "owner") && <form action={saveTeammateName}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="user_id" value={member.user_id} /><label className="hotel-request-status-label">Name<input name="display_name" maxLength={80} required defaultValue={member.display_name ?? ""} placeholder="Add name" aria-label={`Name for ${member.email}`} /></label><button className="hotel-request-action" type="submit">Save name</button></form>}{member.user_id !== user.id && member.role !== "owner" && (membership.role === "owner" || ["member","maintenance"].includes(member.role)) && <form action={removeTeammate}><input type="hidden" name="workspace_id" value={id} /><input type="hidden" name="user_id" value={member.user_id} /><button className="hotel-request-action" type="submit">Remove access</button></form>}</div>)}
@@ -323,4 +337,6 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
     </main>
   );
 }
+
+
 

@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { workspaceExperienceMode } from "@/lib/workspace-experience.mjs";
 import { addMaintenance, updateMaintenance } from "../maintenance-actions";
 import { TaskBoard } from "../task-board";
 import { TeamMessages } from "../team-messages";
@@ -13,6 +14,12 @@ export default async function MaintenancePage({ params, searchParams }: { params
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/sign-in");
+  const experienceMode = workspaceExperienceMode();
+  if (experienceMode) {
+    const { data: experience, error: experienceError } = await supabase.rpc(experienceMode === "live" ? "live_workspace_experience" : "sandbox_workspace_experience", { target_workspace: id });
+    if (experienceError) throw new Error("Unable to determine workspace experience");
+    if (experience !== "hotel") redirect(`/workspace/${id}`);
+  }
   const [{ data: membership }, { data: workspace }, { data: issues, error }, assignments, status] = await Promise.all([
     supabase.from("workspace_members").select("role").eq("workspace_id", id).eq("user_id", user.id).maybeSingle(),
     supabase.from("workspaces").select("name").eq("id", id).maybeSingle(),
@@ -40,3 +47,5 @@ export default async function MaintenancePage({ params, searchParams }: { params
     </section>
   </main>;
 }
+
+

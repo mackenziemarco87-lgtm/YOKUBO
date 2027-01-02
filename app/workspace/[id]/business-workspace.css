@@ -1,0 +1,24 @@
+.business-workspace { width:min(1100px,calc(100% - 40px)); margin:32px auto 80px; }
+.business-back { color:#b8cce1; text-decoration:none; font-weight:650; }
+.business-heading { margin:28px 0; }.business-heading h1 { margin:8px 0; font-size:clamp(30px,4vw,48px); overflow-wrap:anywhere; }
+.business-heading p,.business-card p { color:#bdcadb; line-height:1.55; }
+.business-heading p:first-child { font-size:11px; font-weight:800; letter-spacing:.08em; }
+.business-card { margin:18px 0; padding:24px; border:1px solid #35485f; border-radius:12px; background:#172538; color:#eef4fb; }
+.business-card h2,.business-card h3 { margin-top:0; }.business-card-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:16px; }
+.business-list { list-style:none; padding:0; margin:16px 0 24px; }.business-list li { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #35485f; }
+.business-list strong,.business-list span { display:block; overflow-wrap:anywhere; }.business-list span { margin-top:4px; color:#bdcadb; font-size:13px; }.business-list a { color:#b7d7ff; }
+.business-invite { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin:20px 0; }.business-invite label { display:grid; gap:6px; flex:1 1 190px; font-weight:650; }
+.business-invite input,.business-invite select { min-height:44px; padding:9px 10px; border:1px solid #758aa2; border-radius:8px; background:#102036; color:#fff; font:inherit; }
+.business-secondary { min-height:38px; padding:8px 12px; border:1px solid #758aa2; border-radius:8px; background:#243c59; color:#fff; font:inherit; cursor:pointer; }
+.business-workspace :is(a,button,input,select):focus-visible { outline:3px solid #8cc9ff; outline-offset:3px; }
+html[data-appearance="light"] .business-workspace { color:#142746; }
+html[data-appearance="light"] .business-back,html[data-appearance="light"] .business-list a { color:#1b58aa; }
+html[data-appearance="light"] .business-heading :is(h1,p:first-child),html[data-appearance="light"] .business-card :is(h2,h3,strong,label) { color:#102447; }
+html[data-appearance="light"] .business-heading p,html[data-appearance="light"] .business-card p,html[data-appearance="light"] .business-list span { color:#52647c; }
+html[data-appearance="light"] .business-card { background:#fff; border-color:#dfe6f0; box-shadow:0 6px 20px #1c3b660d; }
+html[data-appearance="light"] .business-list li { border-color:#dfe6f0; }
+html[data-appearance="light"] .business-invite :is(input,select),html[data-appearance="light"] .business-secondary { background:#fff; border-color:#aebed1; color:#142746; }
+html[data-appearance="light"] .business-workspace :is(a,button,input,select):focus-visible { outline-color:#155bd4; }
+@media(max-width:600px) { .business-workspace { width:calc(100% - 32px); margin-top:24px; }.business-card { padding:18px; }.business-card-heading .workspace-action { width:100%; justify-content:center; } }
+
+
