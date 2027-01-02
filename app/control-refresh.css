@@ -421,3 +421,6 @@ html[data-appearance="light"] .creator-tool-page .agent-test > summary { color:#
 html[data-appearance="light"] .creator-tool-page .agent-test > p { color:#435a74; }
 html[data-appearance="light"] .signin-page .setup-note { background:#fff6e6; border:1px solid #e4c892; color:#704b11; }
 html[data-appearance="light"] .signin-page .signin-message { color:#8b2f36; }
+
+/* Ensure notices remain readable on light surfaces. */
+html[data-appearance="light"] .workspace-notice { background:#e9f2ff; border:1px solid #c9daef; color:#183a5c !important; }

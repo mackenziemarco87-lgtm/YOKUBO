@@ -8,3 +8,5 @@
 .integrations-page .integration-card.sheets .integration-mark { background:#e9f7ee; color:#168346; border-color:#c4e7d0; }
 .integrations-page .integration-card.email .integration-mark,
 .integrations-page .integration-card.website .integration-mark { background:#eaf2ff; color:#1b58aa; border-color:#d2e2f8; }
+
+html[data-appearance="light"] .integrations-page .integration-coming { color:#52647c; }
