@@ -19,3 +19,26 @@
 .close-button { background: #20354c; color: #eaf2fc; }
 .secondary-button:hover, .agent-card-actions button:hover { background: #203b56; color: #effaff; }
 
+
+/* Local agent-studio demo: light workspace styling. */
+:root,body,.studio-shell,.studio-main { color-scheme:light; background:#f5f7fb; color:#142746; }
+.studio-sidebar,.studio-topbar { background:#fff; border-color:#dfe6f0; }
+.brand,.crumb b,.studio-hero h1,.section-heading h2,.agent-card h3,.template-card h3,.dialog-heading h2 { color:#102447; }
+.brand-mark { background:#155bd4; color:#fff; }
+.studio-nav a,.studio-hero p,.section-heading p,.agent-card p,.template-card p,.sidebar-card p { color:#435a74; }
+.studio-nav a { min-height:42px; height:auto; border:1px solid transparent; }
+.studio-nav a:hover { background:#eff5ff; border-color:#d6e4f6; }
+.studio-nav a.active { background:#155bd4; color:#fff; }
+.studio-nav a.active > span { color:#fff; }
+.nav-symbol svg,.sidebar-card-icon svg,.template-icon svg { display:block; width:18px; height:18px; }
+.agent-card,.template-card,.sidebar-card,.agent-dialog,.preview-box { background:#fff; border:1px solid #dfe6f0; border-radius:12px; color:#142746; box-shadow:0 6px 20px #1c3b660d; }
+.agent-card-icon,.template-icon,.template-icon.hotel,.template-icon.support,.template-icon.research,.template-icon.blank,.sidebar-card-icon { background:#eaf2ff; color:#1b58aa; }
+.primary-button { background:#155bd4; color:#fff; }.primary-button:hover { background:#104ab2; }
+.secondary-button,.agent-card-actions button,.preview-button,.preview-output,.agent-dialog input,.agent-dialog select,.agent-dialog textarea { background:#fff; color:#263e5c; border-color:#aebed1; }
+.secondary-button:hover,.agent-card-actions button:hover { background:#eaf2ff; color:#124b9e; }
+.agent-dialog label,.preview-heading b { color:#263e5c; }
+.prototype-notice { background:#edf4ff; border-color:#cddff8; color:#284866; }
+.template-card button,.sidebar-card a { color:#1b58aa; border-color:#dfe6f0; }
+.template-tag,.preview-box > p,.sidebar-footer { color:#52647c; }
+.close-button { background:#edf4ff; color:#244b7d; }
+:is(a,button,input,textarea,select):focus-visible { outline:3px solid #155bd4; outline-offset:3px; }

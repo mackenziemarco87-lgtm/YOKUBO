@@ -78,7 +78,7 @@ function renderAgents() {
   agents.forEach((agent) => {
     const card = makeElement('article', 'agent-card');
     const top = makeElement('div', 'agent-card-top');
-    top.append(makeElement('div', 'agent-card-icon', '✧'));
+    top.append(makeElement('div', 'agent-card-icon', 'A'));
     const title = makeElement('div', 'agent-card-title');
     title.append(makeElement('h3', '', agent.name));
     const template = templates[agent.template] || templates.blank;

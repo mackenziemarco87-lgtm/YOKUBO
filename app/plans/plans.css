@@ -19,3 +19,24 @@
 @media (max-width: 1100px) { .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .workspace-content.plans-page { width: calc(100% - 32px); margin-top: 24px; }.plans-hero-art { display: none; }.plans-grid { grid-template-columns: 1fr; }.plans-section-heading > span { display: none; }.plans-page .plan-intro { min-height: 0; } }
 
+
+/* Light appearance for plans; prices and checkout behaviour remain unchanged. */
+html[data-appearance="light"] .plans-page .plans-hero { padding:clamp(24px,4vw,48px); border:1px solid #dfe6f0; border-radius:12px; background:#fff; box-shadow:0 6px 20px #1c3b660d; }
+html[data-appearance="light"] .plans-page .plans-hero h1 { color:#102447; font-size:clamp(34px,4vw,48px); }
+html[data-appearance="light"] .plans-page .plans-hero p:not(.plans-kicker) { color:#52647c; }
+html[data-appearance="light"] .plans-page .plans-kicker { color:#526b90!important; letter-spacing:.08em; }
+html[data-appearance="light"] .plans-page .plans-hero-link { background:#155bd4; border:1px solid #155bd4; color:#fff; border-radius:8px; }
+html[data-appearance="light"] .plans-page .plans-hero-link:hover { background:#104ab2; }
+html[data-appearance="light"] .plans-page .plans-sandbox { background:#edf4ff; border-color:#cddff8; color:#284866; }
+html[data-appearance="light"] .plans-page .plans-section-heading :is(h1,h2) { color:#102447; }
+html[data-appearance="light"] .plans-page .plans-section-heading p:not(.plans-kicker),html[data-appearance="light"] .plans-page .plans-section-heading > span { color:#52647c; }
+html[data-appearance="light"] .plans-page .plan-card { background:#fff; border:1px solid #dfe6f0; border-radius:12px; box-shadow:0 6px 20px #1c3b660d; }
+html[data-appearance="light"] .plans-page .plan-card h3,html[data-appearance="light"] .plans-page .plan-price { color:#102447; }
+html[data-appearance="light"] .plans-page :is(.plan-intro,.plan-price small,.plan-detail,.plan-footnote,.plans-availability,.plans-explainer) { color:#52647c; }
+html[data-appearance="light"] .plans-page .plan-card ul { color:#263e5c; border-color:#dfe6f0; }
+html[data-appearance="light"] .plans-page .plan-card li::before { color:#1b58aa; }
+html[data-appearance="light"] .plans-page .plan-badge { background:#edf4ff; border-color:#d2e2f8; color:#28568d; }
+html[data-appearance="light"] .plans-page .plan-button:not(:disabled) { background:#155bd4; color:#fff; }
+html[data-appearance="light"] .plans-page .plan-button:not(:disabled):hover { background:#104ab2; }
+html[data-appearance="light"] .plans-page .plan-button:disabled { background:#e4e9ef; color:#596b7d; cursor:not-allowed; }
+html[data-appearance="light"] .plans-page :is(.plan-button,.plans-hero-link):focus-visible { outline:3px solid #155bd4; outline-offset:3px; }

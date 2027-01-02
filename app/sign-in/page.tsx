@@ -22,16 +22,16 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
           <span className="yokubo-mark">y</span>
           <span>YOKUBO</span>
         </Link>
-        <span className="preview-label">CREATOR PLATFORM · PREVIEW</span>
+        <span className="preview-label">BUSINESS WORKSPACE</span>
       </header>
       <section className="signin-layout" aria-labelledby="signin-title">
         <div className="signin-intro">
-          <p className="eyebrow">✦ YOUR IDEAS, POWERED BY AI</p>
-          <h1 id="signin-title">Build what’s <span>next.</span></h1>
+          <p className="eyebrow">YOUR WORKSPACE</p>
+          <h1 id="signin-title">Manage your business in one place.</h1>
           <p className="signin-subtitle">
-            Create AI assistants, bring your team together and build a smarter workspace for your business.
+            Manage your team, assistants and customer conversations from one workspace.
           </p>
-          <div className="signin-brand-panel"><div className="signin-future-art" aria-hidden="true"><div className="signin-future-ring ring-outer"/><div className="signin-future-ring ring-inner"/><div className="signin-future-core">y</div><span className="signin-future-node node-one">✦</span><span className="signin-future-node node-two">◈</span><span className="signin-future-node node-three">⌁</span></div><div className="signin-brand-copy"><div><strong>YOKUBO</strong><span>YOUR WORKSPACE</span></div><p>One place for your business, your people and your AI assistants.</p></div></div>
+          <div className="signin-brand-panel"><div className="signin-brand-copy"><div><strong>YOKUBO</strong><span>YOUR WORKSPACE</span></div><p>One place for your business, team and assistants.</p></div></div>
           <Link className="demo-link" href="/index.html">
             Explore the hotel demo <span aria-hidden="true">↗</span>
           </Link>
@@ -58,10 +58,10 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
               configuration is still needed.
             </p>
           )}
-          <p className="signin-footnote">Your workspace, your ideas, your next step.</p>
+          <p className="signin-footnote">Access your workspace securely.</p>
         </div>
       </section>
-      <footer className="signin-footer">YOKUBO · A space to build what’s next.</footer>
+      <footer className="signin-footer">YOKUBO · Business workspace</footer>
     </main>
   );
 }
