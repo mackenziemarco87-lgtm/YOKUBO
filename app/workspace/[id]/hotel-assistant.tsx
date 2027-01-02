@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { UiIcon } from "../ui-icon";
 
 type ChatMessage = { role: "assistant" | "user"; text: string };
 type ManualFigures = { figure_date: string; occupied_rooms: number; total_rooms: number; arrivals: number; departures: number | null };
@@ -31,9 +32,9 @@ export function HotelAssistant({ workspaceId, roomCount, roomsAvailable, request
     setMessage("");
   }
   return <section className="hotel-assistant" aria-labelledby="hotel-assistant-title">
-    <div className="hotel-assistant-heading"><span className="hotel-panel-icon" aria-hidden="true">✦</span><div><h2 id="hotel-assistant-title">Your AI Assistant</h2><p>Here to help your hotel team</p></div><span className="hotel-panel-tag">FREE DEMO</span></div>
+    <div className="hotel-assistant-heading"><span className="hotel-panel-icon" aria-hidden="true"><UiIcon name="message" /></span><div><h2 id="hotel-assistant-title">Your AI Assistant</h2><p>Here to help your hotel team</p></div><span className="hotel-panel-tag">FREE DEMO</span></div>
     <div className="hotel-assistant-conversation" aria-live="polite">
-      {messages.map((item, index) => <div className={`hotel-chat-message ${item.role}`} key={index}><span className="hotel-chat-avatar" aria-hidden="true">{item.role === "assistant" ? "✦" : "Y"}</span><div><div className="hotel-chat-meta">{item.role === "assistant" ? "YOKUBO Assistant" : "You"}</div><p>{item.text}</p></div></div>)}
+      {messages.map((item, index) => <div className={`hotel-chat-message ${item.role}`} key={index}><span className="hotel-chat-avatar" aria-hidden="true">{item.role === "assistant" ? "A" : "Y"}</span><div><div className="hotel-chat-meta">{item.role === "assistant" ? "YOKUBO Assistant" : "You"}</div><p>{item.text}</p></div></div>)}
       {messages.length === 1 && <div className="hotel-chat-prompts"><button type="button" onClick={() => respond("How many rooms?")}>How many rooms? ↗</button><button type="button" onClick={() => respond("Which requests need attention?")}>Requests needing attention ↗</button><button type="button" onClick={() => respond("Are arrivals connected?")}>Are arrivals connected? ↗</button></div>}
     </div>
     <form className="hotel-chat-form" onSubmit={event => { event.preventDefault(); if (message.trim()) respond(message.trim()); }}><label className="hotel-chat-label" htmlFor="hotel-chat-input">Ask your demo assistant</label><div><input id="hotel-chat-input" value={message} onChange={event => setMessage(event.target.value)} placeholder="Ask about your hotel…" maxLength={1000} required /><button type="submit" aria-label="Send question">↑</button></div></form>

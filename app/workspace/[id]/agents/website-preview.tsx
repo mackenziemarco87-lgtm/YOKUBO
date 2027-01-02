@@ -122,7 +122,7 @@ export function WebsitePreview({ agentId, agentName, workspaceId, editable, sett
         {error && <p className="website-preview-error" role="alert">{error}</p>}
         <form onSubmit={send}><label className="website-preview-label" htmlFor={`site-message-${agentId}`}>Your message</label><input id={`site-message-${agentId}`} value={message} onChange={event => setMessage(event.target.value)} maxLength={1000} placeholder="Type a message…" disabled={loading} required /><button type="submit" disabled={loading}>Send</button></form>
         {conversation.length > 0 && <button className="website-preview-reset" type="button" disabled={loading} onClick={() => { setConversation([]); setError(""); }}>Start new conversation</button>}
-      </section> : <button className="website-preview-launch" type="button" onClick={() => setOpen(true)} aria-label={`Open ${agentName} chat preview`}>✦ Chat with us</button>}
+      </section> : <button className="website-preview-launch" type="button" onClick={() => setOpen(true)} aria-label={`Open ${agentName} chat preview`}>Chat with us</button>}
     </div>
   </details>;
 }
