@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { workspaceExperienceMode } from "@/lib/workspace-experience.mjs";
 import { saveHotelProfile } from "./actions";
 import { addRequest, updateRequestStatus } from "./request-actions";
 import { HotelAssistant } from "./hotel-assistant";
@@ -21,6 +22,7 @@ import { TaskBoard } from "./task-board";
 import { TeamMessages } from "./team-messages";
 import { saveTeammateName } from "./message-actions";
 import { TaskNotifications } from "./task-notifications";
+import { BusinessWorkspace } from "./business-workspace";
 
 export default async function HotelWorkspace({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ profile?: string; request?: string; figures?: string; housekeeping?: string; frontdesk?: string; occupancy?: string; maintenance?: string; team?: string; feedback?: string; review?: string; message?: string; assignment?: string; notification?:string }> }) {
   const { id } = await params;
@@ -39,7 +41,7 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
 
   if (membershipError) throw new Error("Unable to load workspace membership");
   if (!membership) notFound();
-  if (membership.role === "maintenance") redirect(`/workspace/${id}/maintenance`);
+
 
   const { data: workspace, error: workspaceError } = await supabase
     .from("workspaces")
@@ -49,6 +51,18 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
 
   if (workspaceError) throw new Error("Unable to load workspace");
   if (!workspace) notFound();
+
+  const experienceMode = workspaceExperienceMode();
+  if (experienceMode) {
+    const { data: experience, error: experienceError } = await supabase.rpc(experienceMode === "live" ? "live_workspace_experience" : "sandbox_workspace_experience", { target_workspace: id });
+    if (experienceError) throw new Error("Unable to determine workspace experience");
+    if (experience !== "hotel" && experience !== "business") notFound();
+    if (experience === "business") {
+      const status = await searchParams;
+      return <BusinessWorkspace workspaceId={id} workspaceName={workspace.name} role={membership.role} userId={user.id} email={user.email ?? ""} teamStatus={status.team} />;
+    }
+  }
+  if (membership.role === "maintenance") redirect(`/workspace/${id}/maintenance`);
 
   const [status, profileResult, requestsResult, figuresResult, housekeepingResult, frontDeskResult, maintenanceResult, feedbackResult, reviewResult, assignmentResult] = await Promise.all([
     searchParams,
@@ -323,4 +337,6 @@ export default async function HotelWorkspace({ params, searchParams }: { params:
     </main>
   );
 }
+
+
 
