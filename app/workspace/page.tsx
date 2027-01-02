@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createWorkspace } from "./actions";
 import { acceptInvitation } from "./team-actions";
 import { teamRoleLabel } from "./team-roles";
+import { WorkspaceSearch } from "./workspace-search";
 import "./workspace-hub.css";
 
 type WorkspacePageProps = {
@@ -25,10 +26,33 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
   const { data: workspacesData, error: workspaceReadError } = await supabase.rpc(process.env.VERCEL_ENV === "production" ? "list_my_live_workspaces" : "list_my_sandbox_workspaces");
   const workspaces: Array<{ id: string; name: string; created_at: string; role: string; access_allowed: boolean }> = workspacesData ?? [];
 
+  // Only include agents from workspaces this user can open and whose role can view agents.
+  const agentWorkspaceIds = workspaces
+    .filter(workspace => workspace.access_allowed && workspace.role !== "maintenance")
+    .map(workspace => workspace.id);
+  const { data: visibleAgents, error: agentsError } = agentWorkspaceIds.length
+    ? await supabase.from("hotel_agents").select("id,name,workspace_id").in("workspace_id", agentWorkspaceIds).order("name").limit(500)
+    : { data: [], error: null };
+
+  // Read dashboard totals only for workspace managers. A missing or restricted
+  // result is shown as unavailable, rather than represented as zero.
+  const metricPairs = await Promise.all(workspaces.slice(0, 30).map(async workspace => {
+    if (!workspace.access_allowed || !["owner", "admin"].includes(workspace.role)) {
+      return [workspace.id, { team: null, agents: null, conversations: null }] as const;
+    }
+    const [team, agents, performance] = await Promise.all([
+      supabase.from("workspace_members").select("user_id", { count: "exact", head: true }).eq("workspace_id", workspace.id),
+      supabase.from("hotel_agents").select("id", { count: "exact", head: true }).eq("workspace_id", workspace.id),
+      process.env.VERCEL_ENV === "production" ? Promise.resolve({ data: [], error: new Error("Performance unavailable") }) : supabase.rpc("sandbox_workspace_performance", { target_workspace: workspace.id }),
+    ]);
+    const conversations = performance.error ? null : (performance.data ?? []).reduce((total: number, row: { conversations: number | string }) => total + Number(row.conversations || 0), 0);
+    return [workspace.id, { team: team.error ? null : team.count, agents: agents.error ? null : agents.count, conversations }] as const;
+  }));
+  const workspaceMetrics = Object.fromEntries(metricPairs);
+
   const databaseSetupNeeded =
     params.setup === "database" ||
     workspaceReadError?.code === "42P01" ||
-    workspaceReadError?.code === "PGRST202" ||
     workspaceReadError?.code === "PGRST200" ||
     workspaceReadError?.code === "PGRST205";
 
@@ -39,19 +63,21 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
           <span className="yokubo-mark">y</span>
           <span>YOKUBO</span>
         </Link>
+        <div id="workspace-search-slot" className="workspace-search-slot" />
         <span className="workspace-account">{user.email}</span>
       </header>
 
       <section className="workspace-content workspace-hub" aria-labelledby="workspace-title">
-        <header className="hub-hero"><div className="hub-hero-copy"><p className="hub-kicker"><span aria-hidden="true">✦</span> YOUR YOKUBO WORKSPACE</p>
-          <h1 id="workspace-title">{workspaces.length ? <>Your ideas.<br/><span>Connected.</span></> : <>Create your<br/><span>workspace.</span></>}</h1>
-          <p>Bring your business, your team and your AI agents together in one place.</p>
-          <div className="hub-hero-actions"><a href="#your-workspaces" className="hub-primary">Explore workspaces <span aria-hidden="true">↗</span></a><a href="#create-title" className="hub-secondary">+ New workspace</a></div>
-        </div><div className="hub-orbit" aria-hidden="true"><div className="hub-orbit-ring hub-ring-one"/><div className="hub-orbit-ring hub-ring-two"/><div className="hub-orbit-core">y</div><span className="hub-orbit-node hub-node-one">✦</span><span className="hub-orbit-node hub-node-two">◈</span><span className="hub-orbit-node hub-node-three">⌁</span></div></header>
-        <div className="hub-section-heading" id="your-workspaces"><div><p className="hub-kicker">YOUR SPACE</p><h2>Your workspaces</h2><p>Choose a workspace to continue.</p></div><span className="hub-count">{workspaceReadError ? "Unavailable" : `${workspaces.length} ${workspaces.length === 1 ? "workspace" : "workspaces"}`}</span></div>
+        <header className="hub-hero"><div className="hub-hero-copy">
+          <p className="hub-kicker">YOKUBO</p>
+          <h1 id="workspace-title">{workspaces.length ? "Your workspaces" : "Set up your workspace"}</h1>
+          <p>Manage your business, team and assistants in one place.</p>
+          <div className="hub-hero-actions"><a href="#your-workspaces" className="hub-primary">View workspaces</a><a href="#create-title" className="hub-secondary">Create workspace</a></div>
+        </div><div className="hub-illustration" aria-hidden="true"><div className="hub-illustration-sheet"><i /><i /><i /><i /></div></div></header>
+        <div className="hub-section-heading" id="your-workspaces"><div><p className="hub-kicker">WORKSPACES</p><h2>Your workspaces</h2><p>Choose a workspace to continue.</p></div><span className="hub-count">{workspaceReadError ? "Unavailable" : `${workspaces.length} ${workspaces.length === 1 ? "workspace" : "workspaces"}`}</span></div>
         {params.invitation === "error" && <p className="workspace-error" role="alert">This invitation could not be accepted. Check you signed in with the invited and verified email.</p>}
         {params.invitation === "limit" && <p className="workspace-error" role="alert">This workspace’s free trial has reached its team limit. Ask its owner for help.</p>}
-        {workspaces.some(workspace => !workspace.access_allowed) && <p className="workspace-notice" role="status">A workspace is paused because its owner does not have an active plan. Owners can <Link href="/plans">choose a plan</Link>; team members can ask the owner to restore access.</p>}
+        {workspaces.some(workspace => !workspace.access_allowed) && <p className="workspace-notice" role="status">A workspace is paused because its owner does not have an active plan or trial. Its information is safely stored. Owners can <Link href="/plans#paid-plans">choose a plan</Link>; team members can ask the owner to restore access.</p>}
         {invitationsError ? <p className="workspace-error">Invitations could not be loaded.</p> : invitations?.length ? <section className="workspace-card" aria-labelledby="invitations-title"><h2 id="invitations-title">Your invitations</h2>{invitations.map((invite: {id:string;workspace_name:string;role:string}) => <div className="hotel-request-item" key={invite.id}><div className="hotel-request-copy"><strong>{invite.workspace_name}</strong><span>{teamRoleLabel(invite.role)}</span></div><form action={acceptInvitation}><input type="hidden" name="invitation_id" value={invite.id} /><button type="submit" className="hotel-request-action">Accept invitation</button></form></div>)}</section> : null}
 
         {params.created === "1" && (
@@ -112,24 +138,13 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
               </p>
             )}
 
-            {workspaces.length > 0 && (
-              <div className="workspace-list">
-                {workspaces.map((workspace) => {
-                  const role = workspace.role;
-
-                  return (
-                    <Link className="workspace-card workspace-card-link" href={workspace.access_allowed ? `/workspace/${workspace.id}` : role === "owner" ? "/plans#paid-plans" : "/workspace"} key={workspace.id}>
-                      <div className="workspace-card-mark" aria-hidden="true">Y</div>
-                      <div>
-                        <h2>{workspace.name}</h2>
-                        <p>Workspace · {teamRoleLabel(role ?? "member")}{!workspace.access_allowed && " · Access paused"}</p>
-                      </div>
-                    <span className="workspace-card-arrow" aria-hidden="true">→</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
+            <WorkspaceSearch
+              workspaces={workspaces.map(workspace => ({ ...workspace, roleLabel: teamRoleLabel(workspace.role ?? "member") }))}
+              agents={visibleAgents ?? []}
+              metrics={workspaceMetrics}
+              workspacesUnavailable={Boolean(workspaceReadError)}
+              agentsUnavailable={Boolean(agentsError || workspaceReadError)}
+            />
 
             <section className="workspace-create-card" aria-labelledby="create-title">
               <h2 id="create-title">
@@ -164,4 +179,3 @@ export default async function WorkspacePage({ searchParams }: WorkspacePageProps
     </main>
   );
 }
-
